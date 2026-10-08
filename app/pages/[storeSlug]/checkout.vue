@@ -27,6 +27,7 @@ const step = ref<1 | 2 | 3>(1)
 const checkoutValues = ref<CheckoutValues>()
 const substitutes = ref<Record<number, Substitute[]>>({})
 const loadingSubstitutes = ref(false)
+const substituteLoadError = ref('')
 const submitting = ref(false)
 const createdOrder = ref<components['schemas']['PedidoResponse']>()
 const orderError = ref('')
@@ -35,11 +36,29 @@ type Address = components['schemas']['Endereco']
 const savedAddresses = ref<Address[]>([])
 const loadingAddresses = ref(false)
 const addressLookupDone = ref(false)
+const selectedAddressId = ref<number>()
 
-const { data: catalog } = await useFetch<CatalogPayload>(
-  `/api/storefront/${encodeURIComponent(slug)}/catalog`,
-)
-onMounted(() => cart.setTenant(slug))
+const {
+  data: catalog,
+  status: catalogStatus,
+  error: catalogError,
+  refresh: refreshCatalog,
+} = await useFetch<CatalogPayload>(`/api/storefront/${encodeURIComponent(slug)}/catalog`)
+
+function handleHistoryStep(event: PopStateEvent) {
+  const historyStep = Number(event.state?.checkoutStep)
+  if (historyStep >= 1 && historyStep <= 3) {
+    step.value = historyStep as 1 | 2 | 3
+    orderError.value = ''
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+}
+onMounted(() => {
+  cart.setTenant(slug)
+  window.history.replaceState({ ...window.history.state, checkoutStep: 1 }, '')
+  window.addEventListener('popstate', handleHistoryStep)
+})
+onBeforeUnmount(() => window.removeEventListener('popstate', handleHistoryStep))
 useHead({ title: 'Finalizar pedido — Mesa' })
 
 const { errors, defineField, handleSubmit, setFieldValue } = useForm<CheckoutValues>({
@@ -86,6 +105,7 @@ async function lookupAddresses() {
 }
 
 function selectAddress(address: Address) {
+  selectedAddressId.value = address.id
   setFieldValue('cep', address.cep ?? '')
   setFieldValue('street', address.rua ?? '')
   setFieldValue('number', address.numero ?? '')
@@ -100,6 +120,7 @@ const continueCheckout = handleSubmit(
   async (values) => {
     checkoutValues.value = values
     loadingSubstitutes.value = true
+    substituteLoadError.value = ''
     try {
       const entries = await Promise.all(
         cart.lines.map(async (line) => {
@@ -110,10 +131,15 @@ const continueCheckout = handleSubmit(
         }),
       )
       substitutes.value = Object.fromEntries(entries)
+      step.value = 2
+      window.history.pushState({ ...window.history.state, checkoutStep: 2 }, '')
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    } catch {
+      substituteLoadError.value =
+        'Não foi possível buscar as opções de substituição. Tente continuar novamente.'
     } finally {
       loadingSubstitutes.value = false
     }
-    step.value = 2
   },
   ({ errors: formErrors }) => {
     const first = Object.keys(formErrors)[0]
@@ -132,6 +158,8 @@ function goToReview() {
   }
   orderError.value = ''
   step.value = 3
+  window.history.pushState({ ...window.history.state, checkoutStep: 3 }, '')
+  window.scrollTo({ top: 0, behavior: 'auto' })
 }
 
 function updatePreference(
@@ -225,17 +253,22 @@ async function handleBack() {
     return
   }
   if (step.value > 1) {
-    step.value = (step.value - 1) as 1 | 2
-    await nextTick()
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.history.back()
     return
   }
-  await navigateTo(`/${slug}/carrinho`)
+  await navigateTo(`/${slug}/carrinho`, { replace: true })
 }
 </script>
 
 <template>
-  <div class="pb-28">
+  <StorefrontSkeleton v-if="catalogStatus === 'pending' && !catalog" />
+  <ErrorState
+    v-else-if="catalogError"
+    title="Não foi possível abrir o checkout"
+    description="Sua sacola continua salva. Verifique a conexão e tente novamente."
+    @retry="refreshCatalog"
+  />
+  <div v-else class="pb-[calc(7rem+var(--safe-bottom))]">
     <header class="page-heading mb-6 flex items-center gap-3">
       <button
         class="grid size-11 place-items-center rounded-full bg-[var(--color-surface-muted)]"
@@ -297,6 +330,13 @@ async function handleBack() {
       </UiButton>
     </div>
 
+    <EmptyState
+      v-else-if="cart.hydrated && !cart.lines.length"
+      title="Sua sacola está vazia"
+      description="Adicione um produto antes de finalizar o pedido."
+      ><NuxtLink :to="`/${slug}`"><UiButton>Ver cardápio</UiButton></NuxtLink></EmptyState
+    >
+
     <form v-else-if="step === 1" class="space-y-5" @submit="continueCheckout">
       <UiCard
         ><h2 class="font-[var(--font-display)] text-lg font-bold">Como você quer receber?</h2>
@@ -348,6 +388,8 @@ async function handleBack() {
             :key="address.id"
             type="button"
             class="w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-left transition hover:border-[var(--color-primary)]"
+            :aria-pressed="selectedAddressId === address.id"
+            :data-selected="selectedAddressId === address.id || undefined"
             @click="selectAddress(address)"
           >
             <strong>{{ address.apelido || 'Endereço salvo' }}</strong>
@@ -359,39 +401,47 @@ async function handleBack() {
         <p v-else-if="addressLookupDone" class="text-sm text-[var(--color-muted)]">
           Nenhum endereço salvo para este telefone. Preencha abaixo.
         </p>
-        <div class="grid grid-cols-3 gap-3">
-          <CheckoutField id="cep" label="CEP" :error="errors.cep" class="col-span-2"
-            ><UiInput id="cep" v-model="cep" mask="cep" class="mt-2" /></CheckoutField
-          ><CheckoutField id="state" label="UF" :error="errors.state"
-            ><UiInput id="state" v-model="state" class="mt-2" maxlength="2"
-          /></CheckoutField>
-        </div>
+        <CheckoutField id="cep" label="CEP" :error="errors.cep"
+          ><UiInput id="cep" v-model="cep" mask="cep" class="mt-2" autocomplete="postal-code"
+        /></CheckoutField>
         <CheckoutField id="street" label="Rua / Avenida" :error="errors.street"
           ><UiInput id="street" v-model="street" class="mt-2" autocomplete="street-address"
         /></CheckoutField>
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-[minmax(7rem,0.85fr)_minmax(0,1.65fr)] gap-3">
           <CheckoutField id="number" label="Número" :error="errors.number" hint="Ex.: 123 ou Casa 2"
             ><UiInput
               id="number"
               v-model="number"
               class="mt-2"
               maxlength="20"
+              inputmode="numeric"
               autocomplete="address-line2"
               placeholder="Ex.: 123"
           /></CheckoutField>
-          ><CheckoutField
-            id="complement"
-            label="Complemento"
-            :error="errors.complement"
-            class="col-span-2"
+          <CheckoutField id="complement" label="Complemento" :error="errors.complement"
             ><UiInput id="complement" v-model="complement" class="mt-2"
           /></CheckoutField>
         </div>
         <CheckoutField id="district" label="Bairro" :error="errors.district"
-          ><UiInput id="district" v-model="district" class="mt-2" /></CheckoutField
-        ><CheckoutField id="city" label="Cidade" :error="errors.city"
-          ><UiInput id="city" v-model="city" class="mt-2" /></CheckoutField
-        ><CheckoutField id="reference" label="Ponto de referência" :error="errors.reference"
+          ><UiInput id="district" v-model="district" class="mt-2"
+        /></CheckoutField>
+        <div class="grid grid-cols-[minmax(0,1fr)_4.75rem] gap-3">
+          <CheckoutField id="city" label="Cidade" :error="errors.city"
+            ><UiInput
+              id="city"
+              v-model="city"
+              class="mt-2"
+              autocomplete="address-level2" /></CheckoutField
+          ><CheckoutField id="state" label="UF" :error="errors.state"
+            ><UiInput
+              id="state"
+              v-model="state"
+              class="mt-2 uppercase"
+              maxlength="2"
+              autocomplete="address-level1"
+          /></CheckoutField>
+        </div>
+        <CheckoutField id="reference" label="Ponto de referência" :error="errors.reference"
           ><UiInput id="reference" v-model="reference" class="mt-2" /></CheckoutField
       ></UiCard>
       <UiCard
@@ -407,6 +457,9 @@ async function handleBack() {
             />{{ paymentLabel(method.tipo) }}</label
           >
         </div>
+        <p v-if="!catalog?.payments.length" class="mt-3 text-sm text-[var(--color-danger)]">
+          A loja ainda não disponibilizou formas de pagamento.
+        </p>
         <p v-if="errors.payment" class="mt-2 text-xs text-[var(--color-danger)]">
           {{ errors.payment }}
         </p>
@@ -422,6 +475,13 @@ async function handleBack() {
       <CheckoutField id="order-note" label="Observações do pedido" :error="errors.orderNote"
         ><UiTextarea id="order-note" v-model="orderNote" class="mt-2" maxlength="1000"
       /></CheckoutField>
+      <p
+        v-if="substituteLoadError"
+        role="alert"
+        class="rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--color-danger),white_92%)] p-3 text-sm text-[var(--color-danger)]"
+      >
+        {{ substituteLoadError }}
+      </p>
       <p
         v-if="!catalog?.store.abertaAgora"
         role="alert"
@@ -443,7 +503,7 @@ async function handleBack() {
       <p class="text-sm text-[var(--color-muted)]">
         Escolha o que a loja deve fazer com cada item. As substituições abaixo vêm do catálogo real.
       </p>
-      <div class="flex gap-2">
+      <div class="grid gap-2 min-[380px]:grid-cols-2">
         <UiButton size="sm" variant="outline" @click="cart.setAllPreferences('substituir')"
           >Substituir todos</UiButton
         ><UiButton size="sm" variant="outline" @click="cart.setAllPreferences('reembolsar')"
@@ -496,6 +556,13 @@ async function handleBack() {
               ? 'Entrega no endereço informado'
               : 'Retirada no local'
           }}
+        </p>
+        <p
+          v-if="checkoutValues?.type === 'entrega'"
+          class="mt-2 break-words text-sm text-[var(--color-muted)]"
+        >
+          {{ checkoutValues.street }}, {{ checkoutValues.number }} · {{ checkoutValues.district }},
+          {{ checkoutValues.city }}/{{ checkoutValues.state?.toUpperCase() }}
         </p>
         <p class="mt-2 text-sm">
           <CreditCardIcon :size="17" class="mr-2 inline" />{{
@@ -563,6 +630,14 @@ async function handleBack() {
   box-shadow: 0 0 0 1px var(--color-primary);
 }
 .selection-tile input {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
   accent-color: var(--color-primary);
+}
+[data-selected='true'][aria-pressed] {
+  border-color: var(--color-primary);
+  background: var(--color-secondary);
+  box-shadow: 0 0 0 1px var(--color-primary);
 }
 </style>

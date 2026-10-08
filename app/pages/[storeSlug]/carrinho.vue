@@ -8,6 +8,7 @@ definePageMeta({ layout: 'storefront' })
 const route = useRoute()
 const slug = String(route.params.storeSlug)
 const cart = useCartStore()
+const reducedMotion = usePreferredReducedMotion()
 onMounted(() => cart.setTenant(slug))
 useHead({ title: 'Seu pedido — Mesa' })
 </script>
@@ -38,9 +39,11 @@ useHead({ title: 'Seu pedido — Mesa' })
       <Motion
         v-for="(line, index) in cart.lines"
         :key="line.lineId"
-        :initial="{ opacity: 0, x: -14 }"
+        :initial="reducedMotion === 'reduce' ? false : { opacity: 0, x: -14 }"
         :animate="{ opacity: 1, x: 0 }"
-        :transition="{ delay: index * 0.06 }"
+        :transition="
+          reducedMotion === 'reduce' ? { duration: 0 } : { delay: Math.min(index, 6) * 0.045 }
+        "
       >
         <CartItem
           :line="line"

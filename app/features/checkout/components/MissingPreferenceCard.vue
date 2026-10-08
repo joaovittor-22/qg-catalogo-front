@@ -25,11 +25,11 @@ function choose(preference: MissingPreference) {
     class="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-sm)]"
   >
     <div class="flex justify-between gap-3">
-      <div>
-        <h3 class="font-semibold">{{ line.quantity }}× {{ line.name }}</h3>
+      <div class="min-w-0">
+        <h3 class="break-words font-semibold">{{ line.quantity }}× {{ line.name }}</h3>
         <p class="mt-1 text-xs text-[var(--color-muted)]">Se este item não estiver disponível:</p>
       </div>
-      <MoneyDisplay class="text-sm font-bold" :value="line.unitPrice * line.quantity" />
+      <MoneyDisplay class="shrink-0 text-sm font-bold" :value="line.unitPrice * line.quantity" />
     </div>
     <label
       v-if="substitutes.length"
@@ -51,7 +51,7 @@ function choose(preference: MissingPreference) {
     <select
       v-if="substitutes.length && line.missingPreference === 'substituir'"
       v-model="substituteId"
-      class="mt-2 min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white px-3"
+      class="mt-2 min-h-11 w-full max-w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white px-3 text-base"
       aria-label="Produto substituto"
       @change="choose('substituir')"
     >
@@ -100,8 +100,9 @@ function choose(preference: MissingPreference) {
   box-shadow: 0 0 0 1px var(--color-primary);
 }
 .choice-card input {
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
   margin-top: 0.15rem;
   accent-color: var(--color-primary);
 }

@@ -2,7 +2,9 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
-  devtools: { enabled: process.env.NODE_ENV !== 'production' },
+  devtools: {
+    enabled: process.env.NODE_ENV !== 'production' && process.env.NUXT_DEVTOOLS !== 'false',
+  },
   modules: ['@nuxt/eslint', '@pinia/nuxt', '@vueuse/nuxt'],
   components: [
     { path: '~/components/ui', prefix: 'Ui', pathPrefix: false },

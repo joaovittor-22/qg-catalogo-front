@@ -10,6 +10,7 @@ const emit = defineEmits<{ add: [draft: CartDraft] }>()
 const quantity = ref(1)
 const note = ref('')
 const selectedIds = ref<number[]>([])
+const imageFailed = ref(false)
 const selectedAdditions = computed(() =>
   (props.product.adicionais ?? []).filter(
     (item) => item.id !== undefined && selectedIds.value.includes(item.id),
@@ -56,11 +57,13 @@ function add(event?: MouseEvent) {
   <div class="product-configurator">
     <div class="product-hero">
       <img
-        v-if="product.fotoUrl"
+        v-if="product.fotoUrl && !imageFailed"
         :src="product.fotoUrl"
         :alt="product.nome ?? ''"
         width="640"
         height="420"
+        decoding="async"
+        @error="imageFailed = true"
       />
       <UtensilsIcon v-else :size="48" aria-hidden="true" />
     </div>
@@ -125,14 +128,14 @@ function add(event?: MouseEvent) {
 
 <style scoped>
 .product-configurator {
-  padding-bottom: calc(5.5rem + var(--safe-bottom));
+  padding-bottom: 0;
 }
 .product-hero {
   display: grid;
   place-items: center;
-  width: calc(100% + 3rem);
+  width: calc(100% + 2rem);
   aspect-ratio: 16/10;
-  margin: -1.5rem -1.5rem 0;
+  margin: -1rem -1rem 0;
   overflow: hidden;
   color: var(--color-primary);
   border-bottom: 1px solid var(--color-border);
@@ -184,16 +187,25 @@ function add(event?: MouseEvent) {
   background: var(--color-primary);
 }
 .product-action {
-  position: absolute;
+  position: sticky;
   z-index: 2;
-  right: 0;
   bottom: 0;
-  left: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-2);
   border-top: 1px solid var(--color-border);
   background: color-mix(in srgb, var(--color-surface), transparent 2%);
   padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom));
+  margin-inline: -1rem;
   backdrop-filter: blur(12px);
+}
+@media (min-width: 640px) {
+  .product-hero {
+    width: calc(100% + 3rem);
+    margin: -1.5rem -1.5rem 0;
+  }
+  .product-action {
+    margin-inline: -1.5rem;
+  }
 }
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SearchIcon } from '@lucide/vue'
+import { SearchIcon, XIcon } from '@lucide/vue'
 const model = defineModel<string>({ default: '' })
 withDefaults(defineProps<{ label?: string; placeholder?: string }>(), {
   label: 'Buscar',
@@ -15,7 +15,16 @@ withDefaults(defineProps<{ label?: string; placeholder?: string }>(), {
       class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)]"
       aria-hidden="true"
     />
-    <UiInput v-model="model" type="search" :placeholder="placeholder" class="pl-10" />
+    <UiInput v-model="model" type="search" :placeholder="placeholder" class="pl-10 pr-12" />
+    <button
+      v-if="model"
+      type="button"
+      class="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-[var(--color-muted)]"
+      aria-label="Limpar busca"
+      @click="model = ''"
+    >
+      <XIcon :size="18" aria-hidden="true" />
+    </button>
   </label>
 </template>
 

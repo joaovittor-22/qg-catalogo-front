@@ -7,8 +7,8 @@ defineProps<{ count: number; total: number; to: string; pulse?: boolean }>()
   <div class="cart-dock" :data-pulse="pulse || undefined">
     <NuxtLink :to="to" class="cart-bar" :aria-label="`Ver carrinho com ${count} itens`">
       <span class="cart-count"><ShoppingBagIcon :size="18" aria-hidden="true" />{{ count }}</span>
-      <span class="font-semibold">Ver carrinho</span>
-      <MoneyDisplay class="ml-auto font-bold" :value="total" />
+      <span class="cart-label font-semibold">Ver carrinho</span>
+      <MoneyDisplay class="ml-auto shrink-0 font-bold" :value="total" />
     </NuxtLink>
   </div>
 </template>
@@ -51,7 +51,17 @@ defineProps<{ count: number; total: number; to: string; pulse?: boolean }>()
 .cart-bar:hover {
   transform: translateY(-2px);
 }
+@media (hover: none) {
+  .cart-bar:hover {
+    transform: none;
+  }
+}
 .cart-dock[data-pulse] .cart-bar {
   animation: cart-pop 0.5s var(--ease-standard);
+}
+@media (max-width: 359px) {
+  .cart-label {
+    display: none;
+  }
 }
 </style>

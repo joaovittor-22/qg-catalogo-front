@@ -25,7 +25,7 @@ const classes = computed(() =>
         props.variant === 'outline',
       'shadow-none hover:bg-[var(--color-surface-muted)]': props.variant === 'ghost',
       'bg-[var(--color-danger)] text-white': props.variant === 'danger',
-      'min-h-9 px-3 text-sm': props.size === 'sm',
+      'min-h-11 px-3 text-sm': props.size === 'sm',
       'min-h-12 px-6': props.size === 'lg',
       'size-11 p-0': props.size === 'icon',
     },

@@ -1,7 +1,7 @@
 <template>
   <div class="storefront-shell min-h-dvh pt-[var(--safe-top)]">
     <main
-      class="storefront-canvas mx-auto min-h-dvh w-full max-w-[var(--content-width)] px-[calc(var(--gutter-mobile)+var(--safe-left))] pb-[calc(var(--space-8)+var(--safe-bottom))] sm:px-[var(--gutter-desktop)]"
+      class="storefront-canvas mx-auto min-h-dvh w-full max-w-[var(--content-width)] px-[max(var(--gutter-mobile),var(--safe-left))] pb-[calc(var(--space-8)+var(--safe-bottom))] sm:px-[var(--gutter-desktop)]"
     >
       <slot />
     </main>
@@ -16,7 +16,7 @@
 }
 .storefront-canvas {
   position: relative;
-  overflow: clip;
+  overflow-x: clip;
   background: var(--color-surface);
   box-shadow:
     0 0 0 1px rgb(23 38 29 / 0.05),

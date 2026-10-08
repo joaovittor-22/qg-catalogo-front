@@ -35,11 +35,17 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const requestedCategory =
     typeof query.categoriaId === 'string' ? Number(query.categoriaId) : undefined
-  const categoryId = Number.isFinite(requestedCategory) ? requestedCategory : categories[0]?.id
+  const showingAll = query.todas === 'true'
+  const categoryId = showingAll
+    ? undefined
+    : Number.isFinite(requestedCategory)
+      ? requestedCategory
+      : categories[0]?.id
   const search = typeof query.busca === 'string' ? query.busca.trim() : ''
   const productQuery = new URLSearchParams()
   if (search) productQuery.set('busca', search)
-  else if (categoryId !== undefined) productQuery.set('categoriaId', String(categoryId))
+  else if (!showingAll && categoryId !== undefined)
+    productQuery.set('categoriaId', String(categoryId))
   const products = await upstreamFetch<Product[]>(
     event,
     `${prefix}/produtos?${productQuery}`,
@@ -50,6 +56,6 @@ export default defineEventHandler(async (event) => {
     categories,
     products,
     payments,
-    activeCategoryId: search ? undefined : categoryId,
+    activeCategoryId: search || showingAll ? undefined : categoryId,
   }
 })

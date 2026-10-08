@@ -23,14 +23,18 @@ defineEmits<{ quantity: [value: number]; remove: [] }>()
           class="size-full object-cover"
           width="64"
           height="64"
+          loading="lazy"
+          decoding="async"
         /><UtensilsIcon v-else :size="22" />
       </div>
       <div class="min-w-0 flex-1">
-        <h2 class="font-semibold">{{ line.name }}</h2>
-        <p v-if="line.additions.length" class="mt-1 text-xs text-[var(--color-muted)]">
+        <h2 class="break-words font-semibold leading-snug">{{ line.name }}</h2>
+        <p v-if="line.additions.length" class="mt-1 break-words text-xs text-[var(--color-muted)]">
           + {{ line.additions.map((item) => item.name).join(', ') }}
         </p>
-        <p v-if="line.note" class="mt-1 text-xs text-[var(--color-muted)]">“{{ line.note }}”</p>
+        <p v-if="line.note" class="mt-1 break-words text-xs text-[var(--color-muted)]">
+          “{{ line.note }}”
+        </p>
         <p class="mt-2 font-bold"><MoneyDisplay :value="lineTotal(line)" /></p>
       </div>
       <button

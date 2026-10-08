@@ -8,7 +8,6 @@ import ProductCard from '~/features/products/components/ProductCard.vue'
 import ProductConfigurator from '~/features/products/components/ProductConfigurator.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import StoreHeader from '~/features/storefront/components/StoreHeader.vue'
-import { Motion } from 'motion-v'
 
 definePageMeta({ layout: 'storefront' })
 const route = useRoute()
@@ -16,12 +15,12 @@ const slug = computed(() => String(route.params.storeSlug))
 const cart = useCartStore()
 const search = ref('')
 const debouncedSearch = ref('')
-const activeCategoryId = ref<number>()
+const selectedCategoryId = ref<number>()
+const showingAll = ref(false)
 const selectedProduct = ref<Product>()
 const sheetOpen = ref(false)
 const cartPulse = ref(false)
 const cartAnnouncement = ref('')
-const reducedMotion = usePreferredReducedMotion()
 
 watchDebounced(
   search,
@@ -33,20 +32,16 @@ watchDebounced(
 
 const query = computed(() => ({
   busca: debouncedSearch.value || undefined,
-  categoriaId: debouncedSearch.value ? undefined : activeCategoryId.value,
+  categoriaId: debouncedSearch.value || showingAll.value ? undefined : selectedCategoryId.value,
+  todas: !debouncedSearch.value && showingAll.value ? 'true' : undefined,
 }))
 const { data, status, error, refresh } = await useFetch<CatalogPayload>(
   () => `/api/storefront/${encodeURIComponent(slug.value)}/catalog`,
   { query },
 )
 
-watch(
-  data,
-  (payload) => {
-    if (activeCategoryId.value === undefined && payload?.activeCategoryId !== undefined)
-      activeCategoryId.value = payload.activeCategoryId
-  },
-  { immediate: true },
+const activeCategoryId = computed(() =>
+  showingAll.value ? undefined : (selectedCategoryId.value ?? data.value?.activeCategoryId),
 )
 
 onMounted(() => cart.setTenant(slug.value))
@@ -55,7 +50,8 @@ useHead(() => ({ title: `${data.value?.store.empresa.nomeFantasia ?? 'Cardápio'
 function selectCategory(id?: number) {
   search.value = ''
   debouncedSearch.value = ''
-  activeCategoryId.value = id
+  showingAll.value = id === undefined
+  selectedCategoryId.value = id
   window.scrollTo({
     top: 0,
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
@@ -98,9 +94,8 @@ function addToCart(draft: CartDraft) {
     description="Confira o endereço ou tente novamente."
     @retry="refresh"
   />
-  <div v-else-if="data" class="pb-24">
+  <div v-else-if="data" class="pb-[calc(6.5rem+var(--safe-bottom))]">
     <p class="sr-only" aria-live="polite">{{ cartAnnouncement }}</p>
-    <AppLoadingOverlay :show="status === 'pending'" label="Buscando produtos fresquinhos…" />
     <StoreHeader :store="data.store.empresa" :open="data.store.abertaAgora" />
     <div
       class="catalog-toolbar sticky top-0 z-[var(--z-sticky)] -mx-[var(--gutter-mobile)] px-[var(--gutter-mobile)] pb-1 pt-3 backdrop-blur-xl sm:-mx-[var(--gutter-desktop)] sm:px-[var(--gutter-desktop)]"
@@ -131,19 +126,14 @@ function addToCart(draft: CartDraft) {
         <span class="text-xs text-[var(--color-muted)]">{{ data.products.length }} itens</span>
       </div>
       <div v-if="data.products.length" class="grid gap-3 sm:grid-cols-2">
-        <Motion
+        <ProductCard
           v-for="(product, index) in data.products"
           :key="product.id"
-          :initial="reducedMotion === 'reduce' ? false : { opacity: 0, y: 14 }"
-          :animate="{ opacity: 1, y: 0 }"
-          :transition="
-            reducedMotion === 'reduce'
-              ? { duration: 0 }
-              : { duration: 0.32, delay: Math.min(index, 8) * 0.035 }
-          "
-        >
-          <ProductCard :product="product" @select="openProduct" @quick-add="quickAdd" />
-        </Motion>
+          :product="product"
+          :priority="index === 0"
+          @select="openProduct"
+          @quick-add="quickAdd"
+        />
       </div>
       <EmptyState v-else title="Nada por aqui" description="Tente outra busca ou categoria."
         ><UiButton variant="outline" @click="search = ''">Limpar busca</UiButton></EmptyState

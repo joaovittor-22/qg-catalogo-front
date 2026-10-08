@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<{ id?: string; placeholder?: string; clas
     :placeholder="placeholder"
     :class="
       cn(
-        'min-h-24 w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3',
+        'min-h-24 w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-base leading-normal',
         props.class,
       )
     "

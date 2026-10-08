@@ -3,8 +3,9 @@ import { PlusIcon, UtensilsIcon } from '@lucide/vue'
 import type { Product } from '../../storefront/types'
 import { animateToCart } from '../../cart/utils/animate-to-cart'
 
-defineProps<{ product: Product }>()
+withDefaults(defineProps<{ product: Product; priority?: boolean }>(), { priority: false })
 const emit = defineEmits<{ select: [product: Product]; quickAdd: [product: Product] }>()
+const imageFailed = ref(false)
 
 function handleQuickAdd(product: Product, event: MouseEvent) {
   if (product.adicionais?.length) {
@@ -21,13 +22,15 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
   <article class="product-card">
     <div class="product-image">
       <img
-        v-if="product.fotoUrl"
+        v-if="product.fotoUrl && !imageFailed"
         :src="product.fotoUrl"
         :alt="product.nome ?? ''"
         width="176"
         height="176"
-        loading="lazy"
+        :loading="priority ? 'eager' : 'lazy'"
+        :fetchpriority="priority ? 'high' : 'auto'"
         decoding="async"
+        @error="imageFailed = true"
       />
       <UtensilsIcon v-else :size="28" aria-hidden="true" />
     </div>
@@ -77,7 +80,6 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
   transition:
     transform var(--duration-normal) var(--ease-standard),
     box-shadow var(--duration-normal);
-  animation: rise-in 0.45s var(--ease-standard) both;
 }
 .product-card > :not(.product-open) {
   position: relative;
@@ -101,6 +103,12 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
   transform: translateY(-3px) rotate(-0.15deg);
   box-shadow: var(--shadow-md);
 }
+@media (hover: none) {
+  .product-card:hover {
+    transform: none;
+    box-shadow: var(--shadow-sm);
+  }
+}
 .product-image {
   display: grid;
   place-items: center;
@@ -112,6 +120,11 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
   border-radius: var(--radius-md);
   color: var(--color-primary);
   background: radial-gradient(circle at 50% 35%, #f4fbf4, var(--color-secondary));
+}
+@media (max-width: 359px) {
+  .product-image {
+    width: 5.5rem;
+  }
 }
 .product-image img {
   width: 100%;

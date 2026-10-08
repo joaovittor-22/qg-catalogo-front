@@ -1,12 +1,26 @@
 <script setup lang="ts">
 import type { Category } from '../../storefront/types'
 
-defineProps<{ categories: Category[]; activeId?: number }>()
+const props = defineProps<{ categories: Category[]; activeId?: number }>()
 defineEmits<{ select: [id?: number] }>()
+const rail = useTemplateRef<HTMLElement>('rail')
+
+watch(
+  () => props.activeId,
+  async () => {
+    await nextTick()
+    const active = rail.value?.querySelector<HTMLElement>('[data-active="true"]')
+    active?.scrollIntoView({
+      block: 'nearest',
+      inline: 'center',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    })
+  },
+)
 </script>
 
 <template>
-  <nav class="category-rail" aria-label="Categorias">
+  <nav ref="rail" class="category-rail" aria-label="Categorias">
     <button
       class="category-pill"
       :data-active="activeId === undefined"
@@ -36,6 +50,8 @@ defineEmits<{ select: [id?: number] }>()
   padding: var(--space-3) 0 var(--space-2);
   scrollbar-width: none;
   scroll-snap-type: x proximity;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .category-rail::-webkit-scrollbar {
   display: none;

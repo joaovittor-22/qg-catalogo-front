@@ -43,7 +43,7 @@ function update(event: Event) {
     :disabled="disabled"
     :class="
       cn(
-        'min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-base placeholder:text-[var(--color-muted)] disabled:opacity-50',
+        'min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-base leading-normal placeholder:text-[var(--color-muted)] disabled:opacity-50',
         props.class,
       )
     "

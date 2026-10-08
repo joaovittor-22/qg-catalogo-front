@@ -14,6 +14,8 @@ withDefaults(defineProps<{ show: boolean; label?: string; contained?: boolean }>
       class="loading-overlay"
       :data-contained="contained || undefined"
       aria-busy="true"
+      role="status"
+      :aria-label="label"
     >
       <div class="loading-card"><ShoppingBagLoader compact :label="label" /></div>
     </div>
