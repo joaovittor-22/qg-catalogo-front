@@ -27,7 +27,11 @@ withDefaults(defineProps<{ label?: string; completed?: boolean; compact?: boolea
         <path class="bag-handle" d="M50 50c0-28 40-28 40 0" />
         <path class="bag-fold" d="M33 62h74" />
         <path class="bag-check" d="m52 82 13 13 27-31" />
-        <text x="70" y="84" text-anchor="middle">M</text>
+        <g class="bag-face">
+          <circle cx="59" cy="79" r="2.8" />
+          <circle cx="81" cy="79" r="2.8" />
+          <path d="M56 89c7 8 21 8 28 0" />
+        </g>
       </svg>
     </div>
     <p class="loader-title">{{ completed ? 'Tudo certo!' : label }}</p>
@@ -85,10 +89,13 @@ withDefaults(defineProps<{ label?: string; completed?: boolean; compact?: boolea
 .bag-check {
   fill: none;
 }
-.bag text {
+.bag-face circle {
   fill: var(--color-primary);
   stroke: none;
-  font: 800 25px var(--font-display);
+}
+.bag-face path {
+  fill: none;
+  stroke-width: 3.5;
 }
 .bag-check {
   stroke-dasharray: 55;
@@ -117,7 +124,7 @@ withDefaults(defineProps<{ label?: string; completed?: boolean; compact?: boolea
   fill: #f8f1d2;
 }
 .baguette {
-  left: 66%;
+  left: 54%;
   animation-delay: 0.56s;
   fill: #dfa946;
 }
@@ -125,7 +132,7 @@ withDefaults(defineProps<{ label?: string; completed?: boolean; compact?: boolea
   opacity: 0;
   animation: none;
 }
-.bag-scene[data-completed] .bag text {
+.bag-scene[data-completed] .bag-face {
   display: none;
 }
 .bag-scene[data-completed] .bag-check {
