@@ -1,0 +1,149 @@
+<script setup lang="ts">
+import {
+  Building2Icon,
+  ClipboardListIcon,
+  LayoutGridIcon,
+  LogOutIcon,
+  PackageIcon,
+  TruckIcon,
+} from '@lucide/vue'
+import { useAuth } from '~/features/auth/composables/useAuth'
+
+const { logout } = useAuth()
+const route = useRoute()
+const items = [
+  { label: 'Pedidos', icon: ClipboardListIcon, to: '/admin/pedidos' },
+  { label: 'Produtos', icon: PackageIcon, to: '/admin/produtos' },
+  { label: 'Categorias', icon: LayoutGridIcon, to: '/admin/categorias' },
+  { label: 'Entrega', icon: TruckIcon, to: '/admin/entrega', secondary: true },
+  { label: 'Empresa', icon: Building2Icon, to: '/admin/empresa' },
+]
+const primaryItems = items.filter((item) => !item.secondary)
+</script>
+
+<template>
+  <div class="admin-shell min-h-dvh">
+    <aside class="admin-sidebar">
+      <AppLogo />
+      <p class="mt-1 text-xs text-white/55">Painel da loja</p>
+      <nav class="mt-8 space-y-1" aria-label="Painel administrativo">
+        <NuxtLink
+          v-for="item in items"
+          :key="item.label"
+          :to="item.to"
+          class="admin-link"
+          :data-active="route.path.startsWith(item.to) || undefined"
+          :aria-current="route.path.startsWith(item.to) ? 'page' : undefined"
+        >
+          <component :is="item.icon" :size="17" />{{ item.label }}
+        </NuxtLink>
+      </nav>
+      <UiButton
+        variant="ghost"
+        class="mt-auto w-full justify-start text-white hover:bg-white/10"
+        @click="logout"
+      >
+        <LogOutIcon :size="17" />Sair
+      </UiButton>
+    </aside>
+    <main class="admin-main"><slot /></main>
+    <nav class="admin-bottom" aria-label="Navegação administrativa">
+      <NuxtLink
+        v-for="item in primaryItems"
+        :key="item.label"
+        :to="item.to"
+        :data-active="route.path.startsWith(item.to) || undefined"
+        :aria-current="route.path.startsWith(item.to) ? 'page' : undefined"
+        ><component :is="item.icon" :size="19" /><span>{{ item.label }}</span></NuxtLink
+      >
+    </nav>
+  </div>
+</template>
+
+<style scoped>
+.admin-shell {
+  background: var(--color-background);
+}
+.admin-sidebar {
+  display: none;
+}
+.admin-main {
+  width: 100%;
+  max-width: var(--admin-width);
+  margin: auto;
+  padding: 1.5rem var(--gutter-mobile) 6rem;
+}
+.admin-bottom {
+  position: fixed;
+  z-index: var(--z-sticky);
+  right: 0.75rem;
+  bottom: calc(0.75rem + var(--safe-bottom));
+  left: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 1.1rem;
+  background: rgb(255 253 246 / 0.94);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(16px);
+}
+.admin-bottom a {
+  display: flex;
+  min-height: 4rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  color: var(--color-muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+.admin-bottom a[data-active] {
+  color: var(--color-primary);
+  background: var(--color-secondary);
+}
+@media (min-width: 860px) {
+  .admin-shell {
+    display: grid;
+    grid-template-columns: 15.5rem 1fr;
+  }
+  .admin-sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    height: 100dvh;
+    flex-direction: column;
+    padding: 1.5rem 1rem;
+    color: white;
+    background: linear-gradient(165deg, #11291d, #0b3d29);
+    box-shadow: var(--shadow-md);
+  }
+  .admin-sidebar :deep(.app-logo) {
+    color: white;
+  }
+  .admin-link {
+    display: flex;
+    min-height: 2.9rem;
+    align-items: center;
+    gap: 0.7rem;
+    border-radius: 0.7rem;
+    padding-inline: 0.8rem;
+    color: rgb(255 255 255 / 0.72);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .admin-link:hover,
+  .admin-link[data-active] {
+    color: white;
+    background: rgb(255 255 255 / 0.11);
+  }
+  .admin-main {
+    margin: 0;
+    padding: 2.5rem;
+  }
+  .admin-bottom {
+    display: none;
+  }
+}
+</style>

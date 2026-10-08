@@ -1,0 +1,52 @@
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: process.env.NODE_ENV !== 'production' },
+  modules: ['@nuxt/eslint', '@pinia/nuxt', '@vueuse/nuxt'],
+  components: [
+    { path: '~/components/ui', prefix: 'Ui', pathPrefix: false },
+    { path: '~/components/common', pathPrefix: false },
+  ],
+  css: ['~/assets/css/main.css'],
+  runtimeConfig: {
+    apiBase: process.env.NUXT_API_BASE ?? '',
+    storefrontAlias: process.env.NUXT_STOREFRONT_ALIAS ?? '',
+    storefrontTenant: process.env.NUXT_STOREFRONT_TENANT ?? '',
+  },
+  typescript: {
+    strict: true,
+    typeCheck: false,
+  },
+  vite: {
+    plugins: [tailwindcss()],
+  },
+  app: {
+    pageTransition: { name: 'page', mode: 'out-in' },
+    head: {
+      htmlAttrs: { lang: 'pt-BR' },
+      link: [
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Nunito+Sans:wght@400;500;600;700;800&display=swap',
+        },
+      ],
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'theme-color', content: '#123c2b' },
+      ],
+    },
+  },
+  routeRules: {
+    '/**': {
+      headers: {
+        'x-content-type-options': 'nosniff',
+        'x-frame-options': 'DENY',
+        'referrer-policy': 'strict-origin-when-cross-origin',
+        'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+      },
+    },
+  },
+})

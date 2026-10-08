@@ -1,0 +1,539 @@
+<script setup lang="ts">
+import {
+  ChevronLeftIcon,
+  CreditCardIcon,
+  MapPinIcon,
+  MessageCircleIcon,
+  PackageIcon,
+  StoreIcon,
+} from '@lucide/vue'
+import { toTypedSchema } from '@vee-validate/zod'
+import { useForm } from 'vee-validate'
+import type { components } from '../../../shared/api/generated/schema'
+import { useCartStore } from '~/features/cart/stores/cart'
+import { checkoutSchema, type CheckoutValues } from '~/features/checkout/schemas/checkout'
+import type { CatalogPayload, Substitute } from '~/features/storefront/types'
+import { formatPhone, onlyDigits } from '~/utils/phone'
+import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
+import CheckoutField from '~/features/checkout/components/CheckoutField.vue'
+import MissingPreferenceCard from '~/features/checkout/components/MissingPreferenceCard.vue'
+import ShoppingBagLoader from '~/features/orders/components/ShoppingBagLoader.vue'
+
+definePageMeta({ layout: 'storefront' })
+const route = useRoute()
+const slug = String(route.params.storeSlug)
+const cart = useCartStore()
+const step = ref<1 | 2 | 3>(1)
+const checkoutValues = ref<CheckoutValues>()
+const substitutes = ref<Record<number, Substitute[]>>({})
+const loadingSubstitutes = ref(false)
+const submitting = ref(false)
+const createdOrder = ref<components['schemas']['PedidoResponse']>()
+const orderError = ref('')
+const whatsappFallback = ref(false)
+type Address = components['schemas']['Endereco']
+const savedAddresses = ref<Address[]>([])
+const loadingAddresses = ref(false)
+const addressLookupDone = ref(false)
+
+const { data: catalog } = await useFetch<CatalogPayload>(
+  `/api/storefront/${encodeURIComponent(slug)}/catalog`,
+)
+onMounted(() => cart.setTenant(slug))
+useHead({ title: 'Finalizar pedido — Mesa' })
+
+const { errors, defineField, handleSubmit, setFieldValue } = useForm<CheckoutValues>({
+  validationSchema: toTypedSchema(checkoutSchema),
+  initialValues: { type: 'entrega', payment: '', name: '', phone: '', state: '', orderNote: '' },
+})
+const [name] = defineField('name')
+const [phone] = defineField('phone')
+const [type] = defineField('type')
+const [payment] = defineField('payment')
+const [changeFor] = defineField('changeFor')
+const [cep] = defineField('cep')
+const [street] = defineField('street')
+const [number] = defineField('number')
+const [complement] = defineField('complement')
+const [district] = defineField('district')
+const [city] = defineField('city')
+const [state] = defineField('state')
+const [reference] = defineField('reference')
+const [orderNote] = defineField('orderNote')
+
+const store = computed(() => catalog.value?.store.empresa)
+const minimumReached = computed(() => cart.subtotal >= (store.value?.pedidoMinimo ?? 0))
+const canOrder = computed(() =>
+  Boolean(catalog.value?.store.abertaAgora && cart.lines.length && minimumReached.value),
+)
+
+async function lookupAddresses() {
+  phone.value = formatPhone(phone.value)
+  const digits = onlyDigits(phone.value)
+  if (digits.length < 10) return
+  loadingAddresses.value = true
+  addressLookupDone.value = false
+  try {
+    savedAddresses.value = await $fetch<Address[]>(
+      `/api/storefront/${encodeURIComponent(slug)}/customers/${digits}/addresses`,
+    )
+  } catch {
+    savedAddresses.value = []
+  } finally {
+    loadingAddresses.value = false
+    addressLookupDone.value = true
+  }
+}
+
+function selectAddress(address: Address) {
+  setFieldValue('cep', address.cep ?? '')
+  setFieldValue('street', address.rua ?? '')
+  setFieldValue('number', address.numero ?? '')
+  setFieldValue('complement', address.complemento ?? '')
+  setFieldValue('district', address.bairro ?? '')
+  setFieldValue('city', address.cidade ?? '')
+  setFieldValue('state', address.uf ?? '')
+  setFieldValue('reference', address.referencia ?? '')
+}
+
+const continueCheckout = handleSubmit(
+  async (values) => {
+    checkoutValues.value = values
+    loadingSubstitutes.value = true
+    try {
+      const entries = await Promise.all(
+        cart.lines.map(async (line) => {
+          const options = await $fetch<Substitute[]>(
+            `/api/storefront/${encodeURIComponent(slug)}/products/${line.productId}/substitutes`,
+          )
+          return [line.productId, options] as const
+        }),
+      )
+      substitutes.value = Object.fromEntries(entries)
+    } finally {
+      loadingSubstitutes.value = false
+    }
+    step.value = 2
+  },
+  ({ errors: formErrors }) => {
+    const first = Object.keys(formErrors)[0]
+    const id = first === 'orderNote' ? 'order-note' : first
+    if (id) document.getElementById(id)?.focus()
+  },
+)
+
+function goToReview() {
+  const missingSubstitute = cart.lines.some(
+    (line) => line.missingPreference === 'substituir' && !line.substituteProductId,
+  )
+  if (missingSubstitute) {
+    orderError.value = 'Escolha o produto substituto em todos os itens marcados para substituição.'
+    return
+  }
+  orderError.value = ''
+  step.value = 3
+}
+
+function updatePreference(
+  lineId: string,
+  payload: { preference: 'substituir' | 'reembolsar'; substitute?: { id: number; name: string } },
+) {
+  cart.setPreference(lineId, payload.preference, payload.substitute)
+}
+
+function requestBody(): components['schemas']['CriarPedidoRequest'] {
+  const values = checkoutValues.value
+  if (!values) throw new Error('Dados do checkout ausentes.')
+  return {
+    cliente: { nome: values.name.trim(), telefone: onlyDigits(values.phone) },
+    tipo: values.type,
+    endereco:
+      values.type === 'entrega'
+        ? {
+            cep: values.cep,
+            rua: values.street,
+            numero: values.number,
+            complemento: values.complement,
+            bairro: values.district,
+            cidade: values.city,
+            uf: values.state?.toUpperCase(),
+            referencia: values.reference,
+          }
+        : undefined,
+    formaPagamento: values.payment,
+    trocoPara:
+      values.payment === 'dinheiro' && values.changeFor ? Number(values.changeFor) : undefined,
+    observacao: values.orderNote?.trim() || undefined,
+    itens: cart.lines.map((line) => ({
+      produtoId: line.productId,
+      qtd: line.quantity,
+      adicionais: line.additions.map((item) => ({ nome: item.name, preco: item.price })),
+      observacao: line.note || undefined,
+      preferenciaFalta: line.missingPreference,
+      substitutoProdutoId:
+        line.missingPreference === 'substituir' ? line.substituteProductId : undefined,
+    })),
+  }
+}
+
+async function createOrder() {
+  if (submitting.value || !canOrder.value) return
+  submitting.value = true
+  orderError.value = ''
+  try {
+    const order = await $fetch<components['schemas']['PedidoResponse']>(
+      `/api/storefront/${encodeURIComponent(slug)}/order`,
+      { method: 'POST', body: requestBody() },
+    )
+    createdOrder.value = order
+    cart.clear()
+    await nextTick()
+    if (order.whatsappUrl && isSafeWhatsAppUrl(order.whatsappUrl)) {
+      const opened = window.open(order.whatsappUrl, '_blank', 'noopener,noreferrer')
+      whatsappFallback.value = !opened
+    } else whatsappFallback.value = true
+  } catch {
+    orderError.value =
+      'Não foi possível criar o pedido. Nada foi enviado ao WhatsApp; confira os dados e tente novamente.'
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function copyOrderNumber() {
+  if (createdOrder.value?.numero) await navigator.clipboard.writeText(createdOrder.value.numero)
+}
+
+function paymentLabel(value?: string) {
+  return (
+    (
+      {
+        pix: 'Pix',
+        credito: 'Cartão de crédito',
+        debito: 'Cartão de débito',
+        dinheiro: 'Dinheiro',
+      } as Record<string, string>
+    )[value ?? ''] ?? value
+  )
+}
+</script>
+
+<template>
+  <div class="pb-28">
+    <header class="page-heading mb-6 flex items-center gap-3">
+      <button
+        class="grid size-11 place-items-center rounded-full bg-[var(--color-surface-muted)]"
+        aria-label="Voltar"
+        @click="step === 1 ? navigateTo(`/${slug}/carrinho`) : step--"
+      >
+        <ChevronLeftIcon :size="20" />
+      </button>
+      <div>
+        <p class="eyebrow">Passo {{ step }} de 3</p>
+        <h1 class="font-[var(--font-display)] text-2xl font-bold">
+          {{
+            step === 1
+              ? 'Finalizar pedido'
+              : step === 2
+                ? 'Se algum item faltar'
+                : 'Revise seu pedido'
+          }}
+        </h1>
+      </div>
+    </header>
+    <div class="step-track mb-6" aria-hidden="true">
+      <span :style="{ width: `${step * 33.333}%` }" />
+    </div>
+
+    <div
+      v-if="createdOrder"
+      class="rounded-[var(--radius-xl)] border border-[var(--color-success)] bg-[var(--color-surface)] p-5 text-center shadow-[var(--shadow-md)]"
+    >
+      <ShoppingBagLoader completed />
+      <p class="text-sm">
+        Pedido <strong>#{{ createdOrder.numero ?? createdOrder.id }}</strong> confirmado em
+        <MoneyDisplay :value="createdOrder.totalAjustado ?? 0" />.
+      </p>
+      <div
+        v-if="whatsappFallback"
+        class="mt-5 rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] p-4"
+      >
+        <p class="text-sm">O WhatsApp não abriu automaticamente.</p>
+        <div class="mt-3 flex flex-col gap-2">
+          <a
+            v-if="createdOrder.whatsappUrl && isSafeWhatsAppUrl(createdOrder.whatsappUrl)"
+            :href="createdOrder.whatsappUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><UiButton class="w-full"
+              ><MessageCircleIcon :size="18" />Tentar abrir WhatsApp</UiButton
+            ></a
+          ><UiButton variant="outline" class="w-full" @click="copyOrderNumber"
+            >Copiar número do pedido</UiButton
+          >
+        </div>
+      </div>
+    </div>
+
+    <form v-else-if="step === 1" class="space-y-5" @submit="continueCheckout">
+      <UiCard
+        ><h2 class="font-[var(--font-display)] text-lg font-bold">Como você quer receber?</h2>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <label class="selection-tile" :data-selected="type === 'entrega'"
+            ><input v-model="type" type="radio" value="entrega" /><MapPinIcon
+              :size="20"
+            />Entrega</label
+          ><label class="selection-tile" :data-selected="type === 'retirada'"
+            ><input
+              v-model="type"
+              type="radio"
+              value="retirada"
+              :disabled="!store?.aceitaRetirada"
+            /><StoreIcon :size="20" />Retirada</label
+          >
+        </div></UiCard
+      >
+      <UiCard class="space-y-4"
+        ><h2 class="font-[var(--font-display)] text-lg font-bold">Seus dados</h2>
+        <CheckoutField id="name" label="Nome" :error="errors.name"
+          ><UiInput
+            id="name"
+            v-model="name"
+            class="mt-2"
+            autocomplete="name"
+            :aria-describedby="errors.name ? 'name-error' : undefined" /></CheckoutField
+        ><CheckoutField id="phone" label="Telefone" :error="errors.phone"
+          ><UiInput
+            id="phone"
+            v-model="phone"
+            mask="phone"
+            class="mt-2"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="(00) 00000-0000"
+            :aria-describedby="errors.phone ? 'phone-error' : undefined"
+            @blur="lookupAddresses" /></CheckoutField
+      ></UiCard>
+      <UiCard v-if="type === 'entrega'" class="space-y-4"
+        ><h2 class="font-[var(--font-display)] text-lg font-bold">Endereço de entrega</h2>
+        <div v-if="loadingAddresses" role="status" class="text-sm text-[var(--color-muted)]">
+          Buscando seus endereços…
+        </div>
+        <fieldset v-else-if="savedAddresses.length" class="space-y-2">
+          <legend class="text-sm font-bold">Endereços encontrados</legend>
+          <button
+            v-for="address in savedAddresses"
+            :key="address.id"
+            type="button"
+            class="w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-left transition hover:border-[var(--color-primary)]"
+            @click="selectAddress(address)"
+          >
+            <strong>{{ address.apelido || 'Endereço salvo' }}</strong>
+            <span class="mt-1 block text-sm text-[var(--color-muted)]">
+              {{ address.rua }}, {{ address.numero }} · {{ address.bairro }}
+            </span>
+          </button>
+        </fieldset>
+        <p v-else-if="addressLookupDone" class="text-sm text-[var(--color-muted)]">
+          Nenhum endereço salvo para este telefone. Preencha abaixo.
+        </p>
+        <div class="grid grid-cols-3 gap-3">
+          <CheckoutField id="cep" label="CEP" :error="errors.cep" class="col-span-2"
+            ><UiInput id="cep" v-model="cep" mask="cep" class="mt-2" /></CheckoutField
+          ><CheckoutField id="state" label="UF" :error="errors.state"
+            ><UiInput id="state" v-model="state" class="mt-2" maxlength="2"
+          /></CheckoutField>
+        </div>
+        <CheckoutField id="street" label="Rua / Avenida" :error="errors.street"
+          ><UiInput id="street" v-model="street" class="mt-2" autocomplete="street-address"
+        /></CheckoutField>
+        <div class="grid grid-cols-3 gap-3">
+          <CheckoutField id="number" label="Número" :error="errors.number"
+            ><UiInput id="number" v-model="number" class="mt-2" /></CheckoutField
+          ><CheckoutField
+            id="complement"
+            label="Complemento"
+            :error="errors.complement"
+            class="col-span-2"
+            ><UiInput id="complement" v-model="complement" class="mt-2"
+          /></CheckoutField>
+        </div>
+        <CheckoutField id="district" label="Bairro" :error="errors.district"
+          ><UiInput id="district" v-model="district" class="mt-2" /></CheckoutField
+        ><CheckoutField id="city" label="Cidade" :error="errors.city"
+          ><UiInput id="city" v-model="city" class="mt-2" /></CheckoutField
+        ><CheckoutField id="reference" label="Ponto de referência" :error="errors.reference"
+          ><UiInput id="reference" v-model="reference" class="mt-2" /></CheckoutField
+      ></UiCard>
+      <UiCard
+        ><h2 class="font-[var(--font-display)] text-lg font-bold">Pagamento</h2>
+        <div class="mt-3 space-y-2">
+          <label
+            v-for="method in catalog?.payments"
+            :key="method.id"
+            class="selection-tile"
+            :data-selected="payment === method.tipo"
+            ><input v-model="payment" type="radio" :value="method.tipo" /><CreditCardIcon
+              :size="20"
+            />{{ paymentLabel(method.tipo) }}</label
+          >
+        </div>
+        <p v-if="errors.payment" class="mt-2 text-xs text-[var(--color-danger)]">
+          {{ errors.payment }}
+        </p>
+        <CheckoutField v-if="payment === 'dinheiro'" id="change" label="Troco para quanto?"
+          ><UiInput
+            id="change"
+            v-model="changeFor"
+            mask="currency"
+            class="mt-2"
+            inputmode="decimal"
+            placeholder="Opcional" /></CheckoutField
+      ></UiCard>
+      <CheckoutField id="order-note" label="Observações do pedido" :error="errors.orderNote"
+        ><UiTextarea id="order-note" v-model="orderNote" class="mt-2" maxlength="1000"
+      /></CheckoutField>
+      <p
+        v-if="!catalog?.store.abertaAgora"
+        role="alert"
+        class="rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--color-danger),white_92%)] p-3 text-sm text-[var(--color-danger)]"
+      >
+        A loja está fechada no momento.
+      </p>
+      <p
+        v-else-if="!minimumReached"
+        role="alert"
+        class="rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--color-warning),white_90%)] p-3 text-sm"
+      >
+        Pedido mínimo: <MoneyDisplay :value="store?.pedidoMinimo ?? 0" />.
+      </p>
+      <UiButton class="w-full" size="lg" type="submit" :disabled="!canOrder">Continuar</UiButton>
+    </form>
+
+    <section v-else-if="step === 2" class="space-y-3">
+      <p class="text-sm text-[var(--color-muted)]">
+        Escolha o que a loja deve fazer com cada item. As substituições abaixo vêm do catálogo real.
+      </p>
+      <div class="flex gap-2">
+        <UiButton size="sm" variant="outline" @click="cart.setAllPreferences('substituir')"
+          >Substituir todos</UiButton
+        ><UiButton size="sm" variant="outline" @click="cart.setAllPreferences('reembolsar')"
+          >Reembolsar todos</UiButton
+        >
+      </div>
+      <ShoppingBagLoader
+        v-if="loadingSubstitutes"
+        label="Buscando opções da loja…"
+      /><MissingPreferenceCard
+        v-for="line in cart.lines"
+        v-else
+        :key="line.lineId"
+        :line="line"
+        :substitutes="substitutes[line.productId] ?? []"
+        @change="updatePreference(line.lineId, $event)"
+      />
+      <p v-if="orderError" role="alert" class="text-sm text-[var(--color-danger)]">
+        {{ orderError }}
+      </p>
+      <UiButton class="w-full" size="lg" @click="goToReview">Revisar pedido</UiButton>
+    </section>
+
+    <section v-else class="space-y-4">
+      <UiCard
+        ><h2 class="font-[var(--font-display)] text-lg font-bold">Itens</h2>
+        <div
+          v-for="line in cart.lines"
+          :key="line.lineId"
+          class="border-b border-[var(--color-border)] py-3 last:border-0"
+        >
+          <div class="flex justify-between gap-3">
+            <span>{{ line.quantity }}× {{ line.name }}</span
+            ><MoneyDisplay :value="line.unitPrice * line.quantity" />
+          </div>
+          <p class="mt-1 text-xs text-[var(--color-muted)]">
+            Se faltar:
+            {{
+              line.missingPreference === 'substituir'
+                ? `substituir por ${line.substituteName}`
+                : 'reembolsar'
+            }}
+          </p>
+        </div></UiCard
+      ><UiCard
+        ><h2 class="font-[var(--font-display)] text-lg font-bold">Entrega e pagamento</h2>
+        <p class="mt-3 text-sm">
+          <PackageIcon :size="17" class="mr-2 inline" />{{
+            checkoutValues?.type === 'entrega'
+              ? 'Entrega no endereço informado'
+              : 'Retirada no local'
+          }}
+        </p>
+        <p class="mt-2 text-sm">
+          <CreditCardIcon :size="17" class="mr-2 inline" />{{
+            paymentLabel(checkoutValues?.payment)
+          }}
+        </p></UiCard
+      ><UiCard
+        ><div class="flex justify-between text-lg font-bold">
+          <span>Subtotal estimado</span><MoneyDisplay :value="cart.subtotal" />
+        </div>
+        <p class="mt-2 text-xs text-[var(--color-muted)]">
+          O backend confirmará frete, ajustes e total definitivo.
+        </p></UiCard
+      >
+      <p
+        v-if="orderError"
+        role="alert"
+        class="rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--color-danger),white_92%)] p-3 text-sm text-[var(--color-danger)]"
+      >
+        {{ orderError }}
+      </p>
+      <UiButton class="w-full" size="lg" :disabled="submitting || !canOrder" @click="createOrder"
+        ><MessageCircleIcon :size="18" />Criar pedido e abrir WhatsApp</UiButton
+      >
+    </section>
+
+    <AppLoadingOverlay :show="submitting" label="Confirmando e fechando sua sacola…" />
+  </div>
+</template>
+
+<style scoped>
+.selection-tile {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+.page-heading {
+  margin-inline: calc(var(--gutter-mobile) * -1);
+  padding: var(--space-4) var(--gutter-mobile) 0;
+}
+.step-track {
+  height: 0.3rem;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+}
+.step-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  transition: width 420ms var(--ease-standard);
+}
+.selection-tile[data-selected='true'] {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-secondary);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+.selection-tile input {
+  accent-color: var(--color-primary);
+}
+</style>

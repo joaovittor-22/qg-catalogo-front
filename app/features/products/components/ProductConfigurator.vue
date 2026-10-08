@@ -1,0 +1,199 @@
+<script setup lang="ts">
+import { CheckIcon, UtensilsIcon } from '@lucide/vue'
+import type { CartDraft } from '../../cart/types'
+import type { Product } from '../../storefront/types'
+import QuantityStepper from './QuantityStepper.vue'
+import { animateToCart } from '../../cart/utils/animate-to-cart'
+
+const props = defineProps<{ product: Product }>()
+const emit = defineEmits<{ add: [draft: CartDraft] }>()
+const quantity = ref(1)
+const note = ref('')
+const selectedIds = ref<number[]>([])
+const selectedAdditions = computed(() =>
+  (props.product.adicionais ?? []).filter(
+    (item) => item.id !== undefined && selectedIds.value.includes(item.id),
+  ),
+)
+const unitPrice = computed(
+  () =>
+    (props.product.precoEfetivo ?? props.product.preco ?? 0) +
+    selectedAdditions.value.reduce((total, item) => total + (item.preco ?? 0), 0),
+)
+const total = computed(() => unitPrice.value * quantity.value)
+
+function toggle(id?: number) {
+  if (id === undefined) return
+  selectedIds.value = selectedIds.value.includes(id)
+    ? selectedIds.value.filter((value) => value !== id)
+    : [...selectedIds.value, id]
+}
+
+function add(event?: MouseEvent) {
+  if (props.product.id === undefined) return
+  const configurator = (event?.currentTarget as HTMLElement | null)?.closest(
+    '.product-configurator',
+  ) as HTMLElement | null
+  animateToCart(configurator)
+  emit('add', {
+    productId: props.product.id,
+    name: props.product.nome ?? 'Produto',
+    imageUrl: props.product.fotoUrl,
+    unitPrice: props.product.precoEfetivo ?? props.product.preco ?? 0,
+    quantity: quantity.value,
+    additions: selectedAdditions.value.map((item) => ({
+      id: item.id,
+      name: item.nome ?? 'Adicional',
+      price: item.preco ?? 0,
+    })),
+    note: note.value.trim(),
+    missingPreference: 'reembolsar',
+  })
+}
+</script>
+
+<template>
+  <div class="product-configurator">
+    <div class="product-hero">
+      <img
+        v-if="product.fotoUrl"
+        :src="product.fotoUrl"
+        :alt="product.nome ?? ''"
+        width="640"
+        height="420"
+      />
+      <UtensilsIcon v-else :size="48" aria-hidden="true" />
+    </div>
+    <div class="px-1 py-5">
+      <p class="text-xs font-bold uppercase tracking-[.14em] text-[var(--color-primary)]">
+        {{ product.categoriaNome }}
+      </p>
+      <h1 class="mt-2 font-[var(--font-display)] text-3xl font-bold leading-tight">
+        {{ product.nome }}
+      </h1>
+      <p v-if="product.descricao" class="mt-3 text-sm text-[var(--color-muted)]">
+        {{ product.descricao }}
+      </p>
+      <p class="mt-4 text-xl font-bold">
+        <MoneyDisplay :value="product.precoEfetivo ?? product.preco ?? 0" />
+      </p>
+    </div>
+    <fieldset v-if="product.adicionais?.length" class="border-t border-[var(--color-border)] py-5">
+      <legend class="font-[var(--font-display)] text-lg font-bold">
+        Adicionais
+        <span class="font-[var(--font-sans)] text-xs font-normal text-[var(--color-muted)]"
+          >Opcional</span
+        >
+      </legend>
+      <button
+        v-for="addition in product.adicionais"
+        :key="addition.id"
+        type="button"
+        class="addition-row"
+        :aria-pressed="selectedIds.includes(addition.id ?? -1)"
+        @click="toggle(addition.id)"
+      >
+        <span class="addition-check"
+          ><CheckIcon v-if="selectedIds.includes(addition.id ?? -1)" :size="15" /></span
+        ><span>{{ addition.nome }}</span
+        ><MoneyDisplay
+          class="ml-auto text-sm text-[var(--color-muted)]"
+          :value="addition.preco ?? 0"
+        />
+      </button>
+    </fieldset>
+    <label
+      class="block border-t border-[var(--color-border)] py-5 text-sm font-semibold"
+      for="product-note"
+      >Alguma observação?<UiTextarea
+        id="product-note"
+        v-model="note"
+        class="mt-2"
+        placeholder="Ex.: separar em duas embalagens"
+        maxlength="500"
+      /><span class="mt-1 block text-right text-xs text-[var(--color-muted)]"
+        >{{ note.length }}/500</span
+      ></label
+    >
+    <div class="product-action">
+      <QuantityStepper v-model="quantity" /><UiButton class="flex-1" size="lg" @click="add($event)"
+        >Adicionar · <MoneyDisplay :value="total"
+      /></UiButton>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.product-configurator {
+  padding-bottom: calc(5.5rem + var(--safe-bottom));
+}
+.product-hero {
+  display: grid;
+  place-items: center;
+  width: calc(100% + 3rem);
+  aspect-ratio: 16/10;
+  margin: -1.5rem -1.5rem 0;
+  overflow: hidden;
+  color: var(--color-primary);
+  border-bottom: 1px solid var(--color-border);
+  background:
+    radial-gradient(circle at 50% 38%, rgb(255 255 255 / 0.75), transparent 45%),
+    linear-gradient(145deg, var(--color-secondary), #f5ecd1);
+}
+.product-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.addition-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  box-shadow: 0 1px 0 rgb(23 38 29 / 0.04);
+  transition:
+    transform var(--duration-fast),
+    border-color var(--duration-fast),
+    background var(--duration-fast);
+}
+.addition-row:hover {
+  transform: translateX(2px);
+}
+.addition-row[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-secondary);
+}
+.addition-check {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: white;
+}
+[aria-pressed='true'] .addition-check {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+.product-action {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface), transparent 2%);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom));
+  backdrop-filter: blur(12px);
+}
+</style>

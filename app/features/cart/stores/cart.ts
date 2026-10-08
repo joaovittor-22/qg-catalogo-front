@@ -1,0 +1,106 @@
+import { defineStore } from 'pinia'
+import type { CartDraft, CartLine, MissingPreference } from '../types'
+import { cartStorageKey, cartTotal, createLineId } from '../utils/cart'
+
+function isCartLine(value: unknown): value is CartLine {
+  if (!value || typeof value !== 'object') return false
+  const line = value as Partial<CartLine>
+  return (
+    typeof line.lineId === 'string' &&
+    typeof line.productId === 'number' &&
+    typeof line.quantity === 'number'
+  )
+}
+
+export const useCartStore = defineStore('cart', () => {
+  const storeSlug = ref('')
+  const lines = ref<CartLine[]>([])
+  const hydrated = ref(false)
+  const itemCount = computed(() => lines.value.reduce((total, line) => total + line.quantity, 0))
+  const subtotal = computed(() => cartTotal(lines.value))
+
+  function persist() {
+    if (!import.meta.client || !storeSlug.value) return
+    localStorage.setItem(cartStorageKey(storeSlug.value), JSON.stringify(lines.value))
+  }
+
+  function setTenant(slug: string) {
+    const normalized = slug.trim().toLowerCase()
+    if (storeSlug.value === normalized && hydrated.value) return
+    storeSlug.value = normalized
+    lines.value = []
+    if (import.meta.client) {
+      try {
+        const parsed: unknown = JSON.parse(localStorage.getItem(cartStorageKey(normalized)) ?? '[]')
+        lines.value = Array.isArray(parsed) ? parsed.filter(isCartLine) : []
+      } catch {
+        lines.value = []
+      }
+    }
+    hydrated.value = true
+  }
+
+  function addItem(draft: CartDraft) {
+    const lineId = createLineId(draft)
+    const existing = lines.value.find((line) => line.lineId === lineId)
+    if (existing) existing.quantity += draft.quantity
+    else lines.value.push({ ...draft, lineId })
+    persist()
+  }
+
+  function setQuantity(lineId: string, quantity: number) {
+    const line = lines.value.find((item) => item.lineId === lineId)
+    if (!line) return
+    if (quantity <= 0) lines.value = lines.value.filter((item) => item.lineId !== lineId)
+    else line.quantity = Math.floor(quantity)
+    persist()
+  }
+
+  function setPreference(
+    lineId: string,
+    preference: MissingPreference,
+    substitute?: { id: number; name: string },
+  ) {
+    const line = lines.value.find((item) => item.lineId === lineId)
+    if (!line) return
+    line.missingPreference = preference
+    line.substituteProductId = preference === 'substituir' ? substitute?.id : undefined
+    line.substituteName = preference === 'substituir' ? substitute?.name : undefined
+    persist()
+  }
+
+  function setAllPreferences(preference: MissingPreference) {
+    for (const line of lines.value) {
+      line.missingPreference = preference
+      if (preference === 'reembolsar') {
+        line.substituteProductId = undefined
+        line.substituteName = undefined
+      }
+    }
+    persist()
+  }
+
+  function removeItem(lineId: string) {
+    lines.value = lines.value.filter((line) => line.lineId !== lineId)
+    persist()
+  }
+  function clear() {
+    lines.value = []
+    persist()
+  }
+
+  return {
+    storeSlug,
+    lines,
+    hydrated,
+    itemCount,
+    subtotal,
+    setTenant,
+    addItem,
+    setQuantity,
+    setPreference,
+    setAllPreferences,
+    removeItem,
+    clear,
+  }
+})

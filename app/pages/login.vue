@@ -1,0 +1,63 @@
+<script setup lang="ts">
+import { LockKeyholeIcon } from '@lucide/vue'
+import { useAuth } from '~/features/auth/composables/useAuth'
+
+definePageMeta({ layout: 'auth', middleware: 'guest' })
+useHead({ title: 'Entrar — Mesa' })
+const route = useRoute()
+const { login, pending } = useAuth()
+const email = ref('')
+const password = ref('')
+const error = ref('')
+
+function safeRedirect(value: unknown): string {
+  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//')
+    ? value
+    : '/admin'
+}
+
+async function submit() {
+  error.value = ''
+  if (!email.value || !password.value) {
+    error.value = 'Informe e-mail e senha.'
+    return
+  }
+  try {
+    await login(email.value, password.value)
+    await navigateTo(safeRedirect(route.query.redirect))
+  } catch {
+    error.value = 'Não foi possível entrar. Confira suas credenciais.'
+  }
+}
+</script>
+
+<template>
+  <AppLoadingOverlay :show="pending" label="Abrindo o caixa…" />
+  <UiCard>
+    <AppLogo />
+    <div
+      class="mt-6 grid size-12 place-items-center rounded-[var(--radius-lg)] bg-[var(--color-secondary)] text-[var(--color-primary)]"
+    >
+      <LockKeyholeIcon :size="22" />
+    </div>
+    <h1 class="mt-4 font-[var(--font-display)] text-3xl font-bold">Bem-vindo de volta</h1>
+    <p class="mt-2 text-sm text-[var(--color-muted)]">Acesse o painel seguro da sua loja.</p>
+    <form class="mt-6 space-y-4" @submit.prevent="submit">
+      <label class="block text-sm font-semibold" for="email"
+        >E-mail<UiInput id="email" v-model="email" class="mt-2" type="email" autocomplete="email"
+      /></label>
+      <label class="block text-sm font-semibold" for="password"
+        >Senha<UiInput
+          id="password"
+          v-model="password"
+          class="mt-2"
+          type="password"
+          autocomplete="current-password"
+      /></label>
+      <p v-if="error" role="alert" class="text-sm text-[var(--color-danger)]">{{ error }}</p>
+      <UiButton class="w-full" size="lg" type="submit" :disabled="pending">{{
+        pending ? 'Entrando…' : 'Entrar'
+      }}</UiButton>
+    </form>
+  </UiCard>
+</template>
