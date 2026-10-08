@@ -216,6 +216,22 @@ function paymentLabel(value?: string) {
     )[value ?? ''] ?? value
   )
 }
+
+async function handleBack() {
+  if (submitting.value || loadingSubstitutes.value) return
+  orderError.value = ''
+  if (createdOrder.value) {
+    await navigateTo(`/${slug}`)
+    return
+  }
+  if (step.value > 1) {
+    step.value = (step.value - 1) as 1 | 2
+    await nextTick()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    return
+  }
+  await navigateTo(`/${slug}/carrinho`)
+}
 </script>
 
 <template>
@@ -224,24 +240,27 @@ function paymentLabel(value?: string) {
       <button
         class="grid size-11 place-items-center rounded-full bg-[var(--color-surface-muted)]"
         aria-label="Voltar"
-        @click="step === 1 ? navigateTo(`/${slug}/carrinho`) : step--"
+        :disabled="submitting || loadingSubstitutes"
+        @click="handleBack"
       >
         <ChevronLeftIcon :size="20" />
       </button>
       <div>
-        <p class="eyebrow">Passo {{ step }} de 3</p>
+        <p class="eyebrow">{{ createdOrder ? 'Pedido concluído' : `Passo ${step} de 3` }}</p>
         <h1 class="font-[var(--font-display)] text-2xl font-bold">
           {{
-            step === 1
-              ? 'Finalizar pedido'
-              : step === 2
-                ? 'Se algum item faltar'
-                : 'Revise seu pedido'
+            createdOrder
+              ? 'Tudo certo!'
+              : step === 1
+                ? 'Finalizar pedido'
+                : step === 2
+                  ? 'Se algum item faltar'
+                  : 'Revise seu pedido'
           }}
         </h1>
       </div>
     </header>
-    <div class="step-track mb-6" aria-hidden="true">
+    <div v-if="!createdOrder" class="step-track mb-6" aria-hidden="true">
       <span :style="{ width: `${step * 33.333}%` }" />
     </div>
 
@@ -273,6 +292,9 @@ function paymentLabel(value?: string) {
           >
         </div>
       </div>
+      <UiButton class="mt-4 w-full" variant="outline" @click="navigateTo(`/${slug}`)">
+        Voltar ao cardápio
+      </UiButton>
     </div>
 
     <form v-else-if="step === 1" class="space-y-5" @submit="continueCheckout">
@@ -348,8 +370,15 @@ function paymentLabel(value?: string) {
           ><UiInput id="street" v-model="street" class="mt-2" autocomplete="street-address"
         /></CheckoutField>
         <div class="grid grid-cols-3 gap-3">
-          <CheckoutField id="number" label="Número" :error="errors.number"
-            ><UiInput id="number" v-model="number" class="mt-2" /></CheckoutField
+          <CheckoutField id="number" label="Número" :error="errors.number" hint="Ex.: 123 ou Casa 2"
+            ><UiInput
+              id="number"
+              v-model="number"
+              class="mt-2"
+              maxlength="20"
+              autocomplete="address-line2"
+              placeholder="Ex.: 123"
+          /></CheckoutField>
           ><CheckoutField
             id="complement"
             label="Complemento"

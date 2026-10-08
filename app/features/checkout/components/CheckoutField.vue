@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ id: string; label: string; error?: string }>()
+defineProps<{ id: string; label: string; error?: string; hint?: string }>()
 </script>
 
 <template>
@@ -9,6 +9,8 @@ defineProps<{ id: string; label: string; error?: string }>()
       :id="`${id}-error`"
       class="mt-1 block text-xs text-[var(--color-danger)]"
       >{{ error }}</span
-    ></label
+    ><span v-else-if="hint" class="mt-1 block text-xs font-normal text-[var(--color-muted)]">{{
+      hint
+    }}</span></label
   >
 </template>

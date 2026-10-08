@@ -12,7 +12,10 @@ export const checkoutSchema = z
     changeFor: z.union([z.string(), z.number().nonnegative()]).optional(),
     cep: z.string().max(9).optional(),
     street: z.string().max(200).optional(),
-    number: z.string().max(20).optional(),
+    number: z
+      .string()
+      .max(20, 'Digite apenas o número ou uma identificação curta, com até 20 caracteres.')
+      .optional(),
     complement: z.string().max(120).optional(),
     district: z.string().max(120).optional(),
     city: z.string().max(120).optional(),
