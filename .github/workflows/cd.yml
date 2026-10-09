@@ -1,0 +1,143 @@
+name: CD
+
+# Deploy automatico na VPS a cada PR aprovado e mesclado em main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cd-producao
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build e deploy na VPS
+    runs-on: ubuntu-latest
+    # Sem "environment:" de proposito: assim valem os secrets do repositorio.
+    # Para exigir aprovacao manual, crie o environment em Settings >
+    # Environments, cadastre os secrets LA dentro e declare-o aqui.
+
+    steps:
+      # Secret vazio so apareceria la na frente como erro cru de ssh;
+      # conferir antes do build evita gastar minutos para nada.
+      - name: Conferir os secrets
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          WEB_DOMINIO: ${{ secrets.WEB_DOMINIO }}
+        run: |
+          echo "VPS_HOST: ${#VPS_HOST} chars | VPS_USER: ${#VPS_USER} chars"
+          echo "VPS_SSH_KEY: ${#VPS_SSH_KEY} chars | WEB_DOMINIO: ${#WEB_DOMINIO} chars"
+
+          faltando=""
+          [[ -z "$VPS_HOST" ]]    && faltando="$faltando VPS_HOST"
+          [[ -z "$VPS_USER" ]]    && faltando="$faltando VPS_USER"
+          [[ -z "$VPS_SSH_KEY" ]] && faltando="$faltando VPS_SSH_KEY"
+          [[ -z "$WEB_DOMINIO" ]] && faltando="$faltando WEB_DOMINIO"
+          if [[ -n "$faltando" ]]; then
+            echo "::error::Secrets nao configurados:$faltando"
+            echo "Configure em Settings > Secrets and variables > Actions:"
+            echo "  VPS_HOST     endereco da VPS (ex.: 203.0.113.10)"
+            echo "  VPS_USER     usuario SSH (ex.: root)"
+            echo "  VPS_SSH_KEY  chave privada de deploy, com BEGIN/END"
+            echo "  WEB_DOMINIO  dominio publico (ex.: cardapio-web.boranerd.com.br)"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.16.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Mesmo com a CI verde no PR, roda de novo: o merge pode ter juntado
+      # mudancas que nenhum PR viu sozinho.
+      - name: Lint, tipos e testes
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm test:run
+
+      - name: Build de producao
+        run: pnpm build
+        env:
+          NUXT_API_BASE: ${{ secrets.API_BASE || 'https://api-cat-virtual.boranerd.com.br' }}
+
+      - name: Preparar a chave SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          # Aspas preservam as quebras de linha da chave.
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null \
+            || { echo "::error::VPS_SSH_KEY nao e uma chave privada valida"; exit 1; }
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Enviar o build para a VPS
+        env:
+          REMOTO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+        run: |
+          # .output traz o servidor Nitro pronto, sem node_modules.
+          tar -czf cardapio-web.tar.gz -C .output .
+          scp -i ~/.ssh/id_ed25519 cardapio-web.tar.gz \
+            "$REMOTO:/opt/cardapio-web/cardapio-web.tar.gz"
+
+      - name: Trocar a versao e reiniciar
+        env:
+          REMOTO: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 "$REMOTO" bash -s <<'REMOTO_SCRIPT'
+          set -euo pipefail
+          cd /opt/cardapio-web
+
+          # Guarda a versao atual para poder voltar se o deploy falhar.
+          rm -rf anterior
+          [[ -d atual ]] && mv atual anterior
+
+          mkdir -p atual
+          tar -xzf cardapio-web.tar.gz -C atual
+          rm -f cardapio-web.tar.gz
+
+          systemctl restart cardapio-web
+
+          for i in $(seq 1 45); do
+            if curl -sf -o /dev/null http://127.0.0.1:3100/; then
+              echo "Deploy concluido: aplicacao no ar."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "A nova versao nao subiu; voltando para a anterior."
+          if [[ -d anterior ]]; then
+            rm -rf atual && mv anterior atual
+            systemctl restart cardapio-web
+          fi
+          exit 1
+          REMOTO_SCRIPT
+
+      - name: Conferir o site publicamente
+        env:
+          WEB_DOMINIO: ${{ secrets.WEB_DOMINIO }}
+        run: |
+          for i in $(seq 1 20); do
+            if curl -sf -o /dev/null "https://$WEB_DOMINIO/"; then
+              echo "Site respondendo em https://$WEB_DOMINIO"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::O site nao respondeu publicamente."
+          exit 1

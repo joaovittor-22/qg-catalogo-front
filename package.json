@@ -34,7 +34,7 @@
     "reka-ui": "^2.11.0",
     "tailwind-merge": "^3.7.0",
     "vee-validate": "^4.15.1",
-    "vue": "^3.5.22",
+    "vue": "3.5.43",
     "vue-router": "^4.6.3",
     "zod": "^4.6.5"
   },
@@ -63,5 +63,10 @@
     ],
     "*.{css,json,md,yml,yaml}": "prettier --write"
   },
-  "packageManager": "pnpm@11.16.0"
+  "packageManager": "pnpm@11.16.0",
+  "pnpm": {
+    "overrides": {
+      "vue": "3.5.43"
+    }
+  }
 }

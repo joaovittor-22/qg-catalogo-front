@@ -4,7 +4,7 @@ import type { components } from '../../../../shared/api/generated/schema'
 import { formatDateTime } from '~/utils/date'
 import { formatPhone } from '~/utils/phone'
 import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
-import { orderStatusLabel } from '../../../../shared/constants/orders'
+import { orderStatusLabel } from '~~/shared/constants/orders'
 type Order = components['schemas']['PedidoResponse']
 type Summary = components['schemas']['ResumoConferenciaResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })

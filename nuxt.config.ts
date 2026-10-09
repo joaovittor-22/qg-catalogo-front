@@ -23,6 +23,13 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
   },
+  nitro: {
+    // O @lucide/vue usa inject() entre os componentes de icone, e com duas
+    // copias do pacote no SSR o inject nao acha o provide. Empacotamos ele
+    // junto, mas mantemos o vue externo: inline sem essa ressalva arrasta
+    // uma segunda instancia do Vue e quebra o render.
+    externals: { inline: ['@lucide/vue'], external: ['vue'] },
+  },
   app: {
     pageTransition: { name: 'page', mode: 'out-in' },
     head: {

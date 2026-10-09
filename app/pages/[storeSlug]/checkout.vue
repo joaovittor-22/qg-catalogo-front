@@ -104,6 +104,23 @@ async function lookupAddresses() {
   }
 }
 
+/**
+ * RF-C08: com o CEP completo, preenche rua, bairro, cidade e UF.
+ * Nao mexe em numero e complemento, que o CEP nao informa, nem sobrescreve
+ * o que a pessoa ja digitou.
+ */
+const {
+  buscando: buscandoCep,
+  erro: erroCep,
+  observar: observarCep,
+} = useCepLookup((endereco) => {
+  if (endereco.rua) setFieldValue('street', endereco.rua)
+  if (endereco.bairro) setFieldValue('district', endereco.bairro)
+  if (endereco.cidade) setFieldValue('city', endereco.cidade)
+  if (endereco.uf) setFieldValue('state', endereco.uf)
+})
+observarCep(cep as Ref<string>)
+
 function selectAddress(address: Address) {
   selectedAddressId.value = address.id
   setFieldValue('cep', address.cep ?? '')
@@ -401,9 +418,12 @@ async function handleBack() {
         <p v-else-if="addressLookupDone" class="text-sm text-[var(--color-muted)]">
           Nenhum endereço salvo para este telefone. Preencha abaixo.
         </p>
-        <CheckoutField id="cep" label="CEP" :error="errors.cep"
-          ><UiInput id="cep" v-model="cep" mask="cep" class="mt-2" autocomplete="postal-code"
-        /></CheckoutField>
+        <CheckoutField id="cep" label="CEP" :error="errors.cep || erroCep || undefined">
+          <UiInput id="cep" v-model="cep" mask="cep" class="mt-2" autocomplete="postal-code" />
+          <p v-if="buscandoCep" class="mt-1 text-sm text-[var(--color-muted)]" role="status">
+            Buscando endereço…
+          </p>
+        </CheckoutField>
         <CheckoutField id="street" label="Rua / Avenida" :error="errors.street"
           ><UiInput id="street" v-model="street" class="mt-2" autocomplete="street-address"
         /></CheckoutField>

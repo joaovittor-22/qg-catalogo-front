@@ -1,7 +1,8 @@
-import { onlyDigits } from './phone'
+import { phoneToE164Digits } from './phone'
 
 export function buildWhatsAppUrl(phone: string, message: string): string {
-  const digits = onlyDigits(phone)
+  // O wa.me exige o DDI; um numero salvo sem ele geraria link invalido.
+  const digits = phoneToE164Digits(phone)
   if (!digits) throw new Error('Número do WhatsApp inválido.')
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`
 }
