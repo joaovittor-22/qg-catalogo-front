@@ -8,16 +8,20 @@ import {
   StoreIcon,
 } from '@lucide/vue'
 import { toTypedSchema } from '@vee-validate/zod'
+import { FetchError } from 'ofetch'
 import { useForm } from 'vee-validate'
 import type { components } from '../../../shared/api/generated/schema'
 import { useCartStore } from '~/features/cart/stores/cart'
 import { checkoutSchema, type CheckoutValues } from '~/features/checkout/schemas/checkout'
+import { readCheckoutDraft, saveCheckoutDraft } from '~/features/checkout/utils/draft'
+import { usePendingOrder } from '~/features/orders/composables/usePendingOrder'
 import type { CatalogPayload, Substitute } from '~/features/storefront/types'
 import { formatPhone, onlyDigits } from '~/utils/phone'
 import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
 import CheckoutField from '~/features/checkout/components/CheckoutField.vue'
 import MissingPreferenceCard from '~/features/checkout/components/MissingPreferenceCard.vue'
 import ShoppingBagLoader from '~/features/orders/components/ShoppingBagLoader.vue'
+import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 
 definePageMeta({ layout: 'storefront' })
 const route = useRoute()
@@ -29,9 +33,11 @@ const substitutes = ref<Record<number, Substitute[]>>({})
 const loadingSubstitutes = ref(false)
 const substituteLoadError = ref('')
 const submitting = ref(false)
-const createdOrder = ref<components['schemas']['PedidoResponse']>()
 const orderError = ref('')
-const whatsappFallback = ref(false)
+type Order = components['schemas']['PedidoResponse']
+const pendingOrder = usePendingOrder(slug)
+/** Número do pedido pendente deste aparelho: o checkout edita em vez de criar. */
+const editingNumber = ref<string>()
 type Address = components['schemas']['Endereco']
 const savedAddresses = ref<Address[]>([])
 const loadingAddresses = ref(false)
@@ -55,16 +61,21 @@ function handleHistoryStep(event: PopStateEvent) {
 }
 onMounted(() => {
   cart.setTenant(slug)
+  editingNumber.value = pendingOrder.read()?.numero
+  // Voltou do resumo para editar: os dados já digitados reaparecem.
+  const draft = readCheckoutDraft(slug)
+  if (draft) resetForm({ values: { ...values, ...draft } })
   window.history.replaceState({ ...window.history.state, checkoutStep: 1 }, '')
   window.addEventListener('popstate', handleHistoryStep)
 })
 onBeforeUnmount(() => window.removeEventListener('popstate', handleHistoryStep))
 useHead({ title: 'Finalizar pedido — Mesa' })
 
-const { errors, defineField, handleSubmit, setFieldValue } = useForm<CheckoutValues>({
-  validationSchema: toTypedSchema(checkoutSchema),
-  initialValues: { type: 'entrega', payment: '', name: '', phone: '', state: '', orderNote: '' },
-})
+const { errors, values, defineField, handleSubmit, setFieldValue, resetForm } =
+  useForm<CheckoutValues>({
+    validationSchema: toTypedSchema(checkoutSchema),
+    initialValues: { type: 'entrega', payment: '', name: '', phone: '', state: '', orderNote: '' },
+  })
 const [name] = defineField('name')
 const [phone] = defineField('phone')
 const [type] = defineField('type')
@@ -134,8 +145,9 @@ function selectAddress(address: Address) {
 }
 
 const continueCheckout = handleSubmit(
-  async (values) => {
-    checkoutValues.value = values
+  async (submitted) => {
+    checkoutValues.value = submitted
+    saveCheckoutDraft(slug, submitted)
     loadingSubstitutes.value = true
     substituteLoadError.value = ''
     try {
@@ -187,28 +199,27 @@ function updatePreference(
 }
 
 function requestBody(): components['schemas']['CriarPedidoRequest'] {
-  const values = checkoutValues.value
-  if (!values) throw new Error('Dados do checkout ausentes.')
+  const form = checkoutValues.value
+  if (!form) throw new Error('Dados do checkout ausentes.')
   return {
-    cliente: { nome: values.name.trim(), telefone: onlyDigits(values.phone) },
-    tipo: values.type,
+    cliente: { nome: form.name.trim(), telefone: onlyDigits(form.phone) },
+    tipo: form.type,
     endereco:
-      values.type === 'entrega'
+      form.type === 'entrega'
         ? {
-            cep: values.cep,
-            rua: values.street,
-            numero: values.number,
-            complemento: values.complement,
-            bairro: values.district,
-            cidade: values.city,
-            uf: values.state?.toUpperCase(),
-            referencia: values.reference,
+            cep: form.cep,
+            rua: form.street,
+            numero: form.number,
+            complemento: form.complement,
+            bairro: form.district,
+            cidade: form.city,
+            uf: form.state?.toUpperCase(),
+            referencia: form.reference,
           }
         : undefined,
-    formaPagamento: values.payment,
-    trocoPara:
-      values.payment === 'dinheiro' && values.changeFor ? Number(values.changeFor) : undefined,
-    observacao: values.orderNote?.trim() || undefined,
+    formaPagamento: form.payment,
+    trocoPara: form.payment === 'dinheiro' && form.changeFor ? Number(form.changeFor) : undefined,
+    observacao: form.orderNote?.trim() || undefined,
     itens: cart.lines.map((line) => ({
       produtoId: line.productId,
       qtd: line.quantity,
@@ -221,32 +232,58 @@ function requestBody(): components['schemas']['CriarPedidoRequest'] {
   }
 }
 
+/**
+ * Com um pedido pendente deste aparelho, salva as mudanças nele (mesmo número
+ * e mesmo link). Se a loja já confirmou, não há mais o que editar.
+ */
+async function saveOrder(): Promise<Order | undefined> {
+  const pending = pendingOrder.read()
+  const base = `/api/storefront/${encodeURIComponent(slug)}`
+  if (pending) {
+    try {
+      return await $fetch<Order>(`${base}/orders/${encodeURIComponent(pending.numero)}`, {
+        method: 'PUT',
+        body: requestBody(),
+        query: { t: pending.token },
+      })
+    } catch (error) {
+      const status = error instanceof FetchError ? error.statusCode : undefined
+      if (status === 409) {
+        pendingOrder.clear()
+        await navigateTo({ path: `/${slug}/pedido/${pending.numero}`, query: { t: pending.token } })
+        return undefined
+      }
+      // Pedido antigo expirou ou sumiu: segue criando um novo.
+      if (status !== 404) throw error
+      pendingOrder.clear()
+    }
+  }
+  return $fetch<Order>(`${base}/order`, { method: 'POST', body: requestBody() })
+}
+
 async function createOrder() {
   if (submitting.value || !canOrder.value) return
   submitting.value = true
   orderError.value = ''
   try {
-    const order = await $fetch<components['schemas']['PedidoResponse']>(
-      `/api/storefront/${encodeURIComponent(slug)}/order`,
-      { method: 'POST', body: requestBody() },
-    )
-    createdOrder.value = order
-    cart.clear()
-    await nextTick()
-    if (order.whatsappUrl && isSafeWhatsAppUrl(order.whatsappUrl)) {
-      const opened = window.open(order.whatsappUrl, '_blank', 'noopener,noreferrer')
-      whatsappFallback.value = !opened
-    } else whatsappFallback.value = true
+    const order = await saveOrder()
+    // A loja confirmou nesse meio-tempo: o resumo do pedido já foi aberto.
+    if (!order) return
+    if (!order.numero || !order.acompanhamentoToken) throw new Error('Pedido sem número.')
+    // A sacola fica: enquanto a loja não confirmar, dá para voltar e editar.
+    pendingOrder.save({ numero: order.numero, token: order.acompanhamentoToken })
+    if (order.whatsappUrl && isSafeWhatsAppUrl(order.whatsappUrl))
+      window.open(order.whatsappUrl, '_blank', 'noopener,noreferrer')
+    await navigateTo({
+      path: `/${slug}/pedido/${order.numero}`,
+      query: { t: order.acompanhamentoToken },
+    })
   } catch {
     orderError.value =
-      'Não foi possível criar o pedido. Nada foi enviado ao WhatsApp; confira os dados e tente novamente.'
+      'Não foi possível salvar o pedido. Nada foi enviado ao WhatsApp; confira os dados e tente novamente.'
   } finally {
     submitting.value = false
   }
-}
-
-async function copyOrderNumber() {
-  if (createdOrder.value?.numero) await navigator.clipboard.writeText(createdOrder.value.numero)
 }
 
 function paymentLabel(value?: string) {
@@ -265,10 +302,6 @@ function paymentLabel(value?: string) {
 async function handleBack() {
   if (submitting.value || loadingSubstitutes.value) return
   orderError.value = ''
-  if (createdOrder.value) {
-    await navigateTo(`/${slug}`)
-    return
-  }
   if (step.value > 1) {
     window.history.back()
     return
@@ -296,59 +329,26 @@ async function handleBack() {
         <ChevronLeftIcon :size="20" />
       </button>
       <div>
-        <p class="eyebrow">{{ createdOrder ? 'Pedido concluído' : `Passo ${step} de 3` }}</p>
+        <p class="eyebrow">
+          {{ editingNumber ? `Editando o pedido #${editingNumber} · ` : '' }}Passo {{ step }} de 3
+        </p>
         <h1 class="font-[var(--font-display)] text-2xl font-bold">
           {{
-            createdOrder
-              ? 'Tudo certo!'
-              : step === 1
-                ? 'Finalizar pedido'
-                : step === 2
-                  ? 'Se algum item faltar'
-                  : 'Revise seu pedido'
+            step === 1
+              ? 'Finalizar pedido'
+              : step === 2
+                ? 'Se algum item faltar'
+                : 'Revise seu pedido'
           }}
         </h1>
       </div>
     </header>
-    <div v-if="!createdOrder" class="step-track mb-6" aria-hidden="true">
+    <div class="step-track mb-6" aria-hidden="true">
       <span :style="{ width: `${step * 33.333}%` }" />
     </div>
 
-    <div
-      v-if="createdOrder"
-      class="rounded-[var(--radius-xl)] border border-[var(--color-success)] bg-[var(--color-surface)] p-5 text-center shadow-[var(--shadow-md)]"
-    >
-      <ShoppingBagLoader completed />
-      <p class="text-sm">
-        Pedido <strong>#{{ createdOrder.numero ?? createdOrder.id }}</strong> confirmado em
-        <MoneyDisplay :value="createdOrder.totalAjustado ?? 0" />.
-      </p>
-      <div
-        v-if="whatsappFallback"
-        class="mt-5 rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] p-4"
-      >
-        <p class="text-sm">O WhatsApp não abriu automaticamente.</p>
-        <div class="mt-3 flex flex-col gap-2">
-          <a
-            v-if="createdOrder.whatsappUrl && isSafeWhatsAppUrl(createdOrder.whatsappUrl)"
-            :href="createdOrder.whatsappUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><UiButton class="w-full"
-              ><MessageCircleIcon :size="18" />Tentar abrir WhatsApp</UiButton
-            ></a
-          ><UiButton variant="outline" class="w-full" @click="copyOrderNumber"
-            >Copiar número do pedido</UiButton
-          >
-        </div>
-      </div>
-      <UiButton class="mt-4 w-full" variant="outline" @click="navigateTo(`/${slug}`)">
-        Voltar ao cardápio
-      </UiButton>
-    </div>
-
     <EmptyState
-      v-else-if="cart.hydrated && !cart.lines.length"
+      v-if="cart.hydrated && !cart.lines.length"
       title="Sua sacola está vazia"
       description="Adicione um produto antes de finalizar o pedido."
       ><NuxtLink :to="`/${slug}`"><UiButton>Ver cardápio</UiButton></NuxtLink></EmptyState
@@ -605,11 +605,13 @@ async function handleBack() {
         {{ orderError }}
       </p>
       <UiButton class="w-full" size="lg" :disabled="submitting || !canOrder" @click="createOrder"
-        ><MessageCircleIcon :size="18" />Criar pedido e abrir WhatsApp</UiButton
+        ><MessageCircleIcon :size="18" />{{
+          editingNumber ? 'Salvar alterações e abrir WhatsApp' : 'Criar pedido e abrir WhatsApp'
+        }}</UiButton
       >
     </section>
 
-    <AppLoadingOverlay :show="submitting" label="Confirmando e fechando sua sacola…" />
+    <AppLoadingOverlay :show="submitting" label="Salvando seu pedido…" />
   </div>
 </template>
 

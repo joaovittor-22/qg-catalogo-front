@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, CheckIcon, MessageCircleIcon, PhoneIcon, XCircleIcon } from '@lucide/vue'
+import {
+  ArrowLeftIcon,
+  BikeIcon,
+  CheckIcon,
+  MessageCircleIcon,
+  PhoneIcon,
+  ReceiptIcon,
+  XCircleIcon,
+} from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 import { formatDateTime } from '~/utils/date'
 import { formatPhone } from '~/utils/phone'
@@ -7,6 +15,7 @@ import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
 import { orderStatusLabel } from '~~/shared/constants/orders'
 type Order = components['schemas']['PedidoResponse']
 type Summary = components['schemas']['ResumoConferenciaResponse']
+type Delivery = components['schemas']['EntregaDoPedidoResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 const route = useRoute()
 const id = String(route.params.id)
@@ -14,6 +23,28 @@ const orderEndpoint = `/api/admin/pedidos/${id}`
 const summaryEndpoint = `${orderEndpoint}/conferencia`
 const { data: order, status, error, refresh } = await useFetch<Order>(orderEndpoint)
 const { data: summary, refresh: refreshSummary } = await useFetch<Summary>(summaryEndpoint)
+// 204 (ninguém saiu com o pedido) chega vazio.
+const { data: delivery, refresh: refreshDelivery } = await useFetch<Delivery | null>(
+  `${orderEndpoint}/entrega`,
+)
+const deliveryStatusLabel: Record<string, string> = {
+  em_rota: 'A caminho',
+  entregue: 'Entregue',
+  devolvida: 'Devolvida',
+}
+const receiptUrl = computed(() =>
+  delivery.value?.temComprovante
+    ? `${orderEndpoint}/comprovante-entrega?v=${encodeURIComponent(delivery.value.comprovanteEm ?? '')}`
+    : null,
+)
+// Com o entregador a caminho, o comprovante pode chegar a qualquer momento.
+let deliveryTimer: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  deliveryTimer = setInterval(() => {
+    if (delivery.value?.status === 'em_rota') refreshDelivery()
+  }, 15000)
+})
+onBeforeUnmount(() => clearInterval(deliveryTimer))
 const decisions = reactive<Record<number, string>>({})
 const instructions = ref('')
 const cancelOpen = ref(false)
@@ -119,6 +150,46 @@ function openWhatsApp() {
             </div>
             <UiBadge>{{ orderStatusLabel(order.status) }}</UiBadge>
           </div></UiCard
+        >
+        <UiCard v-if="delivery" class="space-y-4"
+          ><div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <BikeIcon :size="18" />
+              <div>
+                <strong>{{ delivery.entregadorNome ?? 'Entregador' }}</strong>
+                <p v-if="delivery.iniciadaEm" class="text-sm text-[var(--color-muted)]">
+                  Saiu às {{ formatDateTime(delivery.iniciadaEm) }}
+                </p>
+              </div>
+            </div>
+            <UiBadge>{{ deliveryStatusLabel[delivery.status ?? ''] ?? delivery.status }}</UiBadge>
+          </div>
+          <section aria-labelledby="comprovante-titulo" class="space-y-2">
+            <h2 id="comprovante-titulo" class="flex items-center gap-2 font-bold">
+              <ReceiptIcon :size="16" />Comprovante de pagamento
+            </h2>
+            <a
+              v-if="receiptUrl"
+              :href="receiptUrl"
+              target="_blank"
+              rel="noopener"
+              class="block w-fit rounded-xl border border-[var(--color-border)] p-1 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
+              ><img
+                :src="receiptUrl"
+                alt="Foto do comprovante de pagamento enviada pelo entregador"
+                class="max-h-72 rounded-lg object-contain"
+                loading="lazy"
+            /></a>
+            <p
+              v-if="receiptUrl && delivery.comprovanteEm"
+              class="text-sm text-[var(--color-muted)]"
+            >
+              Enviado em {{ formatDateTime(delivery.comprovanteEm) }} · toque para ampliar
+            </p>
+            <p v-else-if="!receiptUrl" class="text-sm text-[var(--color-muted)]">
+              O entregador não enviou comprovante. É opcional.
+            </p>
+          </section></UiCard
         >
         <h2 class="font-[var(--font-display)] text-xl font-bold">Itens do pedido</h2>
         <UiCard v-for="item in order.itens" :key="item.id" class="space-y-3"

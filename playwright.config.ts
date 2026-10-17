@@ -15,6 +15,7 @@ export default defineConfig({
   projects: [
     { name: 'mobile-chromium', use: { ...devices['Pixel 5'] } },
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'desktop-firefox', use: { ...devices['Desktop Firefox'] } },
   ],
   webServer: {
     command: 'pnpm dev --host 127.0.0.1',

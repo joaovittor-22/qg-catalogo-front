@@ -1,5 +1,5 @@
 import { FetchError } from 'ofetch'
-import { adminToken, upstreamFetch } from '~~/server/utils/upstream'
+import { adminToken, businessMessage, upstreamFetch } from '~~/server/utils/upstream'
 
 export default defineEventHandler(async (event) => {
   const path = getRouterParam(event, 'path')
@@ -28,6 +28,7 @@ export default defineEventHandler(async (event) => {
         statusCode: error.statusCode ?? 502,
         statusMessage:
           error.statusCode === 401 ? 'Sessão expirada' : 'Não foi possível concluir a operação',
+        data: businessMessage(error),
       })
     }
     throw error

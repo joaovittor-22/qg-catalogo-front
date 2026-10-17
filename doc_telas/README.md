@@ -1,0 +1,506 @@
+# Telas do Mesa
+
+Um print de cada tela e diálogo do front web e do app do entregador, tirados do sistema rodando com dados de demonstração (loja "Mercado Demonstração", provedor de pagamento simulado). Abra no preview do Markdown para ver as imagens.
+
+Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
+
+- [Cliente (cardápio e pedido)](#cliente) — 19 prints
+- [Admin da loja (lojista)](#admin) — 55 prints
+- [Super admin (plataforma)](#superadmin) — 22 prints
+- [App do entregador (Android)](#entregador) — 22 prints
+
+<a id="cliente"></a>
+
+## Cliente (cardápio e pedido)
+
+Quem compra: cardápio da loja, sacola, checkout em 3 passos, acompanhamento e rastreio do pedido no mapa. Prints de celular, com um do cardápio no desktop.
+
+### Cardapio
+
+![Cardapio](cliente/01-cardapio.png)
+
+### Cardapio busca
+
+![Cardapio busca](cliente/02-cardapio-busca.png)
+
+### Cardapio busca sem resultado
+
+![Cardapio busca sem resultado](cliente/03-cardapio-busca-sem-resultado.png)
+
+### Produto detalhe dialogo
+
+![Produto detalhe dialogo](cliente/04-produto-detalhe-dialogo.png)
+
+### Cardapio com carrinho
+
+![Cardapio com carrinho](cliente/05-cardapio-com-carrinho.png)
+
+### Produto pagina
+
+![Produto pagina](cliente/06-produto-pagina.png)
+
+### Carrinho
+
+![Carrinho](cliente/07-carrinho.png)
+
+### Checkout
+
+![Checkout](cliente/08-checkout.png)
+
+### Checkout erros
+
+![Checkout erros](cliente/09-checkout-erros.png)
+
+### Checkout preenchido
+
+![Checkout preenchido](cliente/10-checkout-preenchido.png)
+
+### Checkout passo 2
+
+![Checkout passo 2](cliente/11-checkout-passo-2.png)
+
+### Checkout revisao
+
+![Checkout revisao](cliente/12-checkout-revisao.png)
+
+### Pedido acompanhamento
+
+![Pedido acompanhamento](cliente/13-pedido-acompanhamento.png)
+
+### Pedido aguardando confirmacao
+
+![Pedido aguardando confirmacao](cliente/14-pedido-aguardando-confirmacao.png)
+
+### Pedido entregue
+
+![Pedido entregue](cliente/15-pedido-entregue.png)
+
+### Loja nao encontrada
+
+![Loja nao encontrada](cliente/16-loja-nao-encontrada.png)
+
+### Cardapio desktop
+
+![Cardapio desktop](cliente/17-cardapio-desktop.png)
+
+### Pedido saiu para entrega
+
+![Pedido saiu para entrega](cliente/18-pedido-saiu-para-entrega.png)
+
+### Pedido rastreio mapa
+
+![Pedido rastreio mapa](cliente/19-pedido-rastreio-mapa.png)
+
+<a id="admin"></a>
+
+## Admin da loja (lojista)
+
+Painel da loja: entrada, cadastro do lojista, termos e privacidade, pedidos, produtos, categorias, importação do catálogo, empresa, entrega, entregadores e pagamentos do plano.
+
+### Login
+
+![Login](admin/01-login.png)
+
+### Login erro
+
+![Login erro](admin/02-login-erro.png)
+
+### Termos de uso
+
+![Termos de uso](admin/03-termos-de-uso.png)
+
+### Politica de privacidade
+
+![Politica de privacidade](admin/04-politica-de-privacidade.png)
+
+### Cadastro
+
+![Cadastro](admin/05-cadastro.png)
+
+### Cadastro erros
+
+![Cadastro erros](admin/06-cadastro-erros.png)
+
+### Cadastro endereco em uso
+
+![Cadastro endereco em uso](admin/07-cadastro-endereco-em-uso.png)
+
+### Cadastro preenchido
+
+![Cadastro preenchido](admin/08-cadastro-preenchido.png)
+
+### Painel inicio
+
+![Painel inicio](admin/09-painel-inicio.png)
+
+### Pedidos
+
+![Pedidos](admin/10-pedidos.png)
+
+### Pedido detalhe
+
+![Pedido detalhe](admin/11-pedido-detalhe.png)
+
+### Pedido cancelar dialogo
+
+![Pedido cancelar dialogo](admin/12-pedido-cancelar-dialogo.png)
+
+### Pedido entregue com comprovante
+
+![Pedido entregue com comprovante](admin/13-pedido-entregue-com-comprovante.png)
+
+### Produtos
+
+![Produtos](admin/14-produtos.png)
+
+### Produtos selecionados
+
+![Produtos selecionados](admin/15-produtos-selecionados.png)
+
+### Produtos remover dialogo
+
+![Produtos remover dialogo](admin/16-produtos-remover-dialogo.png)
+
+### Produto novo
+
+![Produto novo](admin/17-produto-novo.png)
+
+### Produto editar
+
+![Produto editar](admin/18-produto-editar.png)
+
+### Categorias
+
+![Categorias](admin/19-categorias.png)
+
+### Categorias remover dialogo
+
+![Categorias remover dialogo](admin/20-categorias-remover-dialogo.png)
+
+### Importar produtos
+
+![Importar produtos](admin/21-importar-produtos.png)
+
+### Importar categorias
+
+![Importar categorias](admin/22-importar-categorias.png)
+
+### Empresa
+
+![Empresa](admin/23-empresa.png)
+
+### Entrega
+
+![Entrega](admin/24-entrega.png)
+
+### Entregadores
+
+![Entregadores](admin/25-entregadores.png)
+
+### Pagamentos
+
+![Pagamentos](admin/26-pagamentos.png)
+
+### Celular painel
+
+![Celular painel](admin/27-celular-painel.png)
+
+### Celular pedidos
+
+![Celular pedidos](admin/28-celular-pedidos.png)
+
+### Celular pedido detalhe
+
+![Celular pedido detalhe](admin/29-celular-pedido-detalhe.png)
+
+### Celular produtos
+
+![Celular produtos](admin/30-celular-produtos.png)
+
+### Pedido saiu para entrega
+
+![Pedido saiu para entrega](admin/31-pedido-saiu-para-entrega.png)
+
+### Entregadores em entrega
+
+![Entregadores em entrega](admin/32-entregadores-em-entrega.png)
+
+### Entregador em entrega dialogo
+
+![Entregador em entrega dialogo](admin/33-entregador-em-entrega-dialogo.png)
+
+### Entregador com dados removidos
+
+![Entregador com dados removidos](admin/34-entregador-com-dados-removidos.png)
+
+### Pagamentos mensal
+
+![Pagamentos mensal](admin/35-pagamentos-mensal.png)
+
+### Pagamentos anual
+
+![Pagamentos anual](admin/36-pagamentos-anual.png)
+
+### Checkout pix formulario
+
+![Checkout pix formulario](admin/37-checkout-pix-formulario.png)
+
+### Checkout boleto formulario
+
+![Checkout boleto formulario](admin/38-checkout-boleto-formulario.png)
+
+### Checkout cartao bandeira visa
+
+![Checkout cartao bandeira visa](admin/39-checkout-cartao-bandeira-visa.png)
+
+### Cartao bandeira mastercard
+
+![Cartao bandeira mastercard](admin/40-cartao-bandeira-mastercard.png)
+
+### Cartao bandeira elo
+
+![Cartao bandeira elo](admin/41-cartao-bandeira-elo.png)
+
+### Cartao bandeira amex cvv4
+
+![Cartao bandeira amex cvv4](admin/42-cartao-bandeira-amex-cvv4.png)
+
+### Checkout cartao erros
+
+![Checkout cartao erros](admin/43-checkout-cartao-erros.png)
+
+### Checkout cartao completo 12x
+
+![Checkout cartao completo 12x](admin/44-checkout-cartao-completo-12x.png)
+
+### Pagamento cartao recusado
+
+![Pagamento cartao recusado](admin/45-pagamento-cartao-recusado.png)
+
+### Pagamento boleto gerado
+
+![Pagamento boleto gerado](admin/46-pagamento-boleto-gerado.png)
+
+### Pagamento pix gerado
+
+![Pagamento pix gerado](admin/47-pagamento-pix-gerado.png)
+
+### Pagamento pix confirmado
+
+![Pagamento pix confirmado](admin/48-pagamento-pix-confirmado.png)
+
+### Pagamento cartao aprovado
+
+![Pagamento cartao aprovado](admin/49-pagamento-cartao-aprovado.png)
+
+### Pagamentos plano ativo
+
+![Pagamentos plano ativo](admin/50-pagamentos-plano-ativo.png)
+
+### Pagamentos plano so anual
+
+![Pagamentos plano so anual](admin/51-pagamentos-plano-so-anual.png)
+
+### Pagamentos historico
+
+![Pagamentos historico](admin/52-pagamentos-historico.png)
+
+### Celular lojista pagamentos
+
+![Celular lojista pagamentos](admin/53-celular-lojista-pagamentos.png)
+
+### Celular checkout cartao
+
+![Celular checkout cartao](admin/54-celular-checkout-cartao.png)
+
+### Celular pix gerado
+
+![Celular pix gerado](admin/55-celular-pix-gerado.png)
+
+<a id="superadmin"></a>
+
+## Super admin (plataforma)
+
+Administração da plataforma: números, lojas, catálogo global, termos e privacidade (com os termos do entregador) e planos.
+
+### Visao geral
+
+![Visao geral](superadmin/01-visao-geral.png)
+
+### Lojas
+
+![Lojas](superadmin/02-lojas.png)
+
+### Loja nova
+
+![Loja nova](superadmin/03-loja-nova.png)
+
+### Produtos globais
+
+![Produtos globais](superadmin/04-produtos-globais.png)
+
+### Produto global remover dialogo
+
+![Produto global remover dialogo](superadmin/05-produto-global-remover-dialogo.png)
+
+### Produto global novo
+
+![Produto global novo](superadmin/06-produto-global-novo.png)
+
+### Produto global editar
+
+![Produto global editar](superadmin/07-produto-global-editar.png)
+
+### Categorias globais
+
+![Categorias globais](superadmin/08-categorias-globais.png)
+
+### Termos de uso com pendencias
+
+![Termos de uso com pendencias](superadmin/09-termos-de-uso-com-pendencias.png)
+
+### Politica de privacidade
+
+![Politica de privacidade](superadmin/10-politica-de-privacidade.png)
+
+### Termos do entregador
+
+![Termos do entregador](superadmin/11-termos-do-entregador.png)
+
+### Termos editando
+
+![Termos editando](superadmin/12-termos-editando.png)
+
+### Termos previa
+
+![Termos previa](superadmin/13-termos-previa.png)
+
+### Termos publicar dialogo
+
+![Termos publicar dialogo](superadmin/14-termos-publicar-dialogo.png)
+
+### Termos publicado e historico
+
+![Termos publicado e historico](superadmin/15-termos-publicado-e-historico.png)
+
+### Termos versao antiga
+
+![Termos versao antiga](superadmin/16-termos-versao-antiga.png)
+
+### Celular visao geral
+
+![Celular visao geral](superadmin/17-celular-visao-geral.png)
+
+### Celular termos
+
+![Celular termos](superadmin/18-celular-termos.png)
+
+### Planos
+
+![Planos](superadmin/19-planos.png)
+
+### Novo plano erros
+
+![Novo plano erros](superadmin/20-novo-plano-erros.png)
+
+### Novo plano preenchido
+
+![Novo plano preenchido](superadmin/21-novo-plano-preenchido.png)
+
+### Editar plano gratis
+
+![Editar plano gratis](superadmin/22-editar-plano-gratis.png)
+
+<a id="entregador"></a>
+
+## App do entregador (Android)
+
+App Flutter no emulador, falando com a API local: aceite dos termos no login, fila, entrega em andamento, diálogos de concluir e devolver, conta e exclusão da conta.
+
+### Login primeiro acesso
+
+![Login primeiro acesso](entregador/01-login-primeiro-acesso.png)
+
+### Login sem marcar o aceite
+
+![Login sem marcar o aceite](entregador/02-login-sem-marcar-o-aceite.png)
+
+### Termos de uso
+
+![Termos de uso](entregador/03-termos-de-uso.png)
+
+### Termos de uso aceite e exclusao
+
+![Termos de uso aceite e exclusao](entregador/04-termos-de-uso-aceite-e-exclusao.png)
+
+### Termos de uso fim
+
+![Termos de uso fim](entregador/05-termos-de-uso-fim.png)
+
+### Login aceite marcado
+
+![Login aceite marcado](entregador/06-login-aceite-marcado.png)
+
+### Fila
+
+![Fila](entregador/07-fila.png)
+
+### Historico de hoje
+
+![Historico de hoje](entregador/08-historico-de-hoje.png)
+
+### Login depois do aceite sem checkbox
+
+![Login depois do aceite sem checkbox](entregador/09-login-depois-do-aceite-sem-checkbox.png)
+
+### Corrida em andamento
+
+![Corrida em andamento](entregador/10-corrida-em-andamento.png)
+
+### Corrida detalhes
+
+![Corrida detalhes](entregador/11-corrida-detalhes.png)
+
+### Corrida devolver dialogo
+
+![Corrida devolver dialogo](entregador/12-corrida-devolver-dialogo.png)
+
+### Corrida concluir longe dialogo
+
+![Corrida concluir longe dialogo](entregador/13-corrida-concluir-longe-dialogo.png)
+
+### Fila com entrega em andamento
+
+![Fila com entrega em andamento](entregador/14-fila-com-entrega-em-andamento.png)
+
+### Fila concluir dialogo
+
+![Fila concluir dialogo](entregador/15-fila-concluir-dialogo.png)
+
+### Conta e termos
+
+![Conta e termos](entregador/16-conta-e-termos.png)
+
+### Excluir conta dialogo
+
+![Excluir conta dialogo](entregador/17-excluir-conta-dialogo.png)
+
+### Excluir conta senha errada
+
+![Excluir conta senha errada](entregador/18-excluir-conta-senha-errada.png)
+
+### Excluir conta com entrega em andamento
+
+![Excluir conta com entrega em andamento](entregador/19-excluir-conta-com-entrega-em-andamento.png)
+
+### Fila entrega concluida
+
+![Fila entrega concluida](entregador/20-fila-entrega-concluida.png)
+
+### Login termos atualizados
+
+![Login termos atualizados](entregador/21-login-termos-atualizados.png)
+
+### Login depois de excluir a conta
+
+![Login depois de excluir a conta](entregador/22-login-depois-de-excluir-a-conta.png)

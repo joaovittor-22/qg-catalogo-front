@@ -1,5 +1,5 @@
 import { FetchError } from 'ofetch'
-import { adminToken, upstreamFetch } from '~~/server/utils/upstream'
+import { adminToken, businessMessage, upstreamFetch } from '~~/server/utils/upstream'
 
 export default defineEventHandler(async (event) => {
   const path = getRouterParam(event, 'path')
@@ -25,6 +25,7 @@ export default defineEventHandler(async (event) => {
           error.statusCode === 403
             ? 'Acesso exclusivo da administração da plataforma'
             : 'Não foi possível concluir a operação',
+        data: businessMessage(error),
       })
     throw error
   }

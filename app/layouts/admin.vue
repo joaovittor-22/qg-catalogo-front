@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import {
+  BikeIcon,
   Building2Icon,
   ClipboardListIcon,
+  CreditCardIcon,
   LayoutGridIcon,
   LogOutIcon,
   PackageIcon,
@@ -16,9 +18,13 @@ const items = [
   { label: 'Produtos', icon: PackageIcon, to: '/admin/produtos' },
   { label: 'Categorias', icon: LayoutGridIcon, to: '/admin/categorias' },
   { label: 'Entrega', icon: TruckIcon, to: '/admin/entrega', secondary: true },
+  { label: 'Entregadores', icon: BikeIcon, to: '/admin/entregadores', secondary: true },
   { label: 'Empresa', icon: Building2Icon, to: '/admin/empresa' },
+  { label: 'Pagamentos', icon: CreditCardIcon, to: '/admin/pagamentos' },
 ]
 const primaryItems = items.filter((item) => !item.secondary)
+/** Casa a rota exata ou uma filha dela; "/admin/entrega" não acende em "/admin/entregadores". */
+const isActive = (to: string) => route.path === to || route.path.startsWith(`${to}/`)
 </script>
 
 <template>
@@ -32,8 +38,8 @@ const primaryItems = items.filter((item) => !item.secondary)
           :key="item.label"
           :to="item.to"
           class="admin-link"
-          :data-active="route.path.startsWith(item.to) || undefined"
-          :aria-current="route.path.startsWith(item.to) ? 'page' : undefined"
+          :data-active="isActive(item.to) || undefined"
+          :aria-current="isActive(item.to) ? 'page' : undefined"
         >
           <component :is="item.icon" :size="17" />{{ item.label }}
         </NuxtLink>
@@ -52,8 +58,8 @@ const primaryItems = items.filter((item) => !item.secondary)
         v-for="item in primaryItems"
         :key="item.label"
         :to="item.to"
-        :data-active="route.path.startsWith(item.to) || undefined"
-        :aria-current="route.path.startsWith(item.to) ? 'page' : undefined"
+        :data-active="isActive(item.to) || undefined"
+        :aria-current="isActive(item.to) ? 'page' : undefined"
         ><component :is="item.icon" :size="19" /><span>{{ item.label }}</span></NuxtLink
       >
     </nav>
@@ -80,7 +86,7 @@ const primaryItems = items.filter((item) => !item.secondary)
   bottom: calc(0.75rem + var(--safe-bottom));
   left: 0.75rem;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: 1.1rem;

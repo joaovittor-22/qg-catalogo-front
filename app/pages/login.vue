@@ -60,6 +60,15 @@ async function submit() {
           pending ? 'Entrando…' : 'Entrar'
         }}</UiButton>
       </form>
+      <p class="mt-6 text-center text-sm text-[var(--color-muted)]">
+        Ainda não tem uma loja?
+        <NuxtLink
+          to="/cadastro"
+          class="font-semibold text-[var(--color-primary)] underline underline-offset-2"
+          data-testid="criar-conta"
+          >Criar minha conta</NuxtLink
+        >
+      </p>
     </UiCard>
   </div>
 </template>
