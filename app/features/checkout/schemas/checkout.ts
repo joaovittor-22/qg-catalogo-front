@@ -7,6 +7,13 @@ export const checkoutSchema = z
     phone: z
       .string()
       .refine((value) => onlyDigits(value).length >= 10, 'Informe um telefone válido.'),
+    /** Opcional: só para receber o acompanhamento do pedido por e-mail. */
+    email: z
+      .string()
+      .trim()
+      .max(190)
+      .refine((value) => !value || /^\S+@\S+\.\S+$/.test(value), 'Informe um e-mail válido.')
+      .optional(),
     type: z.enum(['entrega', 'retirada']),
     payment: z.string().min(1, 'Escolha uma forma de pagamento.'),
     changeFor: z.union([z.string(), z.number().nonnegative()]).optional(),

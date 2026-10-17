@@ -1,17 +1,30 @@
+import { FetchError } from 'ofetch'
 import type { components } from '~~/shared/api/generated/schema'
 import { upstreamFetch } from '~~/server/utils/upstream'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody<components['schemas']['LoginRequest']>(event)
-  const session = await upstreamFetch<components['schemas']['LoginResponse']>(
-    event,
-    '/api/auth/login',
-    undefined,
-    {
-      method: 'POST',
-      body,
-    },
-  )
+  let session: components['schemas']['LoginResponse']
+  try {
+    session = await upstreamFetch<components['schemas']['LoginResponse']>(
+      event,
+      '/api/auth/login',
+      undefined,
+      { method: 'POST', body },
+    )
+  } catch (error) {
+    if (error instanceof FetchError) {
+      // 429: tentativas demais (a API manda a mensagem pronta). 401: credencial errada.
+      const status = error.statusCode ?? 502
+      const message = (error.data as { message?: unknown } | undefined)?.message
+      throw createError({
+        statusCode: status,
+        statusMessage: 'Não foi possível entrar',
+        data: status === 429 && typeof message === 'string' ? { message } : undefined,
+      })
+    }
+    throw error
+  }
   if (!session.token)
     throw createError({ statusCode: 502, statusMessage: 'Resposta de login inválida' })
   setCookie(event, 'admin_session', session.token, {

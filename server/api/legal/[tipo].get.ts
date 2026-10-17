@@ -5,7 +5,7 @@ import { upstreamFetch } from '~~/server/utils/upstream'
 /** Texto em vigor de `termos`, `privacidade` ou `entregador`: público, qualquer pessoa lê antes de aceitar. */
 export default defineEventHandler(async (event) => {
   const tipo = getRouterParam(event, 'tipo')
-  if (tipo !== 'termos' && tipo !== 'privacidade' && tipo !== 'entregador')
+  if (!tipo || !['termos', 'privacidade', 'privacidade-clientes', 'entregador'].includes(tipo))
     throw createError({ statusCode: 404, statusMessage: 'Documento não encontrado' })
   try {
     return await upstreamFetch<components['schemas']['DocumentoResponse']>(

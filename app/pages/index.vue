@@ -1,54 +1,285 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'storefront' })
-useHead({ title: 'Mesa — Cardápio virtual' })
+import {
+  BellIcon,
+  BikeIcon,
+  ClipboardCheckIcon,
+  MapPinnedIcon,
+  MessageCircleIcon,
+  PackageSearchIcon,
+  ShoppingBasketIcon,
+  StoreIcon,
+} from '@lucide/vue'
+import type { components } from '../../shared/api/generated/schema'
+import PlanFeatures from '~/features/billing/components/PlanFeatures.vue'
+import { formatCurrency } from '~/utils/currency'
+
+type Plan = components['schemas']['PlanoPublicoResponse']
+
+definePageMeta({ layout: 'site' })
+const descricao =
+  'Cardápio online para mercadinhos, padarias e lojas do bairro: o cliente monta o pedido, envia pelo WhatsApp e acompanha a entrega no mapa.'
+useSeoMeta({
+  title: 'Mesa — Cardápio online com pedidos pelo WhatsApp',
+  description: descricao,
+  ogTitle: 'Mesa — Cardápio online com pedidos pelo WhatsApp',
+  ogDescription: descricao,
+})
+
+const { data: plans } = await useFetch<Plan[]>('/api/planos', { key: 'planos-publicos' })
+const periodo = ref<'mensal' | 'anual'>('mensal')
+const temAnual = computed(() =>
+  plans.value?.some((p) => p.precos?.some((x) => x.periodo === 'anual')),
+)
+
+function preco(plan: Plan) {
+  return plan.precos?.find((p) => p.periodo === periodo.value)?.valor
+}
+
+const passos = [
+  {
+    icone: StoreIcon,
+    titulo: 'Crie a sua loja',
+    texto:
+      'Cadastro com CNPJ em poucos minutos. Importe produtos prontos do catálogo ou cadastre os seus.',
+  },
+  {
+    icone: MessageCircleIcon,
+    titulo: 'Compartilhe o cardápio',
+    texto:
+      'Mande o link no WhatsApp e nas redes. O cliente monta o pedido e envia direto para você.',
+  },
+  {
+    icone: BikeIcon,
+    titulo: 'Confira e entregue',
+    texto:
+      'Confira a separação, avise o que faltou e acompanhe o entregador até a porta do cliente.',
+  },
+]
+const recursos = [
+  {
+    icone: ShoppingBasketIcon,
+    titulo: 'Cardápio no celular',
+    texto: 'Busca, categorias, promoções e sacola, sem baixar aplicativo.',
+  },
+  {
+    icone: MessageCircleIcon,
+    titulo: 'Pedido pelo WhatsApp',
+    texto: 'O pedido chega pronto na conversa. Você confirma com um toque.',
+  },
+  {
+    icone: ClipboardCheckIcon,
+    titulo: 'Conferência sem surpresa',
+    texto: 'Item em falta vira troca ou desconto, como o cliente escolheu.',
+  },
+  {
+    icone: MapPinnedIcon,
+    titulo: 'Entrega no mapa',
+    texto: 'O cliente vê o entregador chegando; você vê quem está com cada pedido.',
+  },
+  {
+    icone: BellIcon,
+    titulo: 'Cliente avisado',
+    texto: 'Confirmação, ajustes, saída e entrega avisados automaticamente.',
+  },
+  {
+    icone: PackageSearchIcon,
+    titulo: 'Catálogo pronto',
+    texto: 'Produtos com foto e preço sugerido para importar e ajustar.',
+  },
+]
 </script>
 
 <template>
-  <div>
-    <header class="flex items-center justify-between">
-      <AppLogo /><UiBadge tone="success">Online</UiBadge>
+  <div class="landing">
+    <header class="flex items-center justify-between gap-3">
+      <AppLogo />
+      <nav class="flex items-center gap-2" aria-label="Acesso">
+        <NuxtLink to="/login"><UiButton variant="ghost">Entrar</UiButton></NuxtLink>
+        <NuxtLink to="/cadastro" class="hidden sm:block"
+          ><UiButton>Criar minha loja</UiButton></NuxtLink
+        >
+      </nav>
     </header>
-    <section class="py-14 text-center sm:py-20">
-      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--color-primary)]">
-        Cardápio virtual
-      </p>
+
+    <section class="py-12 text-center sm:py-20">
+      <p class="eyebrow">Cardápio online para o comércio do bairro</p>
       <h1
-        class="mx-auto mt-3 max-w-xl font-[var(--font-display)] text-4xl font-bold leading-[var(--leading-tight)] sm:text-5xl"
+        class="mx-auto mt-3 max-w-3xl font-[var(--font-display)] text-4xl font-extrabold leading-[var(--leading-tight)] tracking-[-.02em] sm:text-6xl"
       >
-        Uma base sólida para vender bem.
+        Venda pelo WhatsApp com um cardápio de verdade.
       </h1>
-      <p class="mx-auto mt-5 max-w-lg text-[var(--color-muted)]">
-        Foundations acessíveis, mobile-first e integradas ao contrato real da API.
+      <p class="mx-auto mt-5 max-w-xl text-lg text-[var(--color-muted)]">
+        O cliente monta o pedido no celular, envia pelo WhatsApp e acompanha a entrega no mapa. Você
+        confere, separa e entrega sem anotar nada no papel.
       </p>
       <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <NuxtLink to="/loja"><UiButton size="lg">Ver storefront</UiButton></NuxtLink>
-        <NuxtLink to="/admin"
-          ><UiButton size="lg" variant="outline">Abrir painel</UiButton></NuxtLink
+        <NuxtLink to="/cadastro"
+          ><UiButton size="lg" class="w-full sm:w-auto" data-testid="cta-cadastro"
+            >Criar minha loja grátis</UiButton
+          ></NuxtLink
+        >
+        <a href="#planos"
+          ><UiButton size="lg" variant="outline" class="w-full sm:w-auto">Ver planos</UiButton></a
         >
       </div>
+      <p class="mt-3 text-sm text-[var(--color-muted)]">
+        Sem cartão de crédito. Comece no plano grátis.
+      </p>
     </section>
-    <div class="grid gap-4 sm:grid-cols-3">
-      <UiCard
-        ><UiBadge>Mobile-first</UiBadge>
-        <h2 class="mt-4 font-[var(--font-display)] text-xl font-bold">Feito para o toque</h2>
-        <p class="mt-2 text-sm text-[var(--color-muted)]">
-          Alvos confortáveis e safe areas desde o início.
-        </p></UiCard
+
+    <section aria-labelledby="como-funciona" class="py-6">
+      <h2 id="como-funciona" class="section-title">Como funciona</h2>
+      <ol class="mt-6 grid gap-4 sm:grid-cols-3">
+        <li v-for="(passo, i) in passos" :key="passo.titulo">
+          <UiCard class="h-full">
+            <div class="flex items-center gap-3">
+              <span class="step-number">{{ i + 1 }}</span>
+              <component
+                :is="passo.icone"
+                :size="22"
+                class="text-[var(--color-primary)]"
+                aria-hidden="true"
+              />
+            </div>
+            <h3 class="mt-4 font-[var(--font-display)] text-xl font-bold">{{ passo.titulo }}</h3>
+            <p class="mt-2 text-sm text-[var(--color-muted)]">{{ passo.texto }}</p>
+          </UiCard>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="recursos" class="py-10">
+      <h2 id="recursos" class="section-title">Tudo o que a loja precisa para vender online</h2>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <UiCard v-for="r in recursos" :key="r.titulo" class="flex gap-3">
+          <span class="feature-icon"
+            ><component :is="r.icone" :size="20" aria-hidden="true"
+          /></span>
+          <div>
+            <h3 class="font-bold">{{ r.titulo }}</h3>
+            <p class="mt-1 text-sm text-[var(--color-muted)]">{{ r.texto }}</p>
+          </div>
+        </UiCard>
+      </div>
+    </section>
+
+    <section id="planos" aria-labelledby="planos-titulo" class="py-10">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="planos-titulo" class="section-title">Planos</h2>
+          <p class="mt-2 text-[var(--color-muted)]">
+            Comece grátis e mude de plano quando a loja crescer.
+          </p>
+        </div>
+        <div
+          v-if="temAnual"
+          class="flex gap-1 rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] p-1"
+          role="group"
+          aria-label="Período"
+        >
+          <UiButton
+            :variant="periodo === 'mensal' ? 'secondary' : 'ghost'"
+            size="sm"
+            data-testid="landing-mensal"
+            @click="periodo = 'mensal'"
+            >Mensal</UiButton
+          >
+          <UiButton
+            :variant="periodo === 'anual' ? 'secondary' : 'ghost'"
+            size="sm"
+            data-testid="landing-anual"
+            @click="periodo = 'anual'"
+            >Anual</UiButton
+          >
+        </div>
+      </div>
+      <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="landing-planos">
+        <UiCard v-for="plan in plans" :key="plan.id" class="flex flex-col gap-4">
+          <div>
+            <h3 class="font-[var(--font-display)] text-2xl font-bold">{{ plan.nome }}</h3>
+            <p v-if="plan.descricao" class="mt-1 text-sm text-[var(--color-muted)]">
+              {{ plan.descricao }}
+            </p>
+          </div>
+          <p v-if="plan.gratuito" class="text-3xl font-extrabold">Grátis</p>
+          <p
+            v-else-if="preco(plan) !== undefined"
+            class="text-3xl font-extrabold whitespace-nowrap"
+          >
+            {{ formatCurrency(preco(plan) ?? 0) }}
+            <span class="text-base font-semibold text-[var(--color-muted)]"
+              >/{{ periodo === 'mensal' ? 'mês' : 'ano' }}</span
+            >
+          </p>
+          <p v-else class="text-sm font-semibold text-[var(--color-muted)]">
+            Disponível só no plano {{ periodo === 'mensal' ? 'anual' : 'mensal' }}
+          </p>
+          <PlanFeatures :plan="plan" />
+          <NuxtLink to="/cadastro" class="mt-auto"
+            ><UiButton class="w-full" :variant="plan.gratuito ? 'primary' : 'outline'">{{
+              plan.gratuito ? 'Começar grátis' : 'Criar loja e contratar'
+            }}</UiButton></NuxtLink
+          >
+        </UiCard>
+      </div>
+    </section>
+
+    <section class="cta my-10 rounded-[var(--radius-xl)] p-8 text-center sm:p-12">
+      <h2 class="font-[var(--font-display)] text-3xl font-extrabold">Seu cardápio no ar hoje</h2>
+      <p class="mx-auto mt-3 max-w-lg text-white/80">
+        Cadastre a loja, importe os produtos e mande o link para os clientes.
+      </p>
+      <NuxtLink to="/cadastro"
+        ><UiButton size="lg" variant="secondary" class="mt-6"
+          >Criar minha loja grátis</UiButton
+        ></NuxtLink
       >
-      <UiCard
-        ><UiBadge>OpenAPI</UiBadge>
-        <h2 class="mt-4 font-[var(--font-display)] text-xl font-bold">Contrato tipado</h2>
-        <p class="mt-2 text-sm text-[var(--color-muted)]">
-          Tipos reproduzíveis, gerados da API real.
-        </p></UiCard
-      >
-      <UiCard
-        ><UiBadge>Acessível</UiBadge>
-        <h2 class="mt-4 font-[var(--font-display)] text-xl font-bold">Sem atalhos</h2>
-        <p class="mt-2 text-sm text-[var(--color-muted)]">
-          Foco visível, teclado e contraste desde a fundação.
-        </p></UiCard
-      >
-    </div>
+    </section>
+
+    <footer
+      class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] py-6 text-sm text-[var(--color-muted)]"
+    >
+      <AppLogo />
+      <nav class="flex flex-wrap gap-4" aria-label="Documentos">
+        <NuxtLink to="/termos" class="underline underline-offset-2">Termos de Uso</NuxtLink>
+        <NuxtLink to="/privacidade" class="underline underline-offset-2"
+          >Política de Privacidade</NuxtLink
+        >
+        <NuxtLink to="/login" class="underline underline-offset-2">Entrar</NuxtLink>
+      </nav>
+    </footer>
   </div>
 </template>
+
+<style scoped>
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.step-number {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: white;
+  font-weight: 800;
+}
+.feature-icon {
+  display: grid;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-secondary);
+  color: var(--color-primary);
+}
+.cta {
+  color: white;
+  background: linear-gradient(150deg, #11291d, #155c3b);
+}
+</style>

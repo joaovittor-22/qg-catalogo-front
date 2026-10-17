@@ -12,6 +12,7 @@ import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import type { components } from '../../../shared/api/generated/schema'
 import { companySchema, type CompanyForm } from '~/features/company/schemas/company'
+import NotificationSettings from '~/features/notifications/components/NotificationSettings.vue'
 
 type Company = components['schemas']['EmpresaResponse']
 type CompanyRequest = components['schemas']['EmpresaRequest']
@@ -420,5 +421,6 @@ function fieldMask(key: string) {
         </UiCard>
       </div>
     </form>
+    <NotificationSettings class="mt-4" />
   </div>
 </template>

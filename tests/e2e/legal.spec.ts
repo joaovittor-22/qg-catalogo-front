@@ -105,7 +105,9 @@ test('super admin: edita, pré-visualiza e publica uma versão nova da política
   await expect(editor.getByTestId('privacidade-publicar')).toContainText(
     `Publicar versão ${antes.versao + 1}`,
   )
-  await editor.getByTestId('privacidade-publicar').click()
+  // Foco + Enter: no celular a barra de navegação fixa cobre o fim da página e o clique erra.
+  await editor.getByTestId('privacidade-publicar').focus()
+  await page.keyboard.press('Enter')
   await page.getByTestId('privacidade-confirmar').click()
   await expect(editor.getByTestId('publicado')).toContainText(
     `Versão ${antes.versao + 1} publicada`,

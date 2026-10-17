@@ -4,7 +4,7 @@ import LegalText from './LegalText.vue'
 
 type Document = components['schemas']['DocumentoResponse']
 
-const props = defineProps<{ type: 'termos' | 'privacidade' }>()
+const props = defineProps<{ type: 'termos' | 'privacidade' | 'privacidade-clientes' }>()
 const { data: doc, error } = await useFetch<Document>(() => `/api/legal/${props.type}`)
 
 const publishedAt = computed(() =>
@@ -20,7 +20,9 @@ const publishedAt = computed(() =>
 const other = computed(() =>
   props.type === 'termos'
     ? { to: '/privacidade', label: 'Política de Privacidade' }
-    : { to: '/termos', label: 'Termos de Uso' },
+    : props.type === 'privacidade'
+      ? { to: '/termos', label: 'Termos de Uso' }
+      : null,
 )
 useHead({ title: () => `${doc.value?.titulo ?? 'Documento'} — Mesa` })
 </script>
@@ -42,7 +44,10 @@ useHead({ title: () => `${doc.value?.titulo ?? 'Documento'} — Mesa` })
         Versão {{ doc.versao }} · publicada em {{ publishedAt }}
       </p>
       <LegalText class="mt-6" :text="doc.conteudo ?? ''" />
-      <p class="mt-8 border-t border-[var(--color-border)] pt-4 text-sm text-[var(--color-muted)]">
+      <p
+        v-if="other"
+        class="mt-8 border-t border-[var(--color-border)] pt-4 text-sm text-[var(--color-muted)]"
+      >
         Leia também:
         <NuxtLink
           :to="other.to"

@@ -8,7 +8,10 @@ import LegalText from './LegalText.vue'
 type Document = components['schemas']['DocumentoResponse']
 type Summary = components['schemas']['ResumoResponse']
 
-const props = defineProps<{ type: 'termos' | 'privacidade' | 'entregador'; label: string }>()
+const props = defineProps<{
+  type: 'termos' | 'privacidade' | 'privacidade-clientes' | 'entregador'
+  label: string
+}>()
 
 const base = computed(() => `/api/platform/documentos-legais/${props.type}`)
 const { data: current, refresh: refreshCurrent } = await useFetch<Document>(base, {
@@ -107,7 +110,7 @@ function discard() {
       </div>
       <a v-if="type !== 'entregador'" :href="`/${type}`" target="_blank" rel="noopener">
         <UiButton variant="outline" size="sm"
-          ><ExternalLinkIcon :size="16" />Ver como o lojista vê</UiButton
+          ><ExternalLinkIcon :size="16" />Ver a página pública</UiButton
         >
       </a>
     </UiCard>

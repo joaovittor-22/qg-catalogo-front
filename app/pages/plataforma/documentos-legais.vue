@@ -7,6 +7,7 @@ useHead({ title: 'Termos e privacidade — Administração da plataforma' })
 const tabs = [
   { value: 'termos', label: 'Termos de Uso' },
   { value: 'privacidade', label: 'Política de Privacidade' },
+  { value: 'privacidade-clientes', label: 'Privacidade (clientes)' },
   { value: 'entregador', label: 'Termos do Entregador' },
 ] as const
 const active = ref<(typeof tabs)[number]['value']>('termos')
@@ -17,7 +18,7 @@ const active = ref<(typeof tabs)[number]['value']>('termos')
     <PageHeader
       eyebrow="LGPD"
       title="Termos e privacidade"
-      description="Os textos que o lojista aceita ao se cadastrar e os termos que o entregador aceita ao entrar no app. Editar publica uma versão nova; as anteriores ficam arquivadas."
+      description="Os textos que o lojista aceita ao se cadastrar, o aviso de privacidade de quem compra (link no checkout) e os termos que o entregador aceita ao entrar no app. Editar publica uma versão nova; as anteriores ficam arquivadas."
     />
     <p
       class="mb-4 rounded-xl bg-[var(--color-surface-muted)] p-3 text-sm text-[var(--color-muted)]"

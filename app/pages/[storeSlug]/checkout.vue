@@ -74,10 +74,19 @@ useHead({ title: 'Finalizar pedido — Mesa' })
 const { errors, values, defineField, handleSubmit, setFieldValue, resetForm } =
   useForm<CheckoutValues>({
     validationSchema: toTypedSchema(checkoutSchema),
-    initialValues: { type: 'entrega', payment: '', name: '', phone: '', state: '', orderNote: '' },
+    initialValues: {
+      type: 'entrega',
+      payment: '',
+      name: '',
+      phone: '',
+      email: '',
+      state: '',
+      orderNote: '',
+    },
   })
 const [name] = defineField('name')
 const [phone] = defineField('phone')
+const [email] = defineField('email')
 const [type] = defineField('type')
 const [payment] = defineField('payment')
 const [changeFor] = defineField('changeFor')
@@ -202,7 +211,11 @@ function requestBody(): components['schemas']['CriarPedidoRequest'] {
   const form = checkoutValues.value
   if (!form) throw new Error('Dados do checkout ausentes.')
   return {
-    cliente: { nome: form.name.trim(), telefone: onlyDigits(form.phone) },
+    cliente: {
+      nome: form.name.trim(),
+      telefone: onlyDigits(form.phone),
+      email: form.email?.trim() || undefined,
+    },
     tipo: form.type,
     endereco:
       form.type === 'entrega'
@@ -392,6 +405,20 @@ async function handleBack() {
             placeholder="(00) 00000-0000"
             :aria-describedby="errors.phone ? 'phone-error' : undefined"
             @blur="lookupAddresses" /></CheckoutField
+        ><CheckoutField
+          id="email"
+          label="E-mail (opcional)"
+          :error="errors.email"
+          hint="Para receber o acompanhamento do pedido por e-mail."
+          ><UiInput
+            id="email"
+            v-model="email"
+            type="email"
+            class="mt-2"
+            autocomplete="email"
+            placeholder="voce@email.com"
+            data-testid="checkout-email"
+            :aria-describedby="errors.email ? 'email-error' : undefined" /></CheckoutField
       ></UiCard>
       <UiCard v-if="type === 'entrega'" class="space-y-4"
         ><h2 class="font-[var(--font-display)] text-lg font-bold">Endereço de entrega</h2>
@@ -603,6 +630,17 @@ async function handleBack() {
         class="rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--color-danger),white_92%)] p-3 text-sm text-[var(--color-danger)]"
       >
         {{ orderError }}
+      </p>
+      <p class="text-xs leading-relaxed text-[var(--color-muted)]" data-testid="aviso-privacidade">
+        Seus dados (nome, telefone{{ values.type === 'entrega' ? ', endereço' : '' }} e, se
+        informar, e-mail) são usados por {{ store?.nomeFantasia ?? 'esta loja' }} para preparar,
+        entregar e avisar você sobre este pedido. Saiba mais na
+        <NuxtLink
+          to="/privacidade-clientes"
+          target="_blank"
+          class="font-semibold text-[var(--color-primary)] underline underline-offset-2"
+          >política de privacidade</NuxtLink
+        >.
       </p>
       <UiButton class="w-full" size="lg" :disabled="submitting || !canOrder" @click="createOrder"
         ><MessageCircleIcon :size="18" />{{

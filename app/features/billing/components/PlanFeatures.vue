@@ -3,7 +3,10 @@ import { CheckIcon, XIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 
 type Plan = components['schemas']['PlanoResponse']
-const props = defineProps<{ plan: Plan }>()
+// Só o escopo: serve tanto ao plano do painel quanto ao plano público da página inicial.
+const props = defineProps<{
+  plan: Pick<Plan, 'limitePedidosMes' | 'dominioProprio' | 'personalizacaoCores'>
+}>()
 
 /** O escopo do plano, na ordem em que a loja o compara. */
 const items = computed(() => [

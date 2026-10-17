@@ -9,6 +9,7 @@ import {
   XCircleIcon,
 } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
+import OrderNotifications from '~/features/notifications/components/OrderNotifications.vue'
 import { formatDateTime } from '~/utils/date'
 import { formatPhone } from '~/utils/phone'
 import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
@@ -87,6 +88,11 @@ async function markSubstituteMissing(itemId: number) {
     busy.value = false
   }
 }
+const avisos = ref<{ refresh: () => Promise<void> }>()
+/** Os avisos saem em segundo plano, logo depois da mudança: confere de novo em instantes. */
+function atualizarAvisos() {
+  setTimeout(() => void avisos.value?.refresh(), 1500)
+}
 async function cancelOrder() {
   busy.value = true
   try {
@@ -96,6 +102,7 @@ async function cancelOrder() {
     })
     cancelOpen.value = false
     await refresh()
+    atualizarAvisos()
   } finally {
     busy.value = false
   }
@@ -107,6 +114,7 @@ async function changeStatus(next: string) {
       method: 'PATCH',
       body: { status: next },
     })
+    atualizarAvisos()
     await refreshSummary()
   } finally {
     busy.value = false
@@ -296,6 +304,7 @@ function openWhatsApp() {
           @click="changeStatus('CONCLUIDO')"
           >Concluir pedido</UiButton
         >
+        <OrderNotifications ref="avisos" :order-id="id" />
       </aside>
     </div>
     <UiDialog

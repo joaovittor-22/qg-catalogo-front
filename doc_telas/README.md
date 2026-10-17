@@ -1,19 +1,19 @@
 # Telas do Mesa
 
-Um print de cada tela e diálogo do front web e do app do entregador, tirados do sistema rodando com dados de demonstração (loja "Mercado Demonstração", provedor de pagamento simulado). Abra no preview do Markdown para ver as imagens.
+Um print de cada tela e diálogo do front web e do app do entregador, tirados do sistema rodando com dados de demonstração (loja "Mercado Demonstração", provedor de pagamento simulado, e-mail e WhatsApp em modo de teste). Abra no preview do Markdown para ver as imagens.
 
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
-- [Cliente (cardápio e pedido)](#cliente) — 19 prints
-- [Admin da loja (lojista)](#admin) — 55 prints
-- [Super admin (plataforma)](#superadmin) — 22 prints
+- [Cliente (cardápio e pedido)](#cliente) — 20 prints
+- [Site e admin da loja (lojista)](#admin) — 65 prints
+- [Super admin (plataforma)](#superadmin) — 23 prints
 - [App do entregador (Android)](#entregador) — 22 prints
 
 <a id="cliente"></a>
 
 ## Cliente (cardápio e pedido)
 
-Quem compra: cardápio da loja, sacola, checkout em 3 passos, acompanhamento e rastreio do pedido no mapa. Prints de celular, com um do cardápio no desktop.
+Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional e aviso de privacidade), acompanhamento e rastreio do pedido no mapa. Prints de celular, com um do cardápio no desktop.
 
 ### Cardapio
 
@@ -75,253 +75,297 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos, acompanhamento e r
 
 ![Pedido entregue](cliente/15-pedido-entregue.png)
 
+### Privacidade para quem compra
+
+![Privacidade para quem compra](cliente/16-privacidade-para-quem-compra.png)
+
 ### Loja nao encontrada
 
-![Loja nao encontrada](cliente/16-loja-nao-encontrada.png)
+![Loja nao encontrada](cliente/17-loja-nao-encontrada.png)
 
 ### Cardapio desktop
 
-![Cardapio desktop](cliente/17-cardapio-desktop.png)
+![Cardapio desktop](cliente/18-cardapio-desktop.png)
 
 ### Pedido saiu para entrega
 
-![Pedido saiu para entrega](cliente/18-pedido-saiu-para-entrega.png)
+![Pedido saiu para entrega](cliente/19-pedido-saiu-para-entrega.png)
 
 ### Pedido rastreio mapa
 
-![Pedido rastreio mapa](cliente/19-pedido-rastreio-mapa.png)
+![Pedido rastreio mapa](cliente/20-pedido-rastreio-mapa.png)
 
 <a id="admin"></a>
 
-## Admin da loja (lojista)
+## Site e admin da loja (lojista)
 
-Painel da loja: entrada, cadastro do lojista, termos e privacidade, pedidos, produtos, categorias, importação do catálogo, empresa, entrega, entregadores e pagamentos do plano.
+Página inicial com os planos, entrada (com limite de tentativas), recuperação de senha, cadastro do lojista, termos e privacidade, pedidos (com os avisos enviados ao cliente), produtos, categorias, importação do catálogo, empresa (com os avisos ao cliente por e-mail e WhatsApp), entrega, entregadores e pagamentos do plano.
+
+### Site pagina inicial
+
+![Site pagina inicial](admin/01-site-pagina-inicial.png)
 
 ### Login
 
-![Login](admin/01-login.png)
+![Login](admin/02-login.png)
 
 ### Login erro
 
-![Login erro](admin/02-login-erro.png)
+![Login erro](admin/03-login-erro.png)
+
+### Login bloqueado tentativas
+
+![Login bloqueado tentativas](admin/04-login-bloqueado-tentativas.png)
+
+### Esqueci senha
+
+![Esqueci senha](admin/05-esqueci-senha.png)
+
+### Esqueci senha enviado
+
+![Esqueci senha enviado](admin/06-esqueci-senha-enviado.png)
+
+### Redefinir senha
+
+![Redefinir senha](admin/07-redefinir-senha.png)
+
+### Redefinir senha erro
+
+![Redefinir senha erro](admin/08-redefinir-senha-erro.png)
+
+### Redefinir senha pronto
+
+![Redefinir senha pronto](admin/09-redefinir-senha-pronto.png)
+
+### Redefinir senha link invalido
+
+![Redefinir senha link invalido](admin/10-redefinir-senha-link-invalido.png)
 
 ### Termos de uso
 
-![Termos de uso](admin/03-termos-de-uso.png)
+![Termos de uso](admin/11-termos-de-uso.png)
 
 ### Politica de privacidade
 
-![Politica de privacidade](admin/04-politica-de-privacidade.png)
+![Politica de privacidade](admin/12-politica-de-privacidade.png)
 
 ### Cadastro
 
-![Cadastro](admin/05-cadastro.png)
+![Cadastro](admin/13-cadastro.png)
 
 ### Cadastro erros
 
-![Cadastro erros](admin/06-cadastro-erros.png)
+![Cadastro erros](admin/14-cadastro-erros.png)
 
 ### Cadastro endereco em uso
 
-![Cadastro endereco em uso](admin/07-cadastro-endereco-em-uso.png)
+![Cadastro endereco em uso](admin/15-cadastro-endereco-em-uso.png)
 
 ### Cadastro preenchido
 
-![Cadastro preenchido](admin/08-cadastro-preenchido.png)
+![Cadastro preenchido](admin/16-cadastro-preenchido.png)
 
 ### Painel inicio
 
-![Painel inicio](admin/09-painel-inicio.png)
+![Painel inicio](admin/17-painel-inicio.png)
 
 ### Pedidos
 
-![Pedidos](admin/10-pedidos.png)
+![Pedidos](admin/18-pedidos.png)
 
 ### Pedido detalhe
 
-![Pedido detalhe](admin/11-pedido-detalhe.png)
+![Pedido detalhe](admin/19-pedido-detalhe.png)
 
 ### Pedido cancelar dialogo
 
-![Pedido cancelar dialogo](admin/12-pedido-cancelar-dialogo.png)
+![Pedido cancelar dialogo](admin/20-pedido-cancelar-dialogo.png)
 
 ### Pedido entregue com comprovante
 
-![Pedido entregue com comprovante](admin/13-pedido-entregue-com-comprovante.png)
+![Pedido entregue com comprovante](admin/21-pedido-entregue-com-comprovante.png)
 
 ### Produtos
 
-![Produtos](admin/14-produtos.png)
+![Produtos](admin/22-produtos.png)
 
 ### Produtos selecionados
 
-![Produtos selecionados](admin/15-produtos-selecionados.png)
+![Produtos selecionados](admin/23-produtos-selecionados.png)
 
 ### Produtos remover dialogo
 
-![Produtos remover dialogo](admin/16-produtos-remover-dialogo.png)
+![Produtos remover dialogo](admin/24-produtos-remover-dialogo.png)
 
 ### Produto novo
 
-![Produto novo](admin/17-produto-novo.png)
+![Produto novo](admin/25-produto-novo.png)
 
 ### Produto editar
 
-![Produto editar](admin/18-produto-editar.png)
+![Produto editar](admin/26-produto-editar.png)
 
 ### Categorias
 
-![Categorias](admin/19-categorias.png)
+![Categorias](admin/27-categorias.png)
 
 ### Categorias remover dialogo
 
-![Categorias remover dialogo](admin/20-categorias-remover-dialogo.png)
+![Categorias remover dialogo](admin/28-categorias-remover-dialogo.png)
 
 ### Importar produtos
 
-![Importar produtos](admin/21-importar-produtos.png)
+![Importar produtos](admin/29-importar-produtos.png)
 
 ### Importar categorias
 
-![Importar categorias](admin/22-importar-categorias.png)
+![Importar categorias](admin/30-importar-categorias.png)
 
 ### Empresa
 
-![Empresa](admin/23-empresa.png)
+![Empresa](admin/31-empresa.png)
 
 ### Entrega
 
-![Entrega](admin/24-entrega.png)
+![Entrega](admin/32-entrega.png)
 
 ### Entregadores
 
-![Entregadores](admin/25-entregadores.png)
-
-### Pagamentos
-
-![Pagamentos](admin/26-pagamentos.png)
-
-### Celular painel
-
-![Celular painel](admin/27-celular-painel.png)
-
-### Celular pedidos
-
-![Celular pedidos](admin/28-celular-pedidos.png)
-
-### Celular pedido detalhe
-
-![Celular pedido detalhe](admin/29-celular-pedido-detalhe.png)
-
-### Celular produtos
-
-![Celular produtos](admin/30-celular-produtos.png)
-
-### Pedido saiu para entrega
-
-![Pedido saiu para entrega](admin/31-pedido-saiu-para-entrega.png)
-
-### Entregadores em entrega
-
-![Entregadores em entrega](admin/32-entregadores-em-entrega.png)
+![Entregadores](admin/33-entregadores.png)
 
 ### Entregador em entrega dialogo
 
-![Entregador em entrega dialogo](admin/33-entregador-em-entrega-dialogo.png)
+![Entregador em entrega dialogo](admin/34-entregador-em-entrega-dialogo.png)
+
+### Pagamentos
+
+![Pagamentos](admin/35-pagamentos.png)
+
+### Celular painel
+
+![Celular painel](admin/36-celular-painel.png)
+
+### Celular pedidos
+
+![Celular pedidos](admin/37-celular-pedidos.png)
+
+### Celular pedido detalhe
+
+![Celular pedido detalhe](admin/38-celular-pedido-detalhe.png)
+
+### Celular produtos
+
+![Celular produtos](admin/39-celular-produtos.png)
 
 ### Entregador com dados removidos
 
-![Entregador com dados removidos](admin/34-entregador-com-dados-removidos.png)
+![Entregador com dados removidos](admin/40-entregador-com-dados-removidos.png)
+
+### Pedido saiu para entrega
+
+![Pedido saiu para entrega](admin/41-pedido-saiu-para-entrega.png)
+
+### Entregadores em entrega
+
+![Entregadores em entrega](admin/42-entregadores-em-entrega.png)
+
+### Entregador em entrega dialogo
+
+![Entregador em entrega dialogo](admin/43-entregador-em-entrega-dialogo.png)
 
 ### Pagamentos mensal
 
-![Pagamentos mensal](admin/35-pagamentos-mensal.png)
+![Pagamentos mensal](admin/44-pagamentos-mensal.png)
 
 ### Pagamentos anual
 
-![Pagamentos anual](admin/36-pagamentos-anual.png)
+![Pagamentos anual](admin/45-pagamentos-anual.png)
 
 ### Checkout pix formulario
 
-![Checkout pix formulario](admin/37-checkout-pix-formulario.png)
+![Checkout pix formulario](admin/46-checkout-pix-formulario.png)
 
 ### Checkout boleto formulario
 
-![Checkout boleto formulario](admin/38-checkout-boleto-formulario.png)
+![Checkout boleto formulario](admin/47-checkout-boleto-formulario.png)
 
 ### Checkout cartao bandeira visa
 
-![Checkout cartao bandeira visa](admin/39-checkout-cartao-bandeira-visa.png)
+![Checkout cartao bandeira visa](admin/48-checkout-cartao-bandeira-visa.png)
 
 ### Cartao bandeira mastercard
 
-![Cartao bandeira mastercard](admin/40-cartao-bandeira-mastercard.png)
+![Cartao bandeira mastercard](admin/49-cartao-bandeira-mastercard.png)
 
 ### Cartao bandeira elo
 
-![Cartao bandeira elo](admin/41-cartao-bandeira-elo.png)
+![Cartao bandeira elo](admin/50-cartao-bandeira-elo.png)
 
 ### Cartao bandeira amex cvv4
 
-![Cartao bandeira amex cvv4](admin/42-cartao-bandeira-amex-cvv4.png)
+![Cartao bandeira amex cvv4](admin/51-cartao-bandeira-amex-cvv4.png)
 
 ### Checkout cartao erros
 
-![Checkout cartao erros](admin/43-checkout-cartao-erros.png)
+![Checkout cartao erros](admin/52-checkout-cartao-erros.png)
 
 ### Checkout cartao completo 12x
 
-![Checkout cartao completo 12x](admin/44-checkout-cartao-completo-12x.png)
+![Checkout cartao completo 12x](admin/53-checkout-cartao-completo-12x.png)
 
 ### Pagamento cartao recusado
 
-![Pagamento cartao recusado](admin/45-pagamento-cartao-recusado.png)
+![Pagamento cartao recusado](admin/54-pagamento-cartao-recusado.png)
 
 ### Pagamento boleto gerado
 
-![Pagamento boleto gerado](admin/46-pagamento-boleto-gerado.png)
+![Pagamento boleto gerado](admin/55-pagamento-boleto-gerado.png)
 
 ### Pagamento pix gerado
 
-![Pagamento pix gerado](admin/47-pagamento-pix-gerado.png)
+![Pagamento pix gerado](admin/56-pagamento-pix-gerado.png)
 
 ### Pagamento pix confirmado
 
-![Pagamento pix confirmado](admin/48-pagamento-pix-confirmado.png)
+![Pagamento pix confirmado](admin/57-pagamento-pix-confirmado.png)
 
 ### Pagamento cartao aprovado
 
-![Pagamento cartao aprovado](admin/49-pagamento-cartao-aprovado.png)
+![Pagamento cartao aprovado](admin/58-pagamento-cartao-aprovado.png)
 
 ### Pagamentos plano ativo
 
-![Pagamentos plano ativo](admin/50-pagamentos-plano-ativo.png)
+![Pagamentos plano ativo](admin/59-pagamentos-plano-ativo.png)
 
 ### Pagamentos plano so anual
 
-![Pagamentos plano so anual](admin/51-pagamentos-plano-so-anual.png)
+![Pagamentos plano so anual](admin/60-pagamentos-plano-so-anual.png)
 
 ### Pagamentos historico
 
-![Pagamentos historico](admin/52-pagamentos-historico.png)
+![Pagamentos historico](admin/61-pagamentos-historico.png)
 
 ### Celular lojista pagamentos
 
-![Celular lojista pagamentos](admin/53-celular-lojista-pagamentos.png)
+![Celular lojista pagamentos](admin/62-celular-lojista-pagamentos.png)
 
 ### Celular checkout cartao
 
-![Celular checkout cartao](admin/54-celular-checkout-cartao.png)
+![Celular checkout cartao](admin/63-celular-checkout-cartao.png)
 
 ### Celular pix gerado
 
-![Celular pix gerado](admin/55-celular-pix-gerado.png)
+![Celular pix gerado](admin/64-celular-pix-gerado.png)
+
+### Celular site pagina inicial
+
+![Celular site pagina inicial](admin/65-celular-site-pagina-inicial.png)
 
 <a id="superadmin"></a>
 
 ## Super admin (plataforma)
 
-Administração da plataforma: números, lojas, catálogo global, termos e privacidade (com os termos do entregador) e planos.
+Administração da plataforma: números, lojas, catálogo global, termos e privacidade (lojista, quem compra e entregador) e planos.
 
 ### Visao geral
 
@@ -363,53 +407,57 @@ Administração da plataforma: números, lojas, catálogo global, termos e priva
 
 ![Politica de privacidade](superadmin/10-politica-de-privacidade.png)
 
+### Privacidade para quem compra
+
+![Privacidade para quem compra](superadmin/11-privacidade-para-quem-compra.png)
+
 ### Termos do entregador
 
-![Termos do entregador](superadmin/11-termos-do-entregador.png)
+![Termos do entregador](superadmin/12-termos-do-entregador.png)
 
 ### Termos editando
 
-![Termos editando](superadmin/12-termos-editando.png)
+![Termos editando](superadmin/13-termos-editando.png)
 
 ### Termos previa
 
-![Termos previa](superadmin/13-termos-previa.png)
+![Termos previa](superadmin/14-termos-previa.png)
 
 ### Termos publicar dialogo
 
-![Termos publicar dialogo](superadmin/14-termos-publicar-dialogo.png)
+![Termos publicar dialogo](superadmin/15-termos-publicar-dialogo.png)
 
 ### Termos publicado e historico
 
-![Termos publicado e historico](superadmin/15-termos-publicado-e-historico.png)
+![Termos publicado e historico](superadmin/16-termos-publicado-e-historico.png)
 
 ### Termos versao antiga
 
-![Termos versao antiga](superadmin/16-termos-versao-antiga.png)
+![Termos versao antiga](superadmin/17-termos-versao-antiga.png)
 
 ### Celular visao geral
 
-![Celular visao geral](superadmin/17-celular-visao-geral.png)
+![Celular visao geral](superadmin/18-celular-visao-geral.png)
 
 ### Celular termos
 
-![Celular termos](superadmin/18-celular-termos.png)
+![Celular termos](superadmin/19-celular-termos.png)
 
 ### Planos
 
-![Planos](superadmin/19-planos.png)
+![Planos](superadmin/20-planos.png)
 
 ### Novo plano erros
 
-![Novo plano erros](superadmin/20-novo-plano-erros.png)
+![Novo plano erros](superadmin/21-novo-plano-erros.png)
 
 ### Novo plano preenchido
 
-![Novo plano preenchido](superadmin/21-novo-plano-preenchido.png)
+![Novo plano preenchido](superadmin/22-novo-plano-preenchido.png)
 
 ### Editar plano gratis
 
-![Editar plano gratis](superadmin/22-editar-plano-gratis.png)
+![Editar plano gratis](superadmin/23-editar-plano-gratis.png)
 
 <a id="entregador"></a>
 

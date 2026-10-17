@@ -100,6 +100,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/notificacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Canais usados para avisar o cliente (e-mail, WhatsApp ou os dois) */
+        get: operations["buscar_2"];
+        /**
+         * Escolhe os canais
+         * @description O cliente é avisado quando o pedido é confirmado, ajustado na conferência, sai para entrega, é concluído ou cancelado. O e-mail só vai a quem informou o endereço no pedido.
+         */
+        put: operations["salvar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/entregadores/{id}": {
         parameters: {
             query?: never;
@@ -123,8 +144,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["buscar_2"];
-        put: operations["salvar"];
+        get: operations["buscar_3"];
+        put: operations["salvar_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -319,50 +340,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/entregador/termos/recusar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Não aceita os termos: os dados saem da loja em que ele está logado
-         * @description Remove os dados pessoais **só desta loja** (registro inativo e anônimo, com o
-         *     histórico das entregas). Entrega em andamento volta para a fila. As outras
-         *     lojas da mesma pessoa não são afetadas.
-         */
-        post: operations["recusarTermos"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/entregador/termos/aceitar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Aceita a versão em vigor dos termos de uso do app
-         * @description Sem o aceite, todas as outras rotas respondem **403** com `codigo` =
-         *     `TERMOS_PENDENTES`. O texto está em `GET /api/legal/entregador`; `versao` é a
-         *     que a pessoa leu e precisa ser a em vigor (senão **409**).
-         */
-        post: operations["aceitarTermos"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/entregador/fila/{pedidoId}/iniciar-rota": {
         parameters: {
             query?: never;
@@ -504,7 +481,12 @@ export interface paths {
          *     - `senha`.
          *
          *     Credencial errada devolve sempre o mesmo **401**, sem dizer qual
-         *     campo falhou. Depois de 5 erros seguidos para o mesmo
+         *     campo falhou.
+         *
+         *     `termosVersao` é a versão dos termos do app (`GET /api/legal/entregador`)
+         *     que a pessoa marcou que leu e aceita. Sem o aceite da versão em vigor, o
+         *     login responde **422** com `codigo` = `TERMOS_PENDENTES` (primeiro acesso a
+         *     esta empresa ou termos novos); quem já aceitou entra sem mandar. Depois de 5 erros seguidos para o mesmo
          *     identificador, **429** por 15 minutos.
          *
          *     O token abre apenas `/api/entregador/**` — em `/api/admin/**`
@@ -537,6 +519,66 @@ export interface paths {
          * @description Cadastre esta URL no painel do provedor: `POST /api/billing/webhook/{nome-do-provedor}`.
          */
         post: operations["receber"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/senha/validar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confere se o link ainda vale
+         * @description **204** vale; **422** inválido ou expirado.
+         */
+        post: operations["validar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/senha/redefinir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Define a senha nova
+         * @description Usa o link uma vez. As sessões abertas antes da troca deixam de valer.
+         */
+        post: operations["redefinir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/senha/esqueci": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Envia o link de redefinição de senha por e-mail
+         * @description Responde **204** sempre, exista o e-mail ou não (ninguém descobre quem tem conta). **429** quando a mesma origem pede demais. O link vale 1 hora.
+         */
+        post: operations["esqueci"];
         delete?: never;
         options?: never;
         head?: never;
@@ -610,7 +652,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_2"];
+        get: operations["listar_3"];
         put?: never;
         post: operations["criar_1"];
         delete?: never;
@@ -812,7 +854,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_4"];
+        get: operations["listar_5"];
         put?: never;
         post: operations["criar_2"];
         delete?: never;
@@ -891,7 +933,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_5"];
+        get: operations["listar_6"];
         put?: never;
         post: operations["criar_3"];
         delete?: never;
@@ -1331,6 +1373,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/planos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planos disponíveis para contratar, com preços
+         * @description Sem dados internos (quantas lojas assinam cada plano).
+         */
+        get: operations["listar_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/legal": {
         parameters: {
             query?: never;
@@ -1503,7 +1565,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_3"];
+        get: operations["listar_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1584,6 +1646,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["contagem"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/notificacoes/pedidos/{pedidoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** O que foi enviado ao cliente sobre um pedido (e por que algo não foi) */
+        get: operations["doPedido"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1722,6 +1801,7 @@ export interface components {
         ClienteRequest: {
             nome: string;
             telefone: string;
+            email?: string;
         };
         CriarPedidoRequest: {
             cliente: components["schemas"]["ClienteRequest"];
@@ -1934,6 +2014,17 @@ export interface components {
             destaque?: boolean;
             adicionais?: components["schemas"]["AdicionalResponse"][];
         };
+        PreferenciasRequest: {
+            email: boolean;
+            whatsapp: boolean;
+        };
+        PreferenciasResponse: {
+            email?: boolean;
+            whatsapp?: boolean;
+            emailDisponivel?: boolean;
+            whatsappDisponivel?: boolean;
+            simulado?: boolean;
+        };
         EntregadorRequest: {
             nome: string;
             username?: string;
@@ -2119,13 +2210,6 @@ export interface components {
             /** Format: int64 */
             publicadoPor?: number;
         };
-        DadosRemovidosResponse: {
-            loja?: string;
-        };
-        AceitarTermosRequest: {
-            /** Format: int32 */
-            versao: number;
-        };
         CorridaResponse: {
             /** Format: int64 */
             id?: number;
@@ -2189,10 +2273,15 @@ export interface components {
         ExcluirContaRequest: {
             senha: string;
         };
+        DadosRemovidosResponse: {
+            loja?: string;
+        };
         LoginEntregadorRequest: {
             empresa: string;
             identificador: string;
             senha: string;
+            /** Format: int32 */
+            termosVersao?: number;
         };
         EntregadorResumo: {
             /** Format: int64 */
@@ -2207,12 +2296,21 @@ export interface components {
             expiraEmMs?: number;
             entregador?: components["schemas"]["EntregadorResumo"];
             loja?: components["schemas"]["LojaResumo"];
-            termosPendentes?: boolean;
         };
         LojaResumo: {
             nome?: string;
             slug?: string;
             codigo?: string;
+        };
+        TokenRequest: {
+            token: string;
+        };
+        RedefinirRequest: {
+            token: string;
+            senha: string;
+        };
+        EsqueciRequest: {
+            email: string;
         };
         LoginRequest: {
             email: string;
@@ -2542,6 +2640,18 @@ export interface components {
             receitaMensalEstimada?: number;
             lojasPorPlano?: components["schemas"]["PlanoUso"][];
         };
+        PlanoPublicoResponse: {
+            /** Format: int64 */
+            id?: number;
+            nome?: string;
+            descricao?: string;
+            gratuito?: boolean;
+            /** Format: int32 */
+            limitePedidosMes?: number;
+            dominioProprio?: boolean;
+            personalizacaoCores?: boolean;
+            precos?: components["schemas"]["PrecoResponse"][];
+        };
         HistoricoItem: {
             /** Format: int64 */
             id?: number;
@@ -2617,6 +2727,17 @@ export interface components {
             concluido?: number;
             /** Format: int64 */
             cancelado?: number;
+        };
+        NotificacaoResponse: {
+            /** Format: int64 */
+            id?: number;
+            evento?: string;
+            canal?: string;
+            destinatario?: string;
+            situacao?: string;
+            detalhe?: string;
+            /** Format: date-time */
+            criadaEm?: string;
         };
         AcessoAppResponse: {
             codigoEmpresa?: string;
@@ -2849,6 +2970,50 @@ export interface operations {
             };
         };
     };
+    buscar_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PreferenciasResponse"];
+                };
+            };
+        };
+    };
+    salvar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferenciasRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PreferenciasResponse"];
+                };
+            };
+        };
+    };
     atualizar_2: {
         parameters: {
             query?: never;
@@ -2875,7 +3040,7 @@ export interface operations {
             };
         };
     };
-    buscar_2: {
+    buscar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -2895,7 +3060,7 @@ export interface operations {
             };
         };
     };
-    salvar: {
+    salvar_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3221,48 +3386,6 @@ export interface operations {
             };
         };
     };
-    recusarTermos: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DadosRemovidosResponse"];
-                };
-            };
-        };
-    };
-    aceitarTermos: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AceitarTermosRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     iniciarRota: {
         parameters: {
             query?: never;
@@ -3512,6 +3635,72 @@ export interface operations {
             };
         };
     };
+    validar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    redefinir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RedefinirRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    esqueci: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EsqueciRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     login_1: {
         parameters: {
             query?: never;
@@ -3560,7 +3749,7 @@ export interface operations {
             };
         };
     };
-    listar_2: {
+    listar_3: {
         parameters: {
             query?: {
                 filtro?: string;
@@ -3920,7 +4109,7 @@ export interface operations {
             };
         };
     };
-    listar_4: {
+    listar_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -4075,7 +4264,7 @@ export interface operations {
             };
         };
     };
-    listar_5: {
+    listar_6: {
         parameters: {
             query?: {
                 filtro?: string;
@@ -4582,7 +4771,7 @@ export interface operations {
             query?: {
                 tenantId?: number;
                 usuarioId?: number;
-                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "TERMOS_ENTREGADOR_RECUSADOS";
+                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA";
                 pagina?: number;
                 tamanho?: number;
             };
@@ -4664,6 +4853,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ResumoPlataformaResponse"];
+                };
+            };
+        };
+    };
+    listar_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanoPublicoResponse"][];
                 };
             };
         };
@@ -4854,7 +5063,7 @@ export interface operations {
             };
         };
     };
-    listar_3: {
+    listar_4: {
         parameters: {
             query?: {
                 status?: string;
@@ -4980,6 +5189,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ContagemStatusResponse"];
+                };
+            };
+        };
+    };
+    doPedido: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pedidoId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NotificacaoResponse"][];
                 };
             };
         };

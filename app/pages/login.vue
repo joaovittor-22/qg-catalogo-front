@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { LockKeyholeIcon } from '@lucide/vue'
 import { useAuth } from '~/features/auth/composables/useAuth'
+import { errorMessage } from '~/features/billing/utils/errors'
 
 definePageMeta({ layout: 'auth', middleware: 'guest' })
 useHead({ title: 'Entrar — Mesa' })
@@ -25,8 +26,12 @@ async function submit() {
   try {
     await login(email.value, password.value)
     await navigateTo(safeRedirect(route.query.redirect))
-  } catch {
-    error.value = 'Não foi possível entrar. Confira suas credenciais.'
+  } catch (falha) {
+    const status = (falha as { statusCode?: number } | null)?.statusCode
+    error.value =
+      status === 429
+        ? errorMessage(falha, 'Muitas tentativas. Aguarde alguns minutos e tente de novo.')
+        : 'Não foi possível entrar. Confira suas credenciais.'
   }
 }
 </script>
@@ -56,6 +61,14 @@ async function submit() {
             autocomplete="current-password"
         /></label>
         <p v-if="error" role="alert" class="text-sm text-[var(--color-danger)]">{{ error }}</p>
+        <p class="-mt-1 text-right text-sm">
+          <NuxtLink
+            to="/esqueci-senha"
+            class="font-semibold text-[var(--color-primary)] underline underline-offset-2"
+            data-testid="esqueci-senha"
+            >Esqueci minha senha</NuxtLink
+          >
+        </p>
         <UiButton class="w-full" size="lg" type="submit" :disabled="pending">{{
           pending ? 'Entrando…' : 'Entrar'
         }}</UiButton>
