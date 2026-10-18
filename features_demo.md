@@ -168,6 +168,7 @@ No celular o painel tem barra inferior ([print](doc_telas/admin/36-celular-paine
 - O limite vale por padrão. `BILLING_APLICAR_LIMITE=false` desliga.
 - **Contratar** (só com `BILLING_PROVEDOR=simulado` no ambiente de teste): escolha o plano, mensal ou anual, e pague por Pix, boleto ou cartão. No simulado, Pix e boleto têm o botão **Simular pagamento**. Cartões de teste: final `1111` aprovado e `0002` recusado ([planos](doc_telas/admin/44-pagamentos-mensal.png), [Pix](doc_telas/admin/56-pagamento-pix-gerado.png), [cartão](doc_telas/admin/53-checkout-cartao-completo-12x.png), [plano ativo](doc_telas/admin/59-pagamentos-plano-ativo.png)).
 - Com `BILLING_PROVEDOR=nenhum` (padrão), contratar fica indisponível.
+- **Renovação automática por e-mail** (_Pagamentos → Renovação_, só o admin): nasce ligada na primeira contratação, com a forma usada (cartão vira Pix), o dia de hoje e o e-mail do pagador. O lojista muda o **dia do vencimento** (1 a 28), **Pix ou boleto**, quem paga e o **e-mail**, e vê o próximo vencimento ([print](doc_telas/admin/81-pagamentos-renovacao.png)). 5 dias antes do vencimento chega por e-mail o Pix copia e cola (ou a linha digitável), no dia vai um lembrete e depois um aviso de atraso; a assinatura vale por mais 3 dias de carência. Para ver os e-mails no ambiente local, use `EMAIL_PROVEDOR=log` e acompanhe o log da API; a tarefa roda às 8h (`RENOVACAO_CRON`). O pagamento da renovação aparece no topo de _Pagamentos_ para pagar ali também.
 
 ## 10. Super admin (plataforma)
 

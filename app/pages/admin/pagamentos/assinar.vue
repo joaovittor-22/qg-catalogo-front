@@ -225,10 +225,10 @@ const brandOfCharge = computed(() => (charge.value?.cartaoBandeira ?? 'unknown')
           data-testid="pagamento-expirado"
         >
           <h2 class="font-[var(--font-display)] text-xl font-bold">
-            {{ view === 'expirada' ? 'O prazo para pagar acabou' : 'Esta cobrança foi cancelada' }}
+            {{ view === 'expirada' ? 'O prazo para pagar acabou' : 'Este pagamento foi cancelado' }}
           </h2>
           <p class="text-sm text-[var(--color-muted)]">
-            Nada foi cobrado. Gere um novo pagamento para contratar o plano.
+            Nenhum valor foi debitado. Gere um novo pagamento para contratar o plano.
           </p>
           <UiButton class="w-full sm:w-auto" @click="chooseAnotherMethod"
             >Gerar novo pagamento</UiButton
@@ -245,7 +245,7 @@ const brandOfCharge = computed(() => (charge.value?.cartaoBandeira ?? 'unknown')
             data-testid="simulacao"
           >
             <p class="font-bold">Ambiente de teste</p>
-            <p>Este pagamento é simulado: nada é cobrado. Use o botão para confirmar.</p>
+            <p>Este pagamento é simulado: nenhum valor é debitado. Use o botão para confirmar.</p>
             <UiButton variant="secondary" data-testid="simular-pagamento" @click="simulatePayment"
               >Simular pagamento</UiButton
             >
@@ -363,7 +363,7 @@ const brandOfCharge = computed(() => (charge.value?.cartaoBandeira ?? 'unknown')
             <span>Plano</span><strong>{{ plan.nome }}</strong>
           </div>
           <div class="flex justify-between text-sm">
-            <span>Cobrança</span><strong>{{ period === 'anual' ? 'Anual' : 'Mensal' }}</strong>
+            <span>Assinatura</span><strong>{{ period === 'anual' ? 'Anual' : 'Mensal' }}</strong>
           </div>
           <div
             class="flex justify-between border-t border-[var(--color-border)] pt-3 text-lg font-bold"

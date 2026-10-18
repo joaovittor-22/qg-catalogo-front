@@ -3,6 +3,10 @@ import { AlertCircleIcon, BarcodeIcon, CreditCardIcon, QrCodeIcon } from '@lucid
 import type { components } from '../../../../shared/api/generated/schema'
 import PlanCard from '~/features/billing/components/PlanCard.vue'
 import PlanFeatures from '~/features/billing/components/PlanFeatures.vue'
+import RenewalSettings, {
+  type RenewalForm,
+} from '~/features/billing/components/RenewalSettings.vue'
+import { errorMessage } from '~/features/billing/utils/errors'
 import UsageMeter from '~/features/billing/components/UsageMeter.vue'
 import { formatCurrency } from '~/utils/currency'
 import { formatDate } from '~/utils/date'
@@ -10,6 +14,7 @@ import { formatDate } from '~/utils/date'
 type Plan = components['schemas']['PlanoResponse']
 type Subscription = components['schemas']['AssinaturaResponse']
 type Charge = components['schemas']['CobrancaResponse']
+type Renewal = components['schemas']['RenewalResponse']
 
 definePageMeta({ layout: 'admin', middleware: ['auth', 'owner'] })
 useHead({ title: 'Pagamentos — Mesa' })
@@ -22,6 +27,32 @@ const {
 } = await useFetch<Subscription>('/api/admin/billing/assinatura')
 const { data: plans } = await useFetch<Plan[]>('/api/admin/billing/planos')
 const { data: history } = await useFetch<Charge[]>('/api/admin/billing/cobrancas')
+// 204 enquanto a loja nunca contratou: o cartão aparece com o plano pago.
+const { data: renewal, refresh: refreshRenewal } = await useFetch<Renewal | null>(
+  '/api/admin/billing/renovacao',
+)
+const showRenewal = computed(
+  () => enabled.value && Boolean(renewal.value || subscription.value?.vigenteAte),
+)
+const savingRenewal = ref(false)
+const renewalMessage = ref<{ tone: 'success' | 'danger'; text: string }>()
+
+async function saveRenewal(body: RenewalForm) {
+  savingRenewal.value = true
+  renewalMessage.value = undefined
+  try {
+    await $fetch('/api/admin/billing/renovacao', { method: 'PUT', body })
+    renewalMessage.value = { tone: 'success', text: 'Renovação salva.' }
+    await refreshRenewal()
+  } catch (failure) {
+    renewalMessage.value = {
+      tone: 'danger',
+      text: errorMessage(failure, 'Não foi possível salvar a renovação. Revise os dados.'),
+    }
+  } finally {
+    savingRenewal.value = false
+  }
+}
 
 const period = ref<'mensal' | 'anual'>('mensal')
 const current = computed(() => subscription.value?.plano)
@@ -57,7 +88,7 @@ function subscribe(plan: Plan) {
 <template>
   <div>
     <PageHeader
-      eyebrow="Plano e cobrança"
+      eyebrow="Plano e assinatura"
       title="Pagamentos"
       description="Veja seu plano, quanto da franquia já usou e contrate um plano maior quando precisar."
     /><AdminListSkeleton v-if="status === 'pending'" /><ErrorState
@@ -126,6 +157,18 @@ function subscribe(plan: Plan) {
         </UiCard>
       </section>
 
+      <section v-if="showRenewal" aria-labelledby="renovacao-titulo">
+        <h2 id="renovacao-titulo" class="mb-3 font-[var(--font-display)] text-xl font-bold">
+          Renovação
+        </h2>
+        <RenewalSettings
+          :renewal="renewal"
+          :saving="savingRenewal"
+          :message="renewalMessage"
+          @save="saveRenewal"
+        />
+      </section>
+
       <section aria-labelledby="planos-titulo">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 id="planos-titulo" class="font-[var(--font-display)] text-xl font-bold">
@@ -134,7 +177,7 @@ function subscribe(plan: Plan) {
           <div
             v-if="hasAnnual"
             role="radiogroup"
-            aria-label="Período de cobrança"
+            aria-label="Período da assinatura"
             class="flex gap-1 rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] p-1"
           >
             <button

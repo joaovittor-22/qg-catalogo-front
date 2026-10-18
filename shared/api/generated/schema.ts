@@ -60,7 +60,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["atualizar"];
+        put: operations["update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -92,7 +92,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["buscar"];
-        put: operations["atualizar_1"];
+        put: operations["atualizar"];
         post?: never;
         delete?: never;
         options?: never;
@@ -129,7 +129,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["atualizar_2"];
+        put: operations["atualizar_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -161,7 +161,35 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["atualizar_3"];
+        put: operations["atualizar_2"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/billing/renovacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Como a loja recebe o pagamento da renovação
+         * @description 204 enquanto a loja nunca contratou um plano pago (a configuração nasce
+         *     na primeira contratação, com a forma e o pagador usados nela).
+         */
+        get: operations["get"];
+        /**
+         * Define o dia do vencimento, a forma e o e-mail da renovação
+         * @description Alguns dias antes do vencimento (`leadDays`) a plataforma gera o pagamento
+         *     da renovação (Pix ou boleto) e manda o código para o e-mail. No dia do
+         *     vencimento vai um lembrete; depois, um aviso de atraso. A assinatura vale
+         *     até o fim da carência (`graceDays`). `enabled=false` para de enviar.
+         */
+        put: operations["configure"];
         post?: never;
         delete?: never;
         options?: never;
@@ -181,7 +209,7 @@ export interface paths {
          * Edita o atendente
          * @description Trocar a senha ou desativar encerra as sessoes abertas dele.
          */
-        put: operations["atualizar_4"];
+        put: operations["atualizar_3"];
         post?: never;
         delete: operations["excluir"];
         options?: never;
@@ -347,13 +375,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_1"];
+        get: operations["list"];
         put?: never;
         /**
          * Cria um plano pago
          * @description Defina o escopo (limite de pedidos, dominio proprio, cores) e o valor mensal, o anual ou os dois. O plano gratuito ja existe.
          */
-        post: operations["criar"];
+        post: operations["create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -525,7 +553,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/billing/webhook/{nome}": {
+    "/api/billing/webhook/{name}": {
         parameters: {
             query?: never;
             header?: never;
@@ -538,7 +566,7 @@ export interface paths {
          * Aviso de pagamento do provedor
          * @description Cadastre esta URL no painel do provedor: `POST /api/billing/webhook/{nome-do-provedor}`.
          */
-        post: operations["receber"];
+        post: operations["receive"];
         delete?: never;
         options?: never;
         head?: never;
@@ -698,9 +726,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_3"];
+        get: operations["listar_1"];
         put?: never;
-        post: operations["criar_1"];
+        post: operations["criar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -808,7 +836,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["resumo_1"];
+        get: operations["resumo"];
         put?: never;
         post: operations["conferir"];
         delete?: never;
@@ -900,9 +928,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_5"];
+        get: operations["listar_3"];
         put?: never;
-        post: operations["criar_2"];
+        post: operations["criar_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -979,9 +1007,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_6"];
+        get: operations["listar_4"];
         put?: never;
-        post: operations["criar_3"];
+        post: operations["criar_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1033,7 +1061,7 @@ export interface paths {
          * Confirma o pagamento (so no provedor simulado)
          * @description Existe so em desenvolvimento e teste; com provedor real responde 403.
          */
-        post: operations["simularPagamento"];
+        post: operations["simulatePayment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1057,7 +1085,7 @@ export interface paths {
          *     quando o pagamento e confirmado. Responde **503** se nao ha provedor
          *     de pagamento configurado.
          */
-        post: operations["contratar"];
+        post: operations["subscribe"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1071,9 +1099,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_7"];
+        get: operations["listar_5"];
         put?: never;
-        post: operations["criar_4"];
+        post: operations["criar_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1448,7 +1476,7 @@ export interface paths {
          * Numeros da plataforma
          * @description Lojas e usuarios cadastrados, lojas novas, lojas por plano e receita mensal estimada das assinaturas vigentes.
          */
-        get: operations["resumo"];
+        get: operations["summary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1468,7 +1496,7 @@ export interface paths {
          * Planos disponíveis para contratar, com preços
          * @description Sem dados internos (quantas lojas assinam cada plano).
          */
-        get: operations["listar_2"];
+        get: operations["list_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1649,7 +1677,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_4"];
+        get: operations["listar_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1801,7 +1829,7 @@ export interface paths {
             cookie?: never;
         };
         /** Planos que a loja pode contratar */
-        get: operations["planos"];
+        get: operations["plans"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1817,7 +1845,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["historico_2"];
+        get: operations["history"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1834,10 +1862,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Situacao de uma cobranca
+         * Situacao de um pagamento
          * @description A tela consulta isto de tempos em tempos para detectar o Pix pago.
          */
-        get: operations["cobranca"];
+        get: operations["charge"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1854,7 +1882,7 @@ export interface paths {
             cookie?: never;
         };
         /** Plano atual, uso do mes e pagamento em aberto */
-        get: operations["assinatura"];
+        get: operations["subscription"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1907,7 +1935,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Desiste do Pix ou boleto em aberto */
-        delete: operations["cancelarPendente"];
+        delete: operations["cancelPending"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2298,6 +2326,56 @@ export interface components {
             /** Format: int64 */
             totalProdutos?: number;
         };
+        RenewalRequest: {
+            enabled: boolean;
+            /** Format: int32 */
+            dueDay: number;
+            method: string;
+            payerName: string;
+            payerDocument: string;
+            email: string;
+        };
+        CobrancaResponse: {
+            /** Format: int64 */
+            id?: number;
+            metodo?: string;
+            status?: string;
+            valor?: number;
+            /** Format: int32 */
+            parcelas?: number;
+            valorParcela?: number;
+            plano?: string;
+            periodo?: string;
+            pixCopiaECola?: string;
+            boletoLinhaDigitavel?: string;
+            boletoCodigoBarras?: string;
+            boletoUrl?: string;
+            /** Format: date-time */
+            expiraEm?: string;
+            cartaoFinal?: string;
+            cartaoBandeira?: string;
+            motivoRecusa?: string;
+            /** Format: date-time */
+            pagoEm?: string;
+            /** Format: date-time */
+            criadaEm?: string;
+        };
+        RenewalResponse: {
+            enabled?: boolean;
+            /** Format: int32 */
+            dueDay?: number;
+            method?: string;
+            payerName?: string;
+            payerDocument?: string;
+            email?: string;
+            /** Format: date */
+            nextDueDate?: string;
+            /** Format: int32 */
+            leadDays?: number;
+            /** Format: int32 */
+            graceDays?: number;
+            openCharge?: components["schemas"]["CobrancaResponse"];
+        };
         AtendenteRequest: {
             nome: string;
             usuario: string;
@@ -2580,31 +2658,6 @@ export interface components {
             tempoMin?: number;
             /** Format: int32 */
             tempoMax?: number;
-        };
-        CobrancaResponse: {
-            /** Format: int64 */
-            id?: number;
-            metodo?: string;
-            status?: string;
-            valor?: number;
-            /** Format: int32 */
-            parcelas?: number;
-            valorParcela?: number;
-            plano?: string;
-            periodo?: string;
-            pixCopiaECola?: string;
-            boletoLinhaDigitavel?: string;
-            boletoCodigoBarras?: string;
-            boletoUrl?: string;
-            /** Format: date-time */
-            expiraEm?: string;
-            cartaoFinal?: string;
-            cartaoBandeira?: string;
-            motivoRecusa?: string;
-            /** Format: date-time */
-            pagoEm?: string;
-            /** Format: date-time */
-            criadaEm?: string;
         };
         CartaoRequest: {
             numero: string;
@@ -3026,7 +3079,7 @@ export interface operations {
             };
         };
     };
-    atualizar: {
+    update: {
         parameters: {
             query?: never;
             header?: never;
@@ -3098,7 +3151,7 @@ export interface operations {
             };
         };
     };
-    atualizar_1: {
+    atualizar: {
         parameters: {
             query?: never;
             header?: never;
@@ -3168,7 +3221,7 @@ export interface operations {
             };
         };
     };
-    atualizar_2: {
+    atualizar_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3238,7 +3291,7 @@ export interface operations {
             };
         };
     };
-    atualizar_3: {
+    atualizar_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -3264,7 +3317,51 @@ export interface operations {
             };
         };
     };
-    atualizar_4: {
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RenewalResponse"];
+                };
+            };
+        };
+    };
+    configure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenewalRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RenewalResponse"];
+                };
+            };
+        };
+    };
+    atualizar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -3542,7 +3639,7 @@ export interface operations {
             };
         };
     };
-    listar_1: {
+    list: {
         parameters: {
             query?: never;
             header?: never;
@@ -3562,7 +3659,7 @@ export interface operations {
             };
         };
     };
-    criar: {
+    create: {
         parameters: {
             query?: never;
             header?: never;
@@ -3807,12 +3904,12 @@ export interface operations {
             };
         };
     };
-    receber: {
+    receive: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                nome: string;
+                name: string;
             };
             cookie?: never;
         };
@@ -3973,7 +4070,7 @@ export interface operations {
             };
         };
     };
-    listar_3: {
+    listar_1: {
         parameters: {
             query?: {
                 filtro?: string;
@@ -3995,7 +4092,7 @@ export interface operations {
             };
         };
     };
-    criar_1: {
+    criar: {
         parameters: {
             query?: never;
             header?: never;
@@ -4143,7 +4240,7 @@ export interface operations {
             };
         };
     };
-    resumo_1: {
+    resumo: {
         parameters: {
             query?: never;
             header?: never;
@@ -4333,7 +4430,7 @@ export interface operations {
             };
         };
     };
-    listar_5: {
+    listar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -4353,7 +4450,7 @@ export interface operations {
             };
         };
     };
-    criar_2: {
+    criar_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -4488,7 +4585,7 @@ export interface operations {
             };
         };
     };
-    listar_6: {
+    listar_4: {
         parameters: {
             query?: {
                 filtro?: string;
@@ -4510,7 +4607,7 @@ export interface operations {
             };
         };
     };
-    criar_3: {
+    criar_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -4582,7 +4679,7 @@ export interface operations {
             };
         };
     };
-    simularPagamento: {
+    simulatePayment: {
         parameters: {
             query?: never;
             header?: never;
@@ -4604,7 +4701,7 @@ export interface operations {
             };
         };
     };
-    contratar: {
+    subscribe: {
         parameters: {
             query?: never;
             header?: never;
@@ -4628,7 +4725,7 @@ export interface operations {
             };
         };
     };
-    listar_7: {
+    listar_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -4648,7 +4745,7 @@ export interface operations {
             };
         };
     };
-    criar_4: {
+    criar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -5065,7 +5162,7 @@ export interface operations {
             query?: {
                 tenantId?: number;
                 usuarioId?: number;
-                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO" | "LOJA_DESATIVADA" | "LOJA_ATIVADA";
+                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO" | "LOJA_DESATIVADA" | "LOJA_ATIVADA" | "RENOVACAO_CONFIGURADA" | "RENOVACAO_GERADA";
                 pagina?: number;
                 tamanho?: number;
             };
@@ -5131,7 +5228,7 @@ export interface operations {
             };
         };
     };
-    resumo: {
+    summary: {
         parameters: {
             query?: never;
             header?: never;
@@ -5151,7 +5248,7 @@ export interface operations {
             };
         };
     };
-    listar_2: {
+    list_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5357,7 +5454,7 @@ export interface operations {
             };
         };
     };
-    listar_4: {
+    listar_2: {
         parameters: {
             query?: {
                 status?: string;
@@ -5553,7 +5650,7 @@ export interface operations {
             };
         };
     };
-    planos: {
+    plans: {
         parameters: {
             query?: never;
             header?: never;
@@ -5573,7 +5670,7 @@ export interface operations {
             };
         };
     };
-    historico_2: {
+    history: {
         parameters: {
             query?: never;
             header?: never;
@@ -5593,7 +5690,7 @@ export interface operations {
             };
         };
     };
-    cobranca: {
+    charge: {
         parameters: {
             query?: never;
             header?: never;
@@ -5615,7 +5712,7 @@ export interface operations {
             };
         };
     };
-    assinatura: {
+    subscription: {
         parameters: {
             query?: never;
             header?: never;
@@ -5675,7 +5772,7 @@ export interface operations {
             };
         };
     };
-    cancelarPendente: {
+    cancelPending: {
         parameters: {
             query?: never;
             header?: never;

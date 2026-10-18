@@ -50,7 +50,7 @@ const saving = computed(() => {
         }}<span class="text-base font-semibold text-[var(--color-muted)]">/mês</span>
       </p>
       <p v-if="periodo === 'anual'" class="text-sm text-[var(--color-muted)]">
-        cobrado {{ formatCurrency(price.valor ?? 0) }} por ano
+        total de {{ formatCurrency(price.valor ?? 0) }} por ano
       </p>
       <UiBadge v-if="saving > 0" tone="success" class="mt-2">Economize {{ saving }}%</UiBadge>
     </div>

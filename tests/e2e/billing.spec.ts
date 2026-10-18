@@ -216,7 +216,7 @@ test('lojista: contrata por Pix, copia o código e o plano passa a valer quando 
   await page.getByTestId('periodo-anual').click()
   const card = page.locator('[data-testid^="plano-"]', { hasText: NOME_DO_PLANO })
   await expect(card.getByTestId('plano-preco')).toContainText('83,25')
-  await expect(card.getByTestId('plano-preco')).toContainText('cobrado R$ 999,00 por ano')
+  await expect(card.getByTestId('plano-preco')).toContainText('total de R$ 999,00 por ano')
   await expect(card).toContainText('Economize 17%')
   await card.getByRole('button', { name: 'Contratar' }).click()
 
@@ -401,4 +401,42 @@ test('lojista: o boleto mostra a linha digitável, copia e o plano vale quando �
 
   await page.getByTestId('simular-pagamento').click()
   await expect(page.getByTestId('pagamento-aprovado')).toBeVisible()
+})
+
+test('lojista: depois de assinar, ajusta a renovação automática por e-mail', async ({
+  page,
+  request,
+}) => {
+  const email = await criarLoja(request, 'renova')
+  await abrirContratacao(page, email, 'Mensal')
+  await preencherPagador(page)
+  await enviar(page)
+  await page.getByTestId('simular-pagamento').click()
+  await expect(page.getByTestId('pagamento-aprovado')).toBeVisible()
+
+  // A renovação nasce ligada, por Pix, com o e-mail do admin e o próximo vencimento.
+  await page.goto('/admin/pagamentos')
+  await page.waitForLoadState('networkidle')
+  const cartao = page.getByTestId('renovacao')
+  await expect(cartao).toContainText('Renovação automática por e-mail')
+  await expect(cartao).toContainText('5 dias antes do vencimento')
+  await expect(cartao.getByTestId('renovacao-proximo')).toContainText(/\d{2}\/\d{2}\/\d{4}/)
+  await expect(cartao.getByLabel('E-mail que recebe o pagamento')).toHaveValue(email)
+  await expect(cartao.getByLabel('Nome de quem paga')).toHaveValue('Maria da Silva')
+
+  // Muda para boleto, dia 12 e outro e-mail.
+  await cartao.getByRole('combobox').click()
+  await page.getByRole('option', { name: 'Dia 12', exact: true }).click()
+  await cartao.getByText('Boleto', { exact: true }).click()
+  await cartao.getByLabel('E-mail que recebe o pagamento').fill('financeiro@teste.local')
+  await cartao.getByTestId('renovacao-salvar').focus()
+  await page.keyboard.press('Enter')
+  await expect(cartao.getByRole('status')).toContainText('Renovação salva.')
+
+  await page.reload()
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByTestId('renovacao').getByRole('combobox')).toContainText('Dia 12')
+  await expect(
+    page.getByTestId('renovacao').getByLabel('E-mail que recebe o pagamento'),
+  ).toHaveValue('financeiro@teste.local')
 })

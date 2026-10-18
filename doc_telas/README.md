@@ -5,7 +5,7 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
 - [Cliente (cardápio e pedido)](#cliente) — 23 prints
-- [Site e admin da loja (lojista)](#admin) — 80 prints
+- [Site e admin da loja (lojista)](#admin) — 81 prints
 - [Super admin (plataforma)](#superadmin) — 25 prints
 - [App do entregador (Android)](#entregador) — 22 prints
 
@@ -432,6 +432,10 @@ Página inicial com os planos, entrada (com limite de tentativas), recuperação
 ### Aviso loja desativada
 
 ![Aviso loja desativada](admin/80-aviso-loja-desativada.png)
+
+### Pagamentos renovacao
+
+![Pagamentos renovacao](admin/81-pagamentos-renovacao.png)
 
 <a id="superadmin"></a>
 

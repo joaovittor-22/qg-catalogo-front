@@ -126,12 +126,12 @@ const submit = handleSubmit((form) => emit('submit', form))
       <template v-else>
         <div class="flex items-center justify-between gap-3">
           <div>
-            <p class="text-sm font-bold">Cobrança mensal</p>
+            <p class="text-sm font-bold">Assinatura mensal</p>
             <p class="text-xs text-[var(--color-muted)]">A loja paga todo mês.</p>
           </div>
           <UiSwitch
             v-model="mensal"
-            aria-label="Oferecer cobrança mensal"
+            aria-label="Oferecer assinatura mensal"
             data-testid="plano-mensal"
           />
         </div>
@@ -153,14 +153,14 @@ const submit = handleSubmit((form) => emit('submit', form))
           class="flex items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4"
         >
           <div>
-            <p class="text-sm font-bold">Cobrança anual</p>
+            <p class="text-sm font-bold">Assinatura anual</p>
             <p class="text-xs text-[var(--color-muted)]">
               Uma vez por ano, com parcelamento em até 12x no cartão.
             </p>
           </div>
           <UiSwitch
             v-model="anual"
-            aria-label="Oferecer cobrança anual"
+            aria-label="Oferecer assinatura anual"
             data-testid="plano-anual"
           />
         </div>

@@ -32,7 +32,7 @@ async function save(form: PlanFormValues) {
     <PageHeader
       eyebrow="Billing"
       title="Novo plano"
-      description="Defina o que o plano inclui e se ele é cobrado por mês, por ano ou nos dois."
+      description="Defina o que o plano inclui e se a assinatura é por mês, por ano ou nos dois."
       ><template #actions
         ><NuxtLink to="/plataforma/planos"
           ><UiButton variant="outline"><ArrowLeftIcon :size="17" />Voltar</UiButton></NuxtLink
