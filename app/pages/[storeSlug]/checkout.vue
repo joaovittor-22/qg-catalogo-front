@@ -22,7 +22,7 @@ import CheckoutField from '~/features/checkout/components/CheckoutField.vue'
 import MissingPreferenceCard from '~/features/checkout/components/MissingPreferenceCard.vue'
 import ShoppingBagLoader from '~/features/orders/components/ShoppingBagLoader.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
-import { planLimitMessage } from '~/features/billing/utils/errors'
+import { errorMessage } from '~/features/billing/utils/errors'
 
 definePageMeta({ layout: 'storefront' })
 const route = useRoute()
@@ -293,9 +293,10 @@ async function createOrder() {
       query: { t: order.acompanhamentoToken },
     })
   } catch (error) {
-    orderError.value =
-      planLimitMessage(error) ??
-      'Não foi possível salvar o pedido. Nada foi enviado ao WhatsApp; confira os dados e tente novamente.'
+    orderError.value = errorMessage(
+      error,
+      'Não foi possível salvar o pedido. Nada foi enviado ao WhatsApp; confira os dados e tente novamente.',
+    )
   } finally {
     submitting.value = false
   }

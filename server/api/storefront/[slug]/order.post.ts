@@ -23,11 +23,11 @@ export default defineEventHandler(async (event) => {
       headers,
     })
   } catch (error) {
-    // A loja sem franquia no mês: o cliente lê o motivo em vez do erro genérico.
+    // Regra de negócio (pedido mínimo da loja, fora da área, limite do plano): o cliente lê o
+    // motivo em vez do erro genérico.
     if (error instanceof FetchError && error.statusCode === 422) {
       const data = businessMessage(error)
-      if (data?.codigo === 'LIMITE_DO_PLANO')
-        throw createError({ statusCode: 422, statusMessage: 'Limite do plano', data })
+      if (data) throw createError({ statusCode: 422, statusMessage: 'Pedido recusado', data })
     }
     throw error
   }

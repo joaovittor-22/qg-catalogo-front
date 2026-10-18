@@ -1,3 +1,4 @@
+import { businessMessage } from '~~/server/utils/upstream'
 import type { H3Event } from 'h3'
 
 /**
@@ -83,6 +84,15 @@ export function orderUpstreamError(error: unknown): never {
   if (status === 409)
     throw createError({ statusCode: 409, statusMessage: 'Pedido já confirmado pela loja' })
   if (status === 400 || status === 422)
-    throw createError({ statusCode: 422, statusMessage: 'Não foi possível salvar o pedido' })
+    // A regra de negócio (pedido mínimo da loja, fora da área, limite do plano) vai para o
+    // cliente ler; validação de campo (400) fica genérica.
+    throw createError({
+      statusCode: 422,
+      statusMessage: 'Não foi possível salvar o pedido',
+      data:
+        status === 422
+          ? businessMessage(error as { statusCode?: number; data?: unknown })
+          : undefined,
+    })
   throw createError({ statusCode: 502, statusMessage: 'Serviço indisponível no momento' })
 }
