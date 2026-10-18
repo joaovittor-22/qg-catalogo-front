@@ -18,6 +18,7 @@ Como entrar com cada perfil e testar cada feature pela interface, usando a loja 
 10. [Super admin (plataforma)](#10-super-admin-plataforma)
 11. [Conta: cadastro do lojista, senha e termos](#11-conta-cadastro-do-lojista-senha-e-termos)
 12. [Roteiro rápido de ponta a ponta](#12-roteiro-rápido-de-ponta-a-ponta)
+13. [Testes automáticos (e2e)](#13-testes-automáticos-e2e)
 
 ---
 
@@ -80,7 +81,7 @@ A senha do admin e da atendente muda com `DEMO_SENHA`. O login do painel bloquei
 O que conferir:
 
 - O pedido pendente **não aparece** para a loja nem para o entregador até alguém digitar o número no painel (seção 4).
-- Abaixo do pedido mínimo, a revisão recusa com a mensagem do valor.
+- O **pedido mínimo é o que a loja definiu** em _Admin → Empresa_ (na demo, R$ 20). Abaixo dele, o checkout mostra o valor e não deixa seguir ([print](doc_telas/cliente/22-checkout-pedido-minimo.png)); se a loja subir o mínimo com o cardápio aberto, a API recusa e o checkout mostra o motivo.
 - Com a loja sem franquia de pedidos no mês, o checkout avisa que a loja não está recebendo pedidos ([print](doc_telas/cliente/21-checkout-limite-do-plano.png)). Ver a seção 9.
 - O link do pedido também abre a política de privacidade de quem compra ([print](doc_telas/cliente/16-privacidade-para-quem-compra.png)).
 
@@ -172,13 +173,13 @@ No celular o painel tem barra inferior ([print](doc_telas/admin/36-celular-paine
 
 Entre com o `BOOTSTRAP_ADMIN_*` na aba **Lojista**; o painel é `/plataforma`.
 
-| Tela                     | O que testar                                                                                                                                                                                           | Prints                                                                                                                                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Visão geral**          | Números da plataforma e atalhos                                                                                                                                                                        | [print](doc_telas/superadmin/01-visao-geral.png)                                                                                                                                              |
-| **Lojas**                | Listar e **criar loja** (endereço do cardápio, nome e o admin da loja)                                                                                                                                 | [lista](doc_telas/superadmin/02-lojas.png), [nova](doc_telas/superadmin/03-loja-nova.png)                                                                                                     |
-| **Catálogo global**      | Produtos e categorias que as lojas importam                                                                                                                                                            | [produtos](doc_telas/superadmin/04-produtos-globais.png), [categorias](doc_telas/superadmin/08-categorias-globais.png)                                                                        |
-| **Planos**               | Criar plano (limite de pedidos ou ilimitado, domínio próprio, cores, preço mensal e anual); o Grátis não tem preço e não é desativado                                                                  | [lista](doc_telas/superadmin/20-planos.png), [novo](doc_telas/superadmin/22-novo-plano-preenchido.png)                                                                                        |
-| **Termos e privacidade** | Editar, pré-visualizar e publicar versões dos termos de uso, política de privacidade, privacidade de quem compra e termos do entregador. Publicar os termos do entregador pede o aceite de novo no app | [editar](doc_telas/superadmin/13-termos-editando.png), [publicar](doc_telas/superadmin/15-termos-publicar-dialogo.png), [histórico](doc_telas/superadmin/16-termos-publicado-e-historico.png) |
+| Tela                     | O que testar                                                                                                                                                                                                                                                                                                     | Prints                                                                                                                                                                                                                                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Visão geral**          | Números da plataforma e atalhos                                                                                                                                                                                                                                                                                  | [print](doc_telas/superadmin/01-visao-geral.png)                                                                                                                                                                                                                                                 |
+| **Lojas**                | Listar, **criar loja** (endereço do cardápio, nome e o admin da loja) e **desativar/ativar** com confirmação. Desativada: o cardápio mostra _Esta loja está indisponível no momento_; o lojista, os atendentes e os entregadores continuam entrando, e o painel mostra o aviso _Loja desativada pela plataforma_ | [lista](doc_telas/superadmin/02-lojas.png), [nova](doc_telas/superadmin/03-loja-nova.png), [desativar](doc_telas/superadmin/24-loja-desativar-dialogo.png), [cardápio indisponível](doc_telas/cliente/23-loja-indisponivel.png), [aviso no painel](doc_telas/admin/80-aviso-loja-desativada.png) |
+| **Catálogo global**      | Produtos e categorias que as lojas importam                                                                                                                                                                                                                                                                      | [produtos](doc_telas/superadmin/04-produtos-globais.png), [categorias](doc_telas/superadmin/08-categorias-globais.png)                                                                                                                                                                           |
+| **Planos**               | Criar plano (limite de pedidos ou ilimitado, domínio próprio, cores, preço mensal e anual); o Grátis não tem preço e não é desativado                                                                                                                                                                            | [lista](doc_telas/superadmin/20-planos.png), [novo](doc_telas/superadmin/22-novo-plano-preenchido.png)                                                                                                                                                                                           |
+| **Termos e privacidade** | Editar, pré-visualizar e publicar versões dos termos de uso, política de privacidade, privacidade de quem compra e termos do entregador. Publicar os termos do entregador pede o aceite de novo no app                                                                                                           | [editar](doc_telas/superadmin/13-termos-editando.png), [publicar](doc_telas/superadmin/15-termos-publicar-dialogo.png), [histórico](doc_telas/superadmin/16-termos-publicado-e-historico.png)                                                                                                    |
 
 ## 11. Conta: cadastro do lojista, senha e termos
 
@@ -196,3 +197,29 @@ Entre com o `BOOTSTRAP_ADMIN_*` na aba **Lojista**; o painel é `/plataforma`.
 6. **Painel:** no pedido, veja o entregador e o mapa ao vivo.
 7. **Entregador:** conclua a entrega. O cliente vê _Pedido finalizado_ e o painel mostra _Entregue_.
 8. **Admin:** em _Pagamentos_, confira o uso do mês; em _Atendentes_, troque a senha da atendente e veja a sessão dela cair.
+
+## 13. Testes automáticos (e2e)
+
+O mesmo roteiro roda sozinho no Playwright. `tests/e2e/jornada-completa.spec.ts` faz a jornada inteira pelas telas:
+
+1. o super admin cria a loja;
+2. o lojista configura a empresa (WhatsApp, horários, loja aberta), cadastra categoria e produto, importa um produto do catálogo global e cadastra entregador e atendente;
+3. o cliente faz o pedido pelo cardápio (o WhatsApp não abre: o teste só guarda o número);
+4. a atendente entra pela empresa, confirma pelo número, confere e inicia a separação;
+5. o entregador, pelas rotas do app, pega o pedido na fila e sai;
+6. a loja e o cliente acompanham, o pedido é entregue e o uso do plano conta 1.
+
+Os outros specs cobrem cada área a fundo (cadastro, login, termos, billing, limite do plano, pedido mínimo, loja ativa/inativa, atendente, rastreio em tempo real, cardápio).
+
+```bash
+cd cardapio-web
+scripts/e2e.sh                                    # tudo, em ambiente isolado, gravando vídeo
+scripts/e2e.sh tests/e2e/jornada-completa.spec.ts --project=desktop-chromium
+scripts/e2e.sh --ambiente-atual                   # contra a API/web já no ar; apaga os dados e2e no fim
+scripts/e2e.sh --so-limpar                        # só apaga as lojas e2e- do banco local
+scripts/e2e.sh --sem-gravar                       # sem vídeo
+```
+
+- **Ambiente isolado (padrão):** o script sobe um Postgres descartável, a API e a web em portas livres, com admin da plataforma e catálogo global mínimo próprios. Roda os testes e derruba tudo no fim, sem tocar o banco de desenvolvimento. Compila o back e a web antes se o código mudou.
+- **Vídeos:** cada teste é gravado (um vídeo por janela: lojista, cliente, atendente). Os vídeos e o `resultado.txt` vão para `~/Downloads/cardapio-web-testes/<data-hora>/`.
+- **Limpeza:** no modo `--ambiente-atual` e no `--so-limpar`, apaga as lojas `e2e-*` (schema, usuários, assinaturas, cobranças e rastro) e os planos `Plano E2E*`. O catálogo global e a loja demo não são tocados.

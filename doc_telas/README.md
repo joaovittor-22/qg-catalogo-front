@@ -4,9 +4,9 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
-- [Cliente (cardápio e pedido)](#cliente) — 21 prints
-- [Site e admin da loja (lojista)](#admin) — 79 prints
-- [Super admin (plataforma)](#superadmin) — 23 prints
+- [Cliente (cardápio e pedido)](#cliente) — 23 prints
+- [Site e admin da loja (lojista)](#admin) — 80 prints
+- [Super admin (plataforma)](#superadmin) — 25 prints
 - [App do entregador (Android)](#entregador) — 22 prints
 
 <a id="cliente"></a>
@@ -98,6 +98,14 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 ### Checkout limite do plano
 
 ![Checkout limite do plano](cliente/21-checkout-limite-do-plano.png)
+
+### Checkout pedido minimo
+
+![Checkout pedido minimo](cliente/22-checkout-pedido-minimo.png)
+
+### Loja indisponivel
+
+![Loja indisponivel](cliente/23-loja-indisponivel.png)
 
 <a id="admin"></a>
 
@@ -421,6 +429,10 @@ Página inicial com os planos, entrada (com limite de tentativas), recuperação
 
 ![Pedido limite do plano](admin/79-pedido-limite-do-plano.png)
 
+### Aviso loja desativada
+
+![Aviso loja desativada](admin/80-aviso-loja-desativada.png)
+
 <a id="superadmin"></a>
 
 ## Super admin (plataforma)
@@ -518,6 +530,14 @@ Administração da plataforma: números, lojas, catálogo global, termos e priva
 ### Editar plano gratis
 
 ![Editar plano gratis](superadmin/23-editar-plano-gratis.png)
+
+### Loja desativar dialogo
+
+![Loja desativar dialogo](superadmin/24-loja-desativar-dialogo.png)
+
+### Loja desativada
+
+![Loja desativada](superadmin/25-loja-desativada.png)
 
 <a id="entregador"></a>
 
