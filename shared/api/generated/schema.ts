@@ -1080,6 +1080,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plataforma/tenants/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Ativa ou desativa a loja
+         * @description Desativada, o cardápio público da loja (`/api/public/{slug}/**`) responde
+         *     404 com `codigo: LOJA_INDISPONIVEL`. O painel da loja, o login do lojista,
+         *     do atendente e do entregador continuam funcionando.
+         */
+        patch: operations["alterarStatus"];
+        trace?: never;
+    };
     "/api/admin/produtos/ativacao": {
         parameters: {
             query?: never;
@@ -1141,7 +1163,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["alterarStatus"];
+        patch: operations["alterarStatus_1"];
         trace?: never;
     };
     "/api/admin/categorias/ativacao": {
@@ -2190,18 +2212,16 @@ export interface components {
             /** Format: int32 */
             diaSemana: number;
             aberto: boolean;
-            abreAs?: components["schemas"]["LocalTime"];
-            fechaAs?: components["schemas"]["LocalTime"];
-        };
-        LocalTime: {
-            /** Format: int32 */
-            hour?: number;
-            /** Format: int32 */
-            minute?: number;
-            /** Format: int32 */
-            second?: number;
-            /** Format: int32 */
-            nano?: number;
+            /**
+             * Format: time
+             * @example 08:00:00
+             */
+            abreAs?: string;
+            /**
+             * Format: time
+             * @example 08:00:00
+             */
+            fechaAs?: string;
         };
         EmpresaResponse: {
             /** Format: int64 */
@@ -2248,8 +2268,16 @@ export interface components {
             /** Format: int32 */
             diaSemana?: number;
             aberto?: boolean;
-            abreAs?: components["schemas"]["LocalTime"];
-            fechaAs?: components["schemas"]["LocalTime"];
+            /**
+             * Format: time
+             * @example 08:00:00
+             */
+            abreAs?: string;
+            /**
+             * Format: time
+             * @example 08:00:00
+             */
+            fechaAs?: string;
         };
         CategoriaCriarRequest: {
             nome: string;
@@ -2602,6 +2630,9 @@ export interface components {
             documento: string;
             email?: string;
         };
+        StatusLojaRequest: {
+            ativo: boolean;
+        };
         AtivacaoRequest: {
             ids: number[];
             ativo: boolean;
@@ -2611,9 +2642,6 @@ export interface components {
         };
         EntregadorAtivoRequest: {
             ativo: boolean;
-        };
-        StatusLojaRequest: {
-            lojaAberta: boolean;
         };
         SugestaoSubstitutoResponse: {
             /** Format: int64 */
@@ -2817,6 +2845,7 @@ export interface components {
             papel?: string;
             /** Format: int64 */
             tenantId?: number;
+            lojaAtiva?: boolean;
         };
         SlugDisponivelResponse: {
             slug?: string;
@@ -4643,6 +4672,32 @@ export interface operations {
             };
         };
     };
+    alterarStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusLojaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TenantResponse"];
+                };
+            };
+        };
+    };
     alterarAtivacao: {
         parameters: {
             query?: never;
@@ -4721,7 +4776,7 @@ export interface operations {
             };
         };
     };
-    alterarStatus: {
+    alterarStatus_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5010,7 +5065,7 @@ export interface operations {
             query?: {
                 tenantId?: number;
                 usuarioId?: number;
-                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO";
+                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO" | "LOJA_DESATIVADA" | "LOJA_ATIVADA";
                 pagina?: number;
                 tamanho?: number;
             };

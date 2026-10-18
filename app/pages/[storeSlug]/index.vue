@@ -39,6 +39,12 @@ const { data, status, error, refresh } = await useFetch<CatalogPayload>(
   () => `/api/storefront/${encodeURIComponent(slug.value)}/catalog`,
   { query },
 )
+// A plataforma desativou a loja: o cardápio está fora do ar (diferente de endereço errado).
+const unavailable = computed(
+  () =>
+    (error.value?.data as { data?: { codigo?: string } } | undefined)?.data?.codigo ===
+    'LOJA_INDISPONIVEL',
+)
 
 const activeCategoryId = computed(() =>
   showingAll.value ? undefined : (selectedCategoryId.value ?? data.value?.activeCategoryId),
@@ -88,6 +94,13 @@ function addToCart(draft: CartDraft) {
 
 <template>
   <StorefrontSkeleton v-if="status === 'pending' && !data" />
+  <ErrorState
+    v-else-if="error && unavailable"
+    title="Esta loja está indisponível no momento"
+    description="O cardápio está fora do ar. Tente mais tarde ou fale com a loja."
+    data-testid="loja-indisponivel"
+    @retry="refresh"
+  />
   <ErrorState
     v-else-if="error"
     title="Não encontramos esta loja"

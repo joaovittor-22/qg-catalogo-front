@@ -61,7 +61,18 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
         <LogOutIcon :size="17" />Sair
       </UiButton>
     </aside>
-    <main class="admin-main"><slot /></main>
+    <main class="admin-main">
+      <p
+        v-if="user?.lojaAtiva === false"
+        role="status"
+        class="mb-5 rounded-xl border border-[var(--color-warning)] bg-[color-mix(in_srgb,var(--color-warning),white_88%)] p-3 text-sm"
+        data-testid="aviso-loja-desativada"
+      >
+        <strong>Loja desativada pela plataforma.</strong> O cardápio está fora do ar para os
+        clientes; o painel continua funcionando. Fale com o suporte do Mesa para reativar.
+      </p>
+      <slot />
+    </main>
     <nav class="admin-bottom" aria-label="Navegação administrativa">
       <NuxtLink
         v-for="item in primaryItems"

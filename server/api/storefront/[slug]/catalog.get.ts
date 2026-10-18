@@ -1,4 +1,5 @@
 import type { components } from '~~/shared/api/generated/schema'
+import { FetchError } from 'ofetch'
 import { createPublicSession, resolveStoreSlug, upstreamFetch } from '~~/server/utils/upstream'
 
 type Category = components['schemas']['CategoriaResponse']
@@ -25,7 +26,19 @@ export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
   if (!slug) throw createError({ statusCode: 400, statusMessage: 'Loja inválida' })
   const upstreamSlug = resolveStoreSlug(event, slug)
-  const token = await createPublicSession(event, upstreamSlug)
+  let token: string
+  try {
+    token = await createPublicSession(event, upstreamSlug)
+  } catch (error) {
+    // Loja desativada pela plataforma: a tela diz que está indisponível, não que não existe.
+    const codigo =
+      error instanceof FetchError
+        ? (error.data as { codigo?: unknown } | undefined)?.codigo
+        : undefined
+    if (codigo === 'LOJA_INDISPONIVEL')
+      throw createError({ statusCode: 404, statusMessage: 'Loja indisponível', data: { codigo } })
+    throw error
+  }
   const prefix = `/api/public/${encodeURIComponent(upstreamSlug)}`
   const [store, categories, payments] = await Promise.all([
     upstreamFetch<StorePayload>(event, `${prefix}/loja`, token),
