@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminProductForm from '~/features/products/components/AdminProductForm.vue'
 import { ArrowLeftIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 import type { ProductFormValue } from '~/features/products/schemas/product'

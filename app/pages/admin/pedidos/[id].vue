@@ -47,6 +47,8 @@ onMounted(() => {
   }, 15000)
 })
 onBeforeUnmount(() => clearInterval(deliveryTimer))
+// A API devolve o status em minúsculas ("novo"); os botões comparam com o nome em maiúsculas.
+const currentStatus = computed(() => order.value?.status?.toUpperCase())
 const decisions = reactive<Record<number, string>>({})
 const instructions = ref('')
 const cancelOpen = ref(false)
@@ -288,19 +290,19 @@ function openWhatsApp() {
           @click="openWhatsApp"
           ><MessageCircleIcon :size="18" />Enviar resumo</UiButton
         ><UiButton
-          v-if="order.status === 'NOVO'"
+          v-if="currentStatus === 'NOVO'"
           class="w-full"
           variant="outline"
           @click="changeStatus('EM_SEPARACAO')"
           >Iniciar separação</UiButton
         ><UiButton
-          v-if="order.status === 'EM_SEPARACAO'"
+          v-if="currentStatus === 'EM_SEPARACAO'"
           class="w-full"
           variant="outline"
           @click="changeStatus('SAIU_PARA_ENTREGA')"
           >Saiu para entrega</UiButton
         ><UiButton
-          v-if="order.status === 'SAIU_PARA_ENTREGA'"
+          v-if="currentStatus === 'SAIU_PARA_ENTREGA'"
           class="w-full"
           variant="outline"
           @click="changeStatus('CONCLUIDO')"

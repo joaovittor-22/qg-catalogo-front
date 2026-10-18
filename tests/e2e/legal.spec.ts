@@ -119,7 +119,8 @@ test('super admin: edita, pré-visualiza e publica uma versão nova da política
   const historico = editor.getByTestId('privacidade-historico')
   await expect(historico).toContainText(`Versão ${antes.versao + 1}`)
   await expect(historico).toContainText(`E2E ${id}`)
-  await editor.getByTestId(`privacidade-ver-${antes.versao}`).click()
+  await editor.getByTestId(`privacidade-ver-${antes.versao}`).focus()
+  await page.keyboard.press('Enter')
   await expect(page.getByTestId('versao-aberta')).toContainText(`versão ${antes.versao}`)
 
   // Quem abre a página pública já lê a versão nova.

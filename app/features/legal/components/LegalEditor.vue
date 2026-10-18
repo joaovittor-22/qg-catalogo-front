@@ -221,12 +221,12 @@ function discard() {
           :key="item.id"
           class="flex flex-wrap items-center justify-between gap-2 py-3"
         >
-          <div>
+          <div class="min-w-0 flex-1">
             <p class="font-semibold">
               Versão {{ item.versao }}
               <UiBadge v-if="item.versao === current?.versao" tone="success">Em vigor</UiBadge>
             </p>
-            <p class="text-xs text-[var(--color-muted)]">
+            <p class="break-words text-xs text-[var(--color-muted)]">
               {{ formatDate(item.publicadoEm)
               }}<template v-if="item.resumoDaMudanca"> · {{ item.resumoDaMudanca }}</template>
             </p>
@@ -234,6 +234,7 @@ function discard() {
           <UiButton
             variant="outline"
             size="sm"
+            class="shrink-0"
             :data-testid="`${type}-ver-${item.versao}`"
             @click="view(item.versao ?? 0)"
             >Ver</UiButton

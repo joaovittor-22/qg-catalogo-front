@@ -16,7 +16,6 @@ import NotificationSettings from '~/features/notifications/components/Notificati
 
 type Company = components['schemas']['EmpresaResponse']
 type CompanyRequest = components['schemas']['EmpresaRequest']
-type LocalTime = components['schemas']['LocalTime']
 type EditableHour = { diaSemana: number; aberto: boolean; abreAs: string; fechaAs: string }
 type EditablePayment = { tipo: string; ativo: boolean; chavePix: string }
 definePageMeta({ layout: 'admin', middleware: 'auth' })
@@ -98,14 +97,12 @@ function valuesFrom(data?: Company): CompanyForm {
 const dayLabels = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
 const hours = ref<EditableHour[]>([])
 const payments = ref<EditablePayment[]>([])
-function formatTime(value?: LocalTime): string {
-  if (!value) return ''
-  return `${String(value.hour ?? 0).padStart(2, '0')}:${String(value.minute ?? 0).padStart(2, '0')}`
+/** A API usa "HH:mm:ss"; o campo de hora mostra "HH:mm". */
+function formatTime(value?: string): string {
+  return value ? value.slice(0, 5) : ''
 }
-function parseTime(value: string): LocalTime | undefined {
-  if (!value) return undefined
-  const [hour, minute] = value.split(':').map(Number)
-  return { hour, minute, second: 0, nano: 0 }
+function parseTime(value: string): string | undefined {
+  return value ? `${value.slice(0, 5)}:00` : undefined
 }
 function resetRelated(data?: Company) {
   hours.value = dayLabels.map((_, index) => {
