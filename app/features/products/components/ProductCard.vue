@@ -35,7 +35,7 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
       <UtensilsIcon v-else :size="28" aria-hidden="true" />
     </div>
     <div class="min-w-0 flex-1 py-1">
-      <span class="product-kicker">{{ product.categoriaNome ?? 'Da prateleira' }}</span>
+      <span v-if="product.categoriaNome" class="product-kicker">{{ product.categoriaNome }}</span>
       <h3 class="line-clamp-2 font-semibold leading-tight">{{ product.nome }}</h3>
       <p v-if="product.descricao" class="mt-1 line-clamp-2 text-xs text-[var(--color-muted)]">
         {{ product.descricao }}

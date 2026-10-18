@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Clock3Icon, ShoppingBasketIcon, StoreIcon } from '@lucide/vue'
+import { Clock3Icon, StoreIcon } from '@lucide/vue'
 import type { StoreInfo } from '../types'
 
 defineProps<{ store: StoreInfo; open: boolean }>()
@@ -20,13 +20,8 @@ defineProps<{ store: StoreInfo; open: boolean }>()
         <StoreIcon v-else :size="27" aria-hidden="true" />
       </div>
       <div class="min-w-0 flex-1">
-        <span class="eyebrow inline-flex items-center gap-1.5">
-          <ShoppingBasketIcon :size="13" aria-hidden="true" /> Mercadinho
-        </span>
-        <p
-          class="mt-0.5 truncate font-[var(--font-display)] text-2xl font-extrabold tracking-[-.025em]"
-        >
-          {{ store.nomeFantasia ?? 'Mercado da esquina' }}
+        <p class="truncate font-[var(--font-display)] text-2xl font-extrabold tracking-[-.025em]">
+          {{ store.nomeFantasia }}
         </p>
         <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
           <span class="status-chip" :data-open="open || undefined">
