@@ -1,6 +1,7 @@
 import type { components } from '~~/shared/api/generated/schema'
 import { rememberOrderAccess } from '~~/server/utils/order-access'
-import { publicFetch } from '~~/server/utils/upstream'
+import { FetchError } from 'ofetch'
+import { businessMessage, publicFetch } from '~~/server/utils/upstream'
 
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
@@ -14,16 +15,22 @@ export default defineEventHandler(async (event) => {
   const clientIp = getRequestIP(event, { xForwardedFor: true })
   if (clientIp) headers['X-Cliente-Ip'] = clientIp
 
-  const order = await publicFetch<components['schemas']['PedidoResponse']>(
-    event,
-    slug,
-    '/pedidos',
-    {
+  let order: components['schemas']['PedidoResponse']
+  try {
+    order = await publicFetch<components['schemas']['PedidoResponse']>(event, slug, '/pedidos', {
       method: 'POST',
       body,
       headers,
-    },
-  )
+    })
+  } catch (error) {
+    // A loja sem franquia no mês: o cliente lê o motivo em vez do erro genérico.
+    if (error instanceof FetchError && error.statusCode === 422) {
+      const data = businessMessage(error)
+      if (data?.codigo === 'LIMITE_DO_PLANO')
+        throw createError({ statusCode: 422, statusMessage: 'Limite do plano', data })
+    }
+    throw error
+  }
   if (order.numero && order.acompanhamentoToken)
     rememberOrderAccess(event, slug, order.numero, order.acompanhamentoToken)
   return order

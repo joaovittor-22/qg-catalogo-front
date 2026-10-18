@@ -89,6 +89,9 @@ export function adminToken(event: H3Event): string {
  */
 export function businessMessage(error: { statusCode?: number; data?: unknown }) {
   if (![409, 422, 503].includes(error.statusCode ?? 0)) return undefined
-  const message = (error.data as { message?: unknown } | undefined)?.message
-  return typeof message === 'string' && message ? { message } : undefined
+  const data = error.data as { message?: unknown; codigo?: unknown } | undefined
+  const message = data?.message
+  if (typeof message !== 'string' || !message) return undefined
+  // O código deixa a tela tratar o caso (ex.: LIMITE_DO_PLANO) sem comparar o texto.
+  return typeof data?.codigo === 'string' ? { message, codigo: data.codigo } : { message }
 }

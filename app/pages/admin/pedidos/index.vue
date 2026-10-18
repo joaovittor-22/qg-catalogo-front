@@ -4,6 +4,7 @@ import { FetchError } from 'ofetch'
 import type { components } from '../../../../shared/api/generated/schema'
 import { ORDER_STATUSES, orderStatusLabel } from '~~/shared/constants/orders'
 import { formatDateTime } from '~/utils/date'
+import { planLimitMessage } from '~/features/billing/utils/errors'
 type Order = components['schemas']['PedidoResponse']
 type Counts = components['schemas']['ContagemStatusResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
@@ -34,9 +35,12 @@ function tone(value?: string) {
 const confirmNumber = ref('')
 const pendingOrder = ref<Order>()
 const confirmBusy = ref(false)
-const confirmMessage = ref<{ tone: 'success' | 'danger'; text: string }>()
+const confirmMessage = ref<{ tone: 'success' | 'danger'; text: string; plans?: boolean }>()
 
 function confirmError(error: unknown): string {
+  // Passou da franquia do plano: a API diz quanto usou, o limite e quando renova.
+  const limit = planLimitMessage(error)
+  if (limit) return limit
   const status = error instanceof FetchError ? error.statusCode : undefined
   if (status === 404) return 'Nenhum pedido com este número nesta loja.'
   if (status === 409) return 'Este pedido já foi confirmado.'
@@ -88,7 +92,11 @@ async function confirmPending() {
     confirmNumber.value = ''
     await Promise.all([refresh(), refreshCounts()])
   } catch (error) {
-    confirmMessage.value = { tone: 'danger', text: confirmError(error) }
+    confirmMessage.value = {
+      tone: 'danger',
+      text: confirmError(error),
+      plans: planLimitMessage(error) !== undefined,
+    }
   } finally {
     confirmBusy.value = false
   }
@@ -155,6 +163,12 @@ async function confirmPending() {
         "
       >
         {{ confirmMessage.text }}
+        <NuxtLink
+          v-if="confirmMessage.plans"
+          to="/admin/pagamentos"
+          class="ml-1 underline underline-offset-2"
+          >Ver planos</NuxtLink
+        >
       </p>
     </UiCard>
     <div class="mb-5 flex gap-2 overflow-x-auto pb-2">
