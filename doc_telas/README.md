@@ -4,8 +4,8 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
-- [Cliente (cardápio e pedido)](#cliente) — 20 prints
-- [Site e admin da loja (lojista)](#admin) — 65 prints
+- [Cliente (cardápio e pedido)](#cliente) — 21 prints
+- [Site e admin da loja (lojista)](#admin) — 79 prints
 - [Super admin (plataforma)](#superadmin) — 23 prints
 - [App do entregador (Android)](#entregador) — 22 prints
 
@@ -95,11 +95,15 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 
 ![Pedido rastreio mapa](cliente/20-pedido-rastreio-mapa.png)
 
+### Checkout limite do plano
+
+![Checkout limite do plano](cliente/21-checkout-limite-do-plano.png)
+
 <a id="admin"></a>
 
 ## Site e admin da loja (lojista)
 
-Página inicial com os planos, entrada (com limite de tentativas), recuperação de senha, cadastro do lojista, termos e privacidade, pedidos (com os avisos enviados ao cliente), produtos, categorias, importação do catálogo, empresa (com os avisos ao cliente por e-mail e WhatsApp), entrega, entregadores e pagamentos do plano.
+Página inicial com os planos, entrada (com limite de tentativas), recuperação de senha, cadastro do lojista, termos e privacidade, pedidos (com os avisos enviados ao cliente), produtos, categorias, importação do catálogo, empresa (com os avisos ao cliente por e-mail e WhatsApp), entrega, entregadores, pagamentos do plano, painel do atendente (entrada com o código da empresa, sem plano e sem cadastro de atendentes), cadastro de atendentes, rastreio da entrega no pedido e o aviso do limite do plano grátis (25 pedidos confirmados por mês).
 
 ### Site pagina inicial
 
@@ -360,6 +364,62 @@ Página inicial com os planos, entrada (com limite de tentativas), recuperação
 ### Celular site pagina inicial
 
 ![Celular site pagina inicial](admin/65-celular-site-pagina-inicial.png)
+
+### Login atendente
+
+![Login atendente](admin/66-login-atendente.png)
+
+### Login atendente erro
+
+![Login atendente erro](admin/67-login-atendente-erro.png)
+
+### Atendentes
+
+![Atendentes](admin/68-atendentes.png)
+
+### Atendente novo preenchido
+
+![Atendente novo preenchido](admin/69-atendente-novo-preenchido.png)
+
+### Atendente cadastrado
+
+![Atendente cadastrado](admin/70-atendente-cadastrado.png)
+
+### Atendente editar
+
+![Atendente editar](admin/71-atendente-editar.png)
+
+### Atendente excluir dialogo
+
+![Atendente excluir dialogo](admin/72-atendente-excluir-dialogo.png)
+
+### Painel atendente
+
+![Painel atendente](admin/73-painel-atendente.png)
+
+### Painel atendente pedidos
+
+![Painel atendente pedidos](admin/74-painel-atendente-pedidos.png)
+
+### Pedido rastreio no painel
+
+![Pedido rastreio no painel](admin/75-pedido-rastreio-no-painel.png)
+
+### Celular pedido rastreio
+
+![Celular pedido rastreio](admin/76-celular-pedido-rastreio.png)
+
+### Celular login atendente
+
+![Celular login atendente](admin/77-celular-login-atendente.png)
+
+### Celular painel atendente pedidos
+
+![Celular painel atendente pedidos](admin/78-celular-painel-atendente-pedidos.png)
+
+### Pedido limite do plano
+
+![Pedido limite do plano](admin/79-pedido-limite-do-plano.png)
 
 <a id="superadmin"></a>
 
