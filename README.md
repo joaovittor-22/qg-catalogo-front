@@ -57,6 +57,11 @@ Rotas úteis:
 
 Para usar o slug diretamente, substitua `/loja` por `/<slug-real>`.
 
+## Testes manuais e telas
+
+- [`features_demo.md`](features_demo.md): como entrar com cada perfil (super admin, admin da loja demo, atendente, entregador, cliente) e testar cada feature pela tela.
+- [`doc_telas/`](doc_telas/README.md): um print de cada tela e diálogo, do web e do app.
+
 ## Integração com a API
 
 - Tipos OpenAPI: `shared/api/generated/schema.ts`

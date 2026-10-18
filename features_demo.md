@@ -1,0 +1,198 @@
+# Mesa — roteiro de testes pelas telas
+
+Como entrar com cada perfil e testar cada feature pela interface, usando a loja de demonstração. Os prints de cada passo estão em [`doc_telas/`](doc_telas/README.md).
+
+> Mantenha este arquivo e o `doc_telas` em dia: toda feature nova ou tela alterada entra aqui e ganha print (ver `CLAUDE.md`).
+
+## Sumário
+
+1. [Preparar o ambiente](#1-preparar-o-ambiente)
+2. [Acessos da demonstração](#2-acessos-da-demonstração)
+3. [Cliente: fazer um pedido](#3-cliente-fazer-um-pedido)
+4. [Loja: confirmar e gerenciar o pedido](#4-loja-confirmar-e-gerenciar-o-pedido)
+5. [Entregador: app de entregas](#5-entregador-app-de-entregas)
+6. [Acompanhar a entrega (cliente e painel)](#6-acompanhar-a-entrega-cliente-e-painel)
+7. [Atendente](#7-atendente)
+8. [Admin da loja: cadastros e configurações](#8-admin-da-loja-cadastros-e-configurações)
+9. [Plano, limite de pedidos e pagamentos](#9-plano-limite-de-pedidos-e-pagamentos)
+10. [Super admin (plataforma)](#10-super-admin-plataforma)
+11. [Conta: cadastro do lojista, senha e termos](#11-conta-cadastro-do-lojista-senha-e-termos)
+12. [Roteiro rápido de ponta a ponta](#12-roteiro-rápido-de-ponta-a-ponta)
+
+---
+
+## 1. Preparar o ambiente
+
+| Peça                                  | Como subir                                                                                                                        | Endereço                                                |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| API (`back/`)                         | `mvn spring-boot:run` com `SPRING_PROFILES_ACTIVE=dev` e `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_SENHA` (ver `back/README.md`) | `http://localhost:8080` (Swagger em `/swagger-ui.html`) |
+| Web (`cardapio-web/`)                 | `NUXT_API_BASE=http://localhost:8080 pnpm dev`                                                                                    | `http://localhost:3000`                                 |
+| App do entregador (`entregador-app/`) | `flutter run --dart-define=MOCK=false` (emulador Android: a API local é `http://10.0.2.2:8080`)                                   | —                                                       |
+
+Para testar a contratação de planos sem cobrar ninguém, suba a API com `BILLING_PROVEDOR=simulado`. Com `EMAIL_PROVEDOR=log` (padrão) os e-mails, inclusive o link de redefinição de senha, aparecem no log da API.
+
+### Criar a loja de demonstração
+
+Com a API no ar, rode uma vez:
+
+```bash
+cd back
+PLATAFORMA_EMAIL=<BOOTSTRAP_ADMIN_EMAIL> PLATAFORMA_SENHA=<BOOTSTRAP_ADMIN_SENHA> \
+  python3 ops/demo/criar-demo.py
+```
+
+O script ([`back/ops/demo/criar-demo.py`](../back/ops/demo/criar-demo.py)) usa só a API e pode rodar de novo. Ele cria ou completa:
+
+- a loja **Mercado Demonstração** (`mercado-demo`), aberta todos os dias, com pedido mínimo de R$ 20, retirada no local e Pix, dinheiro, crédito e débito;
+- 8 produtos em 3 categorias;
+- o entregador **Carlos Moto** e a atendente **Carla Mendes**;
+- três pedidos novos a cada execução: um **novo** (já confirmado), um **pronto para entrega** (em separação, aparece na fila do app) e um **pendente** (para treinar a confirmação pelo número).
+
+No fim ele imprime o código da empresa, os números dos pedidos e o link do cliente do pedido pendente.
+
+Fora de `localhost` o script pede `--confirmar`, porque a loja demo fica pública no cardápio. Em produção, não rode.
+
+## 2. Acessos da demonstração
+
+| Perfil                 | Onde entra                                       | Credenciais                                                                                                     |
+| ---------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| **Super admin**        | `/login`, aba **Lojista** → cai em `/plataforma` | `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_SENHA` da API                                                        |
+| **Admin da loja demo** | `/login`, aba **Lojista** → `/admin`             | `loja@local.dev` / `senha12345`                                                                                 |
+| **Atendente**          | `/login`, aba **Atendente**                      | Código da empresa (impresso pelo script e em _Admin → Atendentes_) · usuário `carla.caixa` · senha `senha12345` |
+| **Entregador**         | App do entregador                                | Empresa: o mesmo código (ou `mercado-demo`) · acesso: `carlos` · senha `segredo123`                             |
+| **Cliente**            | `/mercado-demo`                                  | Não faz login: informa nome e telefone no checkout                                                              |
+
+A senha do admin e da atendente muda com `DEMO_SENHA`. O login do painel bloqueia por 15 minutos depois de 5 senhas erradas para o mesmo e-mail (ou usuário da empresa).
+
+![Login](doc_telas/admin/02-login.png)
+
+---
+
+## 3. Cliente: fazer um pedido
+
+1. Abra `http://localhost:3000/mercado-demo`. Busque um produto, abra os detalhes e adicione à sacola ([cardápio](doc_telas/cliente/01-cardapio.png), [busca](doc_telas/cliente/02-cardapio-busca.png), [detalhe](doc_telas/cliente/04-produto-detalhe-dialogo.png)).
+2. Abra a **sacola** e siga para o checkout ([sacola](doc_telas/cliente/07-carrinho.png)).
+3. **Passo 1:** nome, telefone, e-mail (opcional, para receber os avisos) e endereço (o CEP preenche a rua) ou **retirada no local**. Escolha a forma de pagamento ([preenchido](doc_telas/cliente/10-checkout-preenchido.png), [erros](doc_telas/cliente/09-checkout-erros.png)).
+4. **Passo 2:** para cada item, o que fazer se faltar: **Substituir por** um produto sugerido ou **Reembolsar este item** ([passo 2](doc_telas/cliente/11-checkout-passo-2.png)).
+5. **Passo 3:** revise e toque em **Criar pedido e abrir WhatsApp** ([revisão](doc_telas/cliente/12-checkout-revisao.png)). O pedido é gravado como **pendente** e o WhatsApp abre com a mensagem e o número do pedido.
+6. A página do pedido mostra _Aguardando a loja confirmar_ ([print](doc_telas/cliente/14-pedido-aguardando-confirmacao.png)). Enquanto a loja não confirma, dá para voltar e editar o pedido: mesmo número, mesmo link.
+
+O que conferir:
+
+- O pedido pendente **não aparece** para a loja nem para o entregador até alguém digitar o número no painel (seção 4).
+- Abaixo do pedido mínimo, a revisão recusa com a mensagem do valor.
+- Com a loja sem franquia de pedidos no mês, o checkout avisa que a loja não está recebendo pedidos ([print](doc_telas/cliente/21-checkout-limite-do-plano.png)). Ver a seção 9.
+- O link do pedido também abre a política de privacidade de quem compra ([print](doc_telas/cliente/16-privacidade-para-quem-compra.png)).
+
+## 4. Loja: confirmar e gerenciar o pedido
+
+Funciona igual para o **admin** e para o **atendente**.
+
+### Confirmar pelo número
+
+1. Em **Pedidos**, no quadro _Confirmar pedido_, digite o número que chegou no WhatsApp (ou cole o link inteiro) e toque em **Buscar** ([print](doc_telas/admin/18-pedidos.png)).
+2. Confira o resumo (cliente, itens, total) com a mensagem e toque em **Confirmar recebimento**. O pedido entra na lista como **Novo** e o cliente recebe o aviso.
+
+Respostas esperadas:
+
+- número de outra loja ou inexistente: _Nenhum pedido com este número nesta loja_;
+- confirmado de novo: _Este pedido já foi confirmado_;
+- pendente há mais de 24 h: expirado, peça ao cliente para refazer;
+- franquia do mês cheia: mensagem do limite (seção 9) e o pedido continua pendente.
+
+Não existe aba de pendentes: o pedido só aparece para a loja depois que alguém digita o número.
+
+### Gerenciar
+
+Abra o pedido na lista ([detalhe](doc_telas/admin/19-pedido-detalhe.png)):
+
+- **Conferência:** marque cada item como **Encontrado** ou **Faltou** (ou o substituto escolhido pelo cliente) e toque em **Salvar conferência**. O total é recalculado; se mudou algo para o cliente, ele é avisado.
+- **Enviar resumo:** abre o WhatsApp com o resumo conferido.
+- **Status:** **Iniciar separação** → **Saiu para entrega** → **Concluir pedido**. Em separação, o pedido de entrega entra na fila do app.
+- **Cancelar pedido:** pede o motivo, que o cliente vê ([diálogo](doc_telas/admin/20-pedido-cancelar-dialogo.png)).
+- **Avisos ao cliente:** à direita, o histórico do que foi enviado por e-mail e WhatsApp.
+- **Entrega:** com um entregador na rua, o cartão mostra quem está levando e o mapa ao vivo (seção 6). Depois de entregue, aparece o comprovante de pagamento, se o entregador enviou ([print](doc_telas/admin/21-pedido-entregue-com-comprovante.png)).
+
+As abas da lista (Novos, Em separação, Saiu para entrega, Concluídos, Cancelados) mostram as contagens.
+
+## 5. Entregador: app de entregas
+
+1. **Login:** empresa (código numérico ou `mercado-demo`), acesso (`carlos`; também valem o ID gerado, celular, CPF ou e-mail) e senha `segredo123`.
+2. **Primeiro acesso:** marque **Li e aceito os termos** (o link abre os termos e volta). Sem marcar, o login não acontece. Depois do primeiro acesso a caixa some; volta se trocar a empresa ou se os termos mudarem ([print](doc_telas/entregador/01-login-primeiro-acesso.png), [termos atualizados](doc_telas/entregador/21-login-termos-atualizados.png)).
+3. **Fila:** pedidos em separação, com distância e o selo _Mais próximo_. O pedido pronto do script já aparece aqui ([print](doc_telas/entregador/07-fila.png)).
+4. **Iniciar rota:** abre a corrida com endereço, itens, pagamento e troco, e botões de mapa, ligar e WhatsApp. O app passa a enviar a posição ([print](doc_telas/entregador/10-corrida-em-andamento.png)).
+5. **Concluir:** a menos de 150 m aparece **Concluir entrega**; longe dali, **Já entreguei o pedido** pede confirmação ([print](doc_telas/entregador/13-corrida-concluir-longe-dialogo.png)). Dá para anexar a foto do comprovante.
+6. **Devolver à fila:** desiste da corrida e o pedido volta para outro entregador ([print](doc_telas/entregador/12-corrida-devolver-dialogo.png)).
+7. **Conta e termos:** ler os termos e **excluir a conta**, que remove os dados só desta loja e pede a senha ([print](doc_telas/entregador/17-excluir-conta-dialogo.png)).
+
+Sem o app, dá para simular o entregador pela API: veja `tests/e2e/rastreio-tempo-real.spec.ts`, que faz login, inicia a rota e envia posições pelas mesmas rotas do app.
+
+## 6. Acompanhar a entrega (cliente e painel)
+
+- **Cliente:** o link do pedido mostra o andamento. Com a corrida em andamento, o botão **Ver _nome do entregador_ no mapa** abre a moto, a rota, a previsão e o primeiro nome do entregador ([status](doc_telas/cliente/19-pedido-saiu-para-entrega.png), [mapa](doc_telas/cliente/20-pedido-rastreio-mapa.png)).
+- **Painel (admin e atendente):** no pedido, o cartão da entrega mostra o nome completo do entregador, o mapa ao vivo e a distância que falta. Atualiza a cada 3 s ([desktop](doc_telas/admin/75-pedido-rastreio-no-painel.png), [celular](doc_telas/admin/76-celular-pedido-rastreio.png)).
+
+## 7. Atendente
+
+O atendente vê o painel inteiro da loja (pedidos, produtos, categorias, importação, entrega, entregadores, empresa), **menos o plano** (Pagamentos: contratar, trocar, cancelar) e **o cadastro de atendentes**.
+
+1. **Cadastro (admin):** _Admin → Atendentes_ mostra o **código da empresa** e a lista. Cadastre com nome, usuário e senha inicial ([lista](doc_telas/admin/68-atendentes.png), [novo](doc_telas/admin/69-atendente-novo-preenchido.png)). O usuário é único dentro da loja.
+2. **Entrar:** em `/login`, aba **Atendente**: código da empresa (ou `mercado-demo`), usuário e senha ([print](doc_telas/admin/66-login-atendente.png)). Empresa, usuário ou senha errados dão a mesma mensagem ([print](doc_telas/admin/67-login-atendente-erro.png)).
+3. **Painel:** a barra lateral diz _Painel do atendente_ e não tem Pagamentos nem Atendentes ([print](doc_telas/admin/74-painel-atendente-pedidos.png)). Abrir `/admin/pagamentos` ou `/admin/atendentes` pelo endereço volta para Pedidos.
+4. **Auditoria:** a confirmação feita pelo atendente fica registrada com o id dele.
+5. **Editar, desativar e excluir (admin):** trocar a senha ou desativar encerra a sessão aberta do atendente na hora. Excluir tira o acesso; os pedidos confirmados por ele continuam ([editar](doc_telas/admin/71-atendente-editar.png), [excluir](doc_telas/admin/72-atendente-excluir-dialogo.png)).
+
+O atendente não recupera a senha por e-mail: o admin define uma nova.
+
+## 8. Admin da loja: cadastros e configurações
+
+| Tela             | O que testar                                                                                                                                                                               | Prints                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Início**       | Atalhos para pedidos, produtos e dados da loja                                                                                                                                             | [painel](doc_telas/admin/17-painel-inicio.png)                                                                                                    |
+| **Produtos**     | Criar, editar, foto, promoção, ativar/desativar; selecionar vários e remover (mostra o impacto antes)                                                                                      | [lista](doc_telas/admin/22-produtos.png), [novo](doc_telas/admin/25-produto-novo.png), [remover](doc_telas/admin/24-produtos-remover-dialogo.png) |
+| **Categorias**   | Criar, renomear e remover                                                                                                                                                                  | [print](doc_telas/admin/27-categorias.png)                                                                                                        |
+| **Importar**     | Trazer produtos e categorias do catálogo global da plataforma                                                                                                                              | [produtos](doc_telas/admin/29-importar-produtos.png), [categorias](doc_telas/admin/30-importar-categorias.png)                                    |
+| **Empresa**      | Dados do cardápio, endereço e coordenadas, horários, formas de pagamento, pedido mínimo, abrir/fechar a loja, **avisos ao cliente** (e-mail, WhatsApp ou os dois)                          | [print](doc_telas/admin/31-empresa.png)                                                                                                           |
+| **Entrega**      | Faixas de distância com frete e prazo                                                                                                                                                      | [print](doc_telas/admin/32-entrega.png)                                                                                                           |
+| **Entregadores** | Código da empresa do app; cadastrar (nome e senha obrigatórios; usuário, celular, CPF e e-mail são formas extras de entrar), editar, desativar (com corrida em andamento pede confirmação) | [lista](doc_telas/admin/33-entregadores.png), [em entrega](doc_telas/admin/34-entregador-em-entrega-dialogo.png)                                  |
+| **Atendentes**   | Seção 7                                                                                                                                                                                    | [print](doc_telas/admin/68-atendentes.png)                                                                                                        |
+| **Pagamentos**   | Seção 9                                                                                                                                                                                    | [print](doc_telas/admin/35-pagamentos.png)                                                                                                        |
+
+No celular o painel tem barra inferior ([print](doc_telas/admin/36-celular-painel.png)).
+
+## 9. Plano, limite de pedidos e pagamentos
+
+- Toda loja sem assinatura está no **plano Grátis: 25 pedidos confirmados por mês**. Pendente não conta; cancelado e expirado devolvem a vaga. _Pagamentos_ mostra o uso (ex.: 11 de 25).
+- **Testar o limite:** crie uma loja nova (seção 10), faça 26 pedidos e confirme 25. Ao confirmar o 26º, o painel mostra _Limite do plano Grátis atingido: 25 de 25 pedidos confirmados neste mês. O pedido #X não foi confirmado e continua pendente. A franquia renova em 1º de …_, e o admin vê o link **Ver planos** ([print](doc_telas/admin/79-pedido-limite-do-plano.png)). O cardápio passa a recusar pedido novo com o motivo ([print](doc_telas/cliente/21-checkout-limite-do-plano.png)). O teste automático é `tests/e2e/limite-plano.spec.ts`.
+- O limite vale por padrão. `BILLING_APLICAR_LIMITE=false` desliga.
+- **Contratar** (só com `BILLING_PROVEDOR=simulado` no ambiente de teste): escolha o plano, mensal ou anual, e pague por Pix, boleto ou cartão. No simulado, Pix e boleto têm o botão **Simular pagamento**. Cartões de teste: final `1111` aprovado e `0002` recusado ([planos](doc_telas/admin/44-pagamentos-mensal.png), [Pix](doc_telas/admin/56-pagamento-pix-gerado.png), [cartão](doc_telas/admin/53-checkout-cartao-completo-12x.png), [plano ativo](doc_telas/admin/59-pagamentos-plano-ativo.png)).
+- Com `BILLING_PROVEDOR=nenhum` (padrão), contratar fica indisponível.
+
+## 10. Super admin (plataforma)
+
+Entre com o `BOOTSTRAP_ADMIN_*` na aba **Lojista**; o painel é `/plataforma`.
+
+| Tela                     | O que testar                                                                                                                                                                                           | Prints                                                                                                                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Visão geral**          | Números da plataforma e atalhos                                                                                                                                                                        | [print](doc_telas/superadmin/01-visao-geral.png)                                                                                                                                              |
+| **Lojas**                | Listar e **criar loja** (endereço do cardápio, nome e o admin da loja)                                                                                                                                 | [lista](doc_telas/superadmin/02-lojas.png), [nova](doc_telas/superadmin/03-loja-nova.png)                                                                                                     |
+| **Catálogo global**      | Produtos e categorias que as lojas importam                                                                                                                                                            | [produtos](doc_telas/superadmin/04-produtos-globais.png), [categorias](doc_telas/superadmin/08-categorias-globais.png)                                                                        |
+| **Planos**               | Criar plano (limite de pedidos ou ilimitado, domínio próprio, cores, preço mensal e anual); o Grátis não tem preço e não é desativado                                                                  | [lista](doc_telas/superadmin/20-planos.png), [novo](doc_telas/superadmin/22-novo-plano-preenchido.png)                                                                                        |
+| **Termos e privacidade** | Editar, pré-visualizar e publicar versões dos termos de uso, política de privacidade, privacidade de quem compra e termos do entregador. Publicar os termos do entregador pede o aceite de novo no app | [editar](doc_telas/superadmin/13-termos-editando.png), [publicar](doc_telas/superadmin/15-termos-publicar-dialogo.png), [histórico](doc_telas/superadmin/16-termos-publicado-e-historico.png) |
+
+## 11. Conta: cadastro do lojista, senha e termos
+
+- **Cadastro do lojista:** `/cadastro` (link _Criar minha conta_ no login). CNPJ válido, dados da loja, endereço do cardápio (mostra se está livre), responsável e aceite dos termos. A loja nasce no plano Grátis ([print](doc_telas/admin/16-cadastro-preenchido.png)).
+- **Esqueci minha senha:** `/esqueci-senha`. Com `EMAIL_PROVEDOR=log`, o link aparece no log da API. O link vale uma vez e derruba as sessões antigas ([print](doc_telas/admin/07-redefinir-senha.png)).
+- **Termos e privacidade públicos:** `/termos`, `/privacidade` e `/privacidade-clientes`.
+
+## 12. Roteiro rápido de ponta a ponta
+
+1. Rode `criar-demo.py` e anote o código da empresa e o número do pedido pendente.
+2. **Atendente:** entre (aba Atendente) e confirme o pedido pendente pelo número.
+3. Abra o pedido, faça a conferência e toque em **Iniciar separação**.
+4. **Entregador:** no app, o pedido aparece na fila; inicie a rota.
+5. **Cliente:** abra o link do pedido, depois **Ver Carlos no mapa**.
+6. **Painel:** no pedido, veja o entregador e o mapa ao vivo.
+7. **Entregador:** conclua a entrega. O cliente vê _Pedido finalizado_ e o painel mostra _Entregue_.
+8. **Admin:** em _Pagamentos_, confira o uso do mês; em _Atendentes_, troque a senha da atendente e veja a sessão dela cair.
