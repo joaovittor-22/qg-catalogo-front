@@ -3,7 +3,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
   // direto); com $fetch puro o servidor perguntava sem cookie e mandava todo mundo para o login.
   const fetchDaRequisicao = useRequestFetch()
   try {
-    await fetchDaRequisicao('/api/auth/me')
+    // Guarda quem é (e o papel) para o menu mostrar só o que o perfil acessa.
+    useState<Record<string, unknown> | null>('auth-user').value =
+      await fetchDaRequisicao<Record<string, unknown>>('/api/auth/me')
   } catch {
     return navigateTo({ path: '/login', query: { redirect: to.fullPath } })
   }

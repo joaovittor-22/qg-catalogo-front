@@ -11,7 +11,7 @@ type Plan = components['schemas']['PlanoResponse']
 type Subscription = components['schemas']['AssinaturaResponse']
 type Charge = components['schemas']['CobrancaResponse']
 
-definePageMeta({ layout: 'admin', middleware: 'auth' })
+definePageMeta({ layout: 'admin', middleware: ['auth', 'owner'] })
 useHead({ title: 'Pagamentos — Mesa' })
 
 const {

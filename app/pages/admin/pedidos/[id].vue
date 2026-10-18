@@ -10,6 +10,7 @@ import {
 } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 import OrderNotifications from '~/features/notifications/components/OrderNotifications.vue'
+import StoreTracking from '~/features/tracking/components/StoreTracking.vue'
 import { formatDateTime } from '~/utils/date'
 import { formatPhone } from '~/utils/phone'
 import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
@@ -172,6 +173,7 @@ function openWhatsApp() {
             </div>
             <UiBadge>{{ deliveryStatusLabel[delivery.status ?? ''] ?? delivery.status }}</UiBadge>
           </div>
+          <StoreTracking v-if="delivery.status === 'em_rota'" :order-id="id" />
           <section aria-labelledby="comprovante-titulo" class="space-y-2">
             <h2 id="comprovante-titulo" class="flex items-center gap-2 font-bold">
               <ReceiptIcon :size="16" />Comprovante de pagamento

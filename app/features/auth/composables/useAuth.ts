@@ -17,6 +17,19 @@ export function useAuth() {
     }
   }
 
+  /** Atendente: empresa (código ou endereço do cardápio), usuário e senha. */
+  async function loginAtendente(empresa: string, usuario: string, senha: string) {
+    pending.value = true
+    try {
+      user.value = await $fetch<Record<string, unknown>>('/api/auth/atendente/login', {
+        method: 'POST',
+        body: { empresa, usuario, senha },
+      })
+    } finally {
+      pending.value = false
+    }
+  }
+
   /** Cadastro do lojista: cria a loja e já abre a sessão, como o login. */
   async function signup(body: components['schemas']['CadastroRequest']) {
     pending.value = true
@@ -36,5 +49,5 @@ export function useAuth() {
     await navigateTo('/login')
   }
 
-  return { user, pending: readonly(pending), login, signup, logout }
+  return { user, pending: readonly(pending), login, loginAtendente, signup, logout }
 }

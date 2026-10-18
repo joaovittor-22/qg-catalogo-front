@@ -293,6 +293,18 @@ test('a moto no mapa do cliente acompanha as posições enviadas pelo app', asyn
     atrasos.push(await esperarMotoEm(page, leituras.at(-1)!, enviadoEm))
   }
 
+  // O painel da loja (admin ou atendente) acompanha a mesma corrida, com o nome inteiro.
+  const daLoja = await chamar<{
+    ativo: boolean
+    entregadorNome: string
+    posicao: { latitude: number }
+    rota: number[][]
+  }>(request, 'GET', `/api/admin/pedidos/${pedido.id}/rastreio`, undefined, admin.token)
+  expect(daLoja.ativo).toBe(true)
+  expect(daLoja.entregadorNome).toBe('Carla Moto')
+  expect(daLoja.posicao.latitude).toBeTruthy()
+  expect(daLoja.rota.length).toBeGreaterThan(10)
+
   // Mudou de localizacao: saiu da rota por uma rua ao lado e o app traçou
   // um caminho novo a partir dali. O cliente redesenha e segue a moto.
   const ultimo = trajeto[49]!

@@ -4,10 +4,13 @@ import { FetchError } from 'ofetch'
 import type { components } from '../../../../shared/api/generated/schema'
 import { ORDER_STATUSES, orderStatusLabel } from '~~/shared/constants/orders'
 import { formatDateTime } from '~/utils/date'
+import { useAuth } from '~/features/auth/composables/useAuth'
 import { planLimitMessage } from '~/features/billing/utils/errors'
 type Order = components['schemas']['PedidoResponse']
 type Counts = components['schemas']['ContagemStatusResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
+// O plano é do admin da loja: o atendente só lê a mensagem do limite.
+const isAttendant = computed(() => useAuth().user.value?.papel === 'ATENDENTE')
 const selectedStatus = ref('')
 const { data: counts, refresh: refreshCounts } = await useFetch<Counts>(
   '/api/admin/pedidos/contagem',
@@ -164,7 +167,7 @@ async function confirmPending() {
       >
         {{ confirmMessage.text }}
         <NuxtLink
-          v-if="confirmMessage.plans"
+          v-if="confirmMessage.plans && !isAttendant"
           to="/admin/pagamentos"
           class="ml-1 underline underline-offset-2"
           >Ver planos</NuxtLink

@@ -169,6 +169,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/atendentes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Edita o atendente
+         * @description Trocar a senha ou desativar encerra as sessoes abertas dele.
+         */
+        put: operations["atualizar_4"];
+        post?: never;
+        delete: operations["excluir"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/{slug}/sessao": {
         parameters: {
             query?: never;
@@ -645,6 +665,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/atendente/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Entra no painel do atendente e devolve o token
+         * @description Como o login do entregador no app: a **empresa** (codigo ou endereco do
+         *     cardapio), o **usuario** que o admin da loja cadastrou e a senha. O token
+         *     abre as rotas `/api/admin/**`, menos o plano (`/api/admin/billing/**`) e o
+         *     cadastro de atendentes (`/api/admin/atendentes/**`), que respondem 403.
+         *
+         *     - **401** — empresa, usuario ou senha invalidos (sem dizer qual)
+         *     - **429** — tentativas demais; aguarde alguns minutos
+         */
+        post: operations["loginAtendente"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/produtos": {
         parameters: {
             query?: never;
@@ -1012,6 +1058,22 @@ export interface paths {
          *     de pagamento configurado.
          */
         post: operations["contratar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/atendentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listar_7"];
+        put?: never;
+        post: operations["criar_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1590,6 +1652,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/pedidos/{id}/rastreio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rastreio da entrega do pedido, para o painel da loja
+         * @description Quem esta levando (nome inteiro), a posicao e a trilha com a corrida em
+         *     andamento, e a rota planejada. Nulo enquanto nenhum entregador saiu.
+         *     Com `aposId`, so as posicoes novas (para o mapa atualizar sem baixar tudo).
+         */
+        get: operations["rastreio_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/pedidos/{id}/entrega": {
         parameters: {
             query?: never;
@@ -1749,6 +1833,23 @@ export interface paths {
         };
         /** Plano atual, uso do mes e pagamento em aberto */
         get: operations["assinatura"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/atendentes/acesso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Codigo da empresa que o atendente informa para entrar no painel */
+        get: operations["acesso"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2169,6 +2270,21 @@ export interface components {
             /** Format: int64 */
             totalProdutos?: number;
         };
+        AtendenteRequest: {
+            nome: string;
+            usuario: string;
+            senha?: string;
+            ativo?: boolean;
+        };
+        AtendenteResponse: {
+            /** Format: int64 */
+            id?: number;
+            nome?: string;
+            usuario?: string;
+            ativo?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         SessaoResponse: {
             token?: string;
             tipo?: string;
@@ -2353,6 +2469,11 @@ export interface components {
             termosVersao: number;
             /** Format: int32 */
             privacidadeVersao: number;
+        };
+        LoginAtendenteRequest: {
+            empresa: string;
+            usuario: string;
+            senha: string;
         };
         SelecaoRequest: {
             ids: number[];
@@ -2762,6 +2883,10 @@ export interface components {
             /** Format: int32 */
             limitePedidosMes?: number;
         };
+        AcessoPainelResponse: {
+            codigoEmpresa?: string;
+            slug?: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -3107,6 +3232,52 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["CategoriaResponse"];
                 };
+            };
+        };
+    };
+    atualizar_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AtendenteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AtendenteResponse"];
+                };
+            };
+        };
+    };
+    excluir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3735,6 +3906,30 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CadastroRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LoginResponse"];
+                };
+            };
+        };
+    };
+    loginAtendente: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginAtendenteRequest"];
             };
         };
         responses: {
@@ -4404,6 +4599,50 @@ export interface operations {
             };
         };
     };
+    listar_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AtendenteResponse"][];
+                };
+            };
+        };
+    };
+    criar_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AtendenteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AtendenteResponse"];
+                };
+            };
+        };
+    };
     alterarAtivacao: {
         parameters: {
             query?: never;
@@ -4771,7 +5010,7 @@ export interface operations {
             query?: {
                 tenantId?: number;
                 usuarioId?: number;
-                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA";
+                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO";
                 pagina?: number;
                 tamanho?: number;
             };
@@ -5107,6 +5346,30 @@ export interface operations {
             };
         };
     };
+    rastreio_1: {
+        parameters: {
+            query?: {
+                aposId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RastreioResponse"];
+                };
+            };
+        };
+    };
     entrega: {
         parameters: {
             query?: never;
@@ -5313,6 +5576,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AssinaturaResponse"];
+                };
+            };
+        };
+    };
+    acesso: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AcessoPainelResponse"];
                 };
             };
         };

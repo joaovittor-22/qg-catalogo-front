@@ -8,21 +8,28 @@ import {
   LogOutIcon,
   PackageIcon,
   TruckIcon,
+  UsersIcon,
 } from '@lucide/vue'
 import { useAuth } from '~/features/auth/composables/useAuth'
 
-const { logout } = useAuth()
+const { logout, user } = useAuth()
 const route = useRoute()
-const items = [
+const isAttendant = computed(() => user.value?.papel === 'ATENDENTE')
+const allItems = [
   { label: 'Pedidos', icon: ClipboardListIcon, to: '/admin/pedidos' },
   { label: 'Produtos', icon: PackageIcon, to: '/admin/produtos' },
   { label: 'Categorias', icon: LayoutGridIcon, to: '/admin/categorias' },
   { label: 'Entrega', icon: TruckIcon, to: '/admin/entrega', secondary: true },
   { label: 'Entregadores', icon: BikeIcon, to: '/admin/entregadores', secondary: true },
   { label: 'Empresa', icon: Building2Icon, to: '/admin/empresa' },
-  { label: 'Pagamentos', icon: CreditCardIcon, to: '/admin/pagamentos' },
+  { label: 'Atendentes', icon: UsersIcon, to: '/admin/atendentes', secondary: true, owner: true },
+  { label: 'Pagamentos', icon: CreditCardIcon, to: '/admin/pagamentos', owner: true },
 ]
-const primaryItems = items.filter((item) => !item.secondary)
+// O atendente vê o painel todo, menos o plano e o cadastro de atendentes.
+const items = computed(() =>
+  allItems.filter((item) => !('owner' in item && item.owner) || !isAttendant.value),
+)
+const primaryItems = computed(() => items.value.filter((item) => !item.secondary))
 /** Casa a rota exata ou uma filha dela; "/admin/entrega" não acende em "/admin/entregadores". */
 const isActive = (to: string) => route.path === to || route.path.startsWith(`${to}/`)
 </script>
@@ -31,7 +38,9 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
   <div class="admin-shell min-h-dvh">
     <aside class="admin-sidebar">
       <AppLogo />
-      <p class="mt-1 text-xs text-white/55">Painel da loja</p>
+      <p class="mt-1 text-xs text-white/55">
+        {{ isAttendant ? 'Painel do atendente' : 'Painel da loja' }}
+      </p>
       <nav class="mt-8 space-y-1" aria-label="Painel administrativo">
         <NuxtLink
           v-for="item in items"
