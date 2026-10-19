@@ -420,6 +420,7 @@ test('lojista: depois de assinar, ajusta a renovação automática por e-mail', 
   const cartao = page.getByTestId('renovacao')
   await expect(cartao).toContainText('Renovação automática por e-mail')
   await expect(cartao).toContainText('5 dias antes do vencimento')
+  await expect(cartao).toContainText('O código nunca vai no e-mail')
   await expect(cartao.getByTestId('renovacao-proximo')).toContainText(/\d{2}\/\d{2}\/\d{4}/)
   await expect(cartao.getByLabel('E-mail que recebe o pagamento')).toHaveValue(email)
   await expect(cartao.getByLabel('Nome de quem paga')).toHaveValue('Maria da Silva')

@@ -5,7 +5,7 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
 - [Cliente (cardápio e pedido)](#cliente) — 23 prints
-- [Site e admin da loja (lojista)](#admin) — 81 prints
+- [Site e admin da loja (lojista)](#admin) — 82 prints
 - [Super admin (plataforma)](#superadmin) — 25 prints
 - [App do entregador (Android)](#entregador) — 22 prints
 
@@ -436,6 +436,10 @@ Página inicial com os planos, entrada (com limite de tentativas), recuperação
 ### Pagamentos renovacao
 
 ![Pagamentos renovacao](admin/81-pagamentos-renovacao.png)
+
+### Pagamento renovacao pix
+
+![Pagamento renovacao pix](admin/82-pagamento-renovacao-pix.png)
 
 <a id="superadmin"></a>
 

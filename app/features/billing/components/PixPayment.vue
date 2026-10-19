@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ClockIcon, LoaderCircleIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
+import { pixDeadline } from '~/features/billing/utils/pix'
 import { formatCurrency } from '~/utils/currency'
 import CopyField from './CopyField.vue'
 import QrCode from './QrCode.vue'
@@ -8,16 +9,10 @@ import QrCode from './QrCode.vue'
 type Charge = components['schemas']['CobrancaResponse']
 const props = defineProps<{ cobranca: Charge }>()
 
-/** Quanto falta para o Pix vencer, como 29:41. */
+/** Prazo do Pix: contagem regressiva (contratação) ou data e hora (renovação, vale dias). */
 const now = ref(Date.now())
 useIntervalFn(() => (now.value = Date.now()), 1000)
-const remaining = computed(() => {
-  if (!props.cobranca.expiraEm) return ''
-  const ms = Math.max(0, Date.parse(props.cobranca.expiraEm) - now.value)
-  const minutes = Math.floor(ms / 60000)
-  const seconds = Math.floor((ms % 60000) / 1000)
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
-})
+const deadline = computed(() => pixDeadline(props.cobranca.expiraEm, now.value))
 </script>
 
 <template>
@@ -26,11 +21,11 @@ const remaining = computed(() => {
       <h2 id="pix-titulo" class="font-[var(--font-display)] text-2xl font-bold">Pague com Pix</h2>
       <p class="mt-1 text-3xl font-extrabold">{{ formatCurrency(cobranca.valor ?? 0) }}</p>
       <p
-        v-if="remaining"
+        v-if="deadline"
         class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-surface-muted)] px-3 py-1 text-sm font-semibold"
       >
-        <ClockIcon :size="15" aria-hidden="true" />Expira em
-        <span data-testid="pix-contagem">{{ remaining }}</span>
+        <ClockIcon :size="15" aria-hidden="true" />{{ deadline.label }}
+        <span data-testid="pix-contagem">{{ deadline.value }}</span>
       </p>
     </div>
 

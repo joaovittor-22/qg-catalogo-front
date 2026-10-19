@@ -9,7 +9,7 @@ export type RenewalForm = components['schemas']['RenewalRequest']
 
 /**
  * Renovação automática por e-mail: dia do vencimento, Pix ou boleto, quem paga e para onde vai o
- * código. A página carrega e salva; aqui só o formulário.
+ * aviso (só o link para pagar no painel). A página carrega e salva; aqui só o formulário.
  */
 const props = defineProps<{
   renewal?: Renewal | null
@@ -76,9 +76,9 @@ function submit() {
         <div>
           <h3 class="font-bold">Renovação automática por e-mail</h3>
           <p class="text-sm text-[var(--color-muted)]">
-            {{ renewal?.leadDays ?? 5 }} dias antes do vencimento, o pagamento da renovação (Pix ou
-            boleto) chega no e-mail. Depois do vencimento, a assinatura ainda vale por
-            {{ renewal?.graceDays ?? 3 }} dias.
+            {{ renewal?.leadDays ?? 5 }} dias antes do vencimento chega um aviso no e-mail com o
+            link para pagar aqui no painel (Pix ou boleto). O código nunca vai no e-mail. Depois do
+            vencimento, a assinatura ainda vale por {{ renewal?.graceDays ?? 3 }} dias.
           </p>
         </div>
       </div>
