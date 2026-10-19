@@ -11,6 +11,7 @@ import {
 import type { components } from '../../../../shared/api/generated/schema'
 import OrderNotifications from '~/features/notifications/components/OrderNotifications.vue'
 import StoreTracking from '~/features/tracking/components/StoreTracking.vue'
+import { errorMessage } from '~/features/billing/utils/errors'
 import { formatDateTime } from '~/utils/date'
 import { formatPhone } from '~/utils/phone'
 import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
@@ -50,6 +51,7 @@ onBeforeUnmount(() => clearInterval(deliveryTimer))
 // A API devolve o status em minúsculas ("novo"); os botões comparam com o nome em maiúsculas.
 const currentStatus = computed(() => order.value?.status?.toUpperCase())
 const decisions = reactive<Record<number, string>>({})
+const conferenceError = ref('')
 const instructions = ref('')
 const cancelOpen = ref(false)
 const cancelReason = ref('')
@@ -58,24 +60,34 @@ watch(
   order,
   (value) => {
     for (const item of value?.itens ?? [])
-      if (item.id) decisions[item.id] = item.situacao ?? 'ENCONTRADO'
+      // A API fala em minúsculas ("faltou"); pendente ainda não conferido conta como encontrado.
+      if (item.id)
+        decisions[item.id] = item.situacao?.toUpperCase() === 'FALTOU' ? 'FALTOU' : 'ENCONTRADO'
   },
   { immediate: true },
 )
 async function conference() {
   if (!order.value) return
   busy.value = true
+  conferenceError.value = ''
   try {
     summary.value = await $fetch<Summary>(summaryEndpoint, {
       method: 'POST',
       body: {
         itens: (order.value.itens ?? []).flatMap((item) =>
-          item.id ? [{ itemId: item.id, situacao: decisions[item.id] ?? 'ENCONTRADO' }] : [],
+          item.id
+            ? [{ itemId: item.id, situacao: (decisions[item.id] ?? 'ENCONTRADO').toLowerCase() }]
+            : [],
         ),
         instrucoes: instructions.value,
       },
     })
     await refresh()
+  } catch (failure) {
+    conferenceError.value = errorMessage(
+      failure,
+      'Não foi possível salvar a conferência. Tente de novo.',
+    )
   } finally {
     busy.value = false
   }
@@ -157,7 +169,9 @@ function openWhatsApp() {
               <p class="flex items-center gap-1 text-sm">
                 <PhoneIcon :size="14" />{{ formatPhone(order.clienteTelefone ?? '') }}
               </p>
-              <p class="mt-2 text-sm text-[var(--color-muted)]">{{ order.enderecoResumo }}</p>
+              <p class="mt-2 text-sm text-[var(--color-muted)]">
+                {{ order.tipo === 'retirada' ? 'Retirada no local' : order.enderecoResumo }}
+              </p>
             </div>
             <UiBadge>{{ orderStatusLabel(order.status) }}</UiBadge>
           </div></UiCard
@@ -282,7 +296,11 @@ function openWhatsApp() {
           >
             {{ alert }}
           </p></UiCard
-        ><UiButton class="w-full" :disabled="busy" @click="conference">Salvar conferência</UiButton
+        >
+        <p v-if="conferenceError" role="alert" class="text-sm font-bold text-[var(--color-danger)]">
+          {{ conferenceError }}
+        </p>
+        <UiButton class="w-full" :disabled="busy" @click="conference">Salvar conferência</UiButton
         ><UiButton
           class="w-full"
           variant="secondary"

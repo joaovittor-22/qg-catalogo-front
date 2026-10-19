@@ -13,14 +13,20 @@ import type { components } from '../../../shared/api/generated/schema'
 import { formatCurrency } from '~/utils/currency'
 definePageMeta({ layout: 'platform', middleware: 'platform' })
 useHead({ title: 'Administração da plataforma — Mesa' })
+// Repassa o cookie da sessão também na montagem no servidor (F5 ou link direto).
+const fetchDaRequisicao = useRequestFetch()
 const { data, status, error, refresh } = await useAsyncData('platform-overview', async () => {
   const [tenants, products, categories, summary] = await Promise.all([
-    $fetch<components['schemas']['TenantResponse'][]>('/api/platform/tenants'),
-    $fetch<components['schemas']['CatalogoProdutoResponse'][]>('/api/platform/catalogo/produtos'),
-    $fetch<components['schemas']['CatalogoCategoriaResponse'][]>(
+    fetchDaRequisicao<components['schemas']['TenantResponse'][]>('/api/platform/tenants'),
+    fetchDaRequisicao<components['schemas']['CatalogoProdutoResponse'][]>(
+      '/api/platform/catalogo/produtos',
+    ),
+    fetchDaRequisicao<components['schemas']['CatalogoCategoriaResponse'][]>(
       '/api/platform/catalogo/categorias',
     ),
-    $fetch<components['schemas']['ResumoPlataformaResponse']>('/api/platform/billing/resumo'),
+    fetchDaRequisicao<components['schemas']['ResumoPlataformaResponse']>(
+      '/api/platform/billing/resumo',
+    ),
   ])
   return { tenants, products, categories, summary }
 })

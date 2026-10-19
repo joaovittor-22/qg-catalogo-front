@@ -624,7 +624,7 @@ async function handleBack() {
           <span>Subtotal estimado</span><MoneyDisplay :value="cart.subtotal" />
         </div>
         <p class="mt-2 text-xs text-[var(--color-muted)]">
-          O backend confirmará frete, ajustes e total definitivo.
+          A loja confirma o frete e o total final ao conferir o pedido.
         </p></UiCard
       >
       <p

@@ -132,6 +132,7 @@ async function remove() {
               v-model="selected"
               type="checkbox"
               :value="item.id"
+              :aria-label="`Selecionar ${item.nome}`"
               class="size-5 accent-[var(--color-primary)]" /><span
               class="grid size-11 place-items-center rounded-xl bg-[var(--color-secondary)]"
               ><ShapesIcon :size="19"

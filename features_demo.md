@@ -210,7 +210,12 @@ O mesmo roteiro roda sozinho no Playwright. `tests/e2e/jornada-completa.spec.ts`
 5. o entregador, pelas rotas do app, pega o pedido na fila e sai;
 6. a loja e o cliente acompanham, o pedido é entregue e o uso do plano conta 1.
 
-Os outros specs cobrem cada área a fundo (cadastro, login, termos, billing, limite do plano, pedido mínimo, loja ativa/inativa, atendente, rastreio em tempo real, cardápio).
+Os outros specs cobrem cada área a fundo:
+
+- `pedido-gestao.spec.ts`: retirada no local, cliente edita o pedido pendente (mesmo número), conferência com item em falta, enviar resumo, status até concluir e cancelamento com motivo;
+- `lojista-cadastros.spec.ts`: categorias (renomear, desativar, remover, importar), produtos (editar com promoção, desativar, remover), faixas de entrega, entregadores e atendentes (editar, desativar, reativar, excluir);
+- `superadmin-catalogo.spec.ts`: produto do catálogo global (criar, editar, abrir direto pelo endereço, remover), categoria global e planos;
+- e ainda cadastro, login, termos, billing e renovação, limite do plano, pedido mínimo, loja ativa/inativa, atendente, rastreio em tempo real e cardápio.
 
 ```bash
 cd cardapio-web

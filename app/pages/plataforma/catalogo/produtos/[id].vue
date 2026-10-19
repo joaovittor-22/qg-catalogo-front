@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon } from '@lucide/vue'
 import type { components } from '../../../../../shared/api/generated/schema'
+import CatalogProductForm from '~/features/platform/components/CatalogProductForm.vue'
 
 type Product = components['schemas']['CatalogoProdutoResponse']
 type Category = components['schemas']['CatalogoCategoriaResponse']
@@ -10,10 +11,12 @@ const route = useRoute()
 const id = Number(route.params.id)
 if (!Number.isInteger(id) || id <= 0)
   throw createError({ statusCode: 404, statusMessage: 'Produto não encontrado' })
+// Repassa o cookie da sessão também na montagem no servidor (F5 ou link direto).
+const fetchDaRequisicao = useRequestFetch()
 const { data, status, error, refresh } = await useAsyncData(`platform-product-${id}`, async () => {
   const [products, categories] = await Promise.all([
-    $fetch<Product[]>('/api/platform/catalogo/produtos'),
-    $fetch<Category[]>('/api/platform/catalogo/categorias'),
+    fetchDaRequisicao<Product[]>('/api/platform/catalogo/produtos'),
+    fetchDaRequisicao<Category[]>('/api/platform/catalogo/categorias'),
   ])
   return { product: products.find((item) => item.id === id), categories }
 })
