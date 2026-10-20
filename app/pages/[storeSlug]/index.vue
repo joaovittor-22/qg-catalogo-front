@@ -8,6 +8,7 @@ import ProductCard from '~/features/products/components/ProductCard.vue'
 import ProductConfigurator from '~/features/products/components/ProductConfigurator.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import StoreHeader from '~/features/storefront/components/StoreHeader.vue'
+import { formatNextOpening } from '~/utils/date'
 
 definePageMeta({ layout: 'storefront' })
 const route = useRoute()
@@ -109,7 +110,24 @@ function addToCart(draft: CartDraft) {
   />
   <div v-else-if="data" class="pb-[calc(6.5rem+var(--safe-bottom))]">
     <p class="sr-only" aria-live="polite">{{ cartAnnouncement }}</p>
-    <StoreHeader :store="data.store.empresa" :open="data.store.abertaAgora" />
+    <StoreHeader
+      :store="data.store.empresa"
+      :open="data.store.abertaAgora"
+      :next-opening="data.store.proximaAbertura"
+    />
+    <p
+      v-if="!data.store.abertaAgora"
+      role="status"
+      class="mt-4 rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--color-warning),white_90%)] p-3 text-sm"
+      data-testid="loja-fechada"
+    >
+      {{
+        data.store.proximaAbertura
+          ? `A loja está fechada e abre ${formatNextOpening(data.store.proximaAbertura)}.`
+          : 'A loja está fechada no momento.'
+      }}
+      Você pode ver o cardápio, mas os pedidos só são aceitos com a loja aberta.
+    </p>
     <div
       class="catalog-toolbar sticky top-0 z-[var(--z-sticky)] -mx-[var(--gutter-mobile)] px-[var(--gutter-mobile)] pb-1 pt-3 backdrop-blur-xl sm:-mx-[var(--gutter-desktop)] sm:px-[var(--gutter-desktop)]"
     >

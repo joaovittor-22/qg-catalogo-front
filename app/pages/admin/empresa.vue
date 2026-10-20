@@ -12,6 +12,7 @@ import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import type { components } from '../../../shared/api/generated/schema'
 import { companySchema, type CompanyForm } from '~/features/company/schemas/company'
+import { DEFAULT_TIMEZONE, timezoneOptions } from '~/features/company/timezones'
 import NotificationSettings from '~/features/notifications/components/NotificationSettings.vue'
 
 type Company = components['schemas']['EmpresaResponse']
@@ -96,6 +97,8 @@ function valuesFrom(data?: Company): CompanyForm {
 }
 const dayLabels = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
 const hours = ref<EditableHour[]>([])
+const timezone = ref(DEFAULT_TIMEZONE)
+const timezones = computed(() => timezoneOptions(company.value?.fuso))
 const payments = ref<EditablePayment[]>([])
 /** A API usa "HH:mm:ss"; o campo de hora mostra "HH:mm". */
 function formatTime(value?: string): string {
@@ -105,6 +108,7 @@ function parseTime(value: string): string | undefined {
   return value ? `${value.slice(0, 5)}:00` : undefined
 }
 function resetRelated(data?: Company) {
+  timezone.value = data?.fuso || DEFAULT_TIMEZONE
   hours.value = dayLabels.map((_, index) => {
     const source = data?.horarios?.find((item) => item.diaSemana === index + 1)
     return {
@@ -147,6 +151,7 @@ const save = handleSubmit(async (values) => {
       ...company.value,
       ...values,
       nomeFantasia: values.nomeFantasia,
+      fuso: timezone.value,
       horarios: hours.value.map((item) => ({
         diaSemana: item.diaSemana,
         aberto: item.aberto,
@@ -340,8 +345,26 @@ function fieldMask(key: string) {
         <UiCard class="space-y-4">
           <div>
             <h2 class="font-[var(--font-display)] text-xl font-bold">Horários</h2>
-            <p class="text-sm text-[var(--color-muted)]">Funcionamento exibido no cardápio.</p>
+            <p class="text-sm text-[var(--color-muted)]">
+              Fora destes horários o cardápio fica no ar, mas não aceita pedidos.
+            </p>
           </div>
+          <label class="block text-sm font-bold"
+            >Fuso horário da loja
+            <select
+              v-model="timezone"
+              :disabled="!editing"
+              data-testid="empresa-fuso"
+              class="mt-1 block min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 font-normal"
+            >
+              <option v-for="option in timezones" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+            <span class="mt-1 block font-normal text-[var(--color-muted)]"
+              >Os horários abaixo são a hora local da loja neste fuso.</span
+            ></label
+          >
           <div
             v-for="(item, index) in hours"
             :key="item.diaSemana"

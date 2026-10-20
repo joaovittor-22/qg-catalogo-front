@@ -3,6 +3,7 @@ import { SignalLowIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 import TrackingMap from '~/features/tracking/components/TrackingMap.client.vue'
 import { formatDistance, remainingMeters, type LngLat } from '~/features/tracking/utils/geo'
+import { formatTime } from '~/utils/date'
 
 type Tracking = components['schemas']['RastreioResponse']
 type Company = components['schemas']['EmpresaResponse']
@@ -97,6 +98,13 @@ const remaining = computed(() =>
         está com o pedido<span v-if="remaining !== undefined">
           · faltam {{ formatDistance(remaining) }}</span
         >.
+      </p>
+      <p
+        v-if="position"
+        class="text-sm text-[var(--color-muted)]"
+        data-testid="rastreio-ultima-posicao"
+      >
+        Última posição às {{ formatTime(position.at) }}.
       </p>
       <p
         v-if="failed || stale || !position"

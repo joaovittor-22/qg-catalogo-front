@@ -6,6 +6,7 @@ import { ORDER_STATUSES, orderStatusLabel } from '~~/shared/constants/orders'
 import { formatDateTime } from '~/utils/date'
 import { useAuth } from '~/features/auth/composables/useAuth'
 import { planLimitMessage } from '~/features/billing/utils/errors'
+import { orderNumberFromInput } from '~/features/orders/utils/order-number'
 type Order = components['schemas']['PedidoResponse']
 type Counts = components['schemas']['ContagemStatusResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
@@ -51,18 +52,8 @@ function confirmError(error: unknown): string {
   return 'Não foi possível concluir. Tente novamente.'
 }
 
-/** Aceita o número digitado ou o link inteiro colado do WhatsApp. */
-function orderNumberFromInput(): string {
-  const cleaned = confirmNumber.value.trim().split('?')[0]?.replace(/\/+$/, '') ?? ''
-  return cleaned
-    .slice(cleaned.lastIndexOf('/') + 1)
-    .replace('#', '')
-    .trim()
-    .toUpperCase()
-}
-
 async function findPending() {
-  const numero = orderNumberFromInput()
+  const numero = orderNumberFromInput(confirmNumber.value)
   if (!numero || confirmBusy.value) return
   confirmBusy.value = true
   confirmMessage.value = undefined
@@ -78,6 +69,15 @@ async function findPending() {
     confirmBusy.value = false
   }
 }
+
+// T1.10: veio do link da mensagem do WhatsApp: preenche e busca o resumo, sem confirmar.
+const route = useRoute()
+onMounted(() => {
+  const fromLink = route.query.confirmar
+  if (typeof fromLink !== 'string' || !fromLink.trim()) return
+  confirmNumber.value = orderNumberFromInput(fromLink)
+  void findPending()
+})
 
 async function confirmPending() {
   if (!pendingOrder.value?.numero || confirmBusy.value) return

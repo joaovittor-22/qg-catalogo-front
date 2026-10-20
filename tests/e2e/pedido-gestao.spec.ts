@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import {
   abrir,
   apertar,
+  chamar,
   entrar,
   janelasAbertas,
   lojaPronta,
@@ -156,4 +157,64 @@ test('loja cancela o pedido com motivo e o cliente vê o motivo', async ({
   await abrir(cliente, link)
   await expect(cliente.getByText('Acabou o feijão no estoque.')).toBeVisible()
   await cliente.close()
+})
+
+test('conferência: o item faltou e o substituto também; vira reembolso e o total cai', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(90_000)
+  const loja = await lojaPronta(request, 'substituto')
+  const cafe = await produto(request, loja, 'Café Torrado 500g', 20)
+  const cha = await produto(request, loja, 'Chá Mate 250g', 12)
+  const arroz = await produto(request, loja, 'Arroz Tipo 1 5kg', 25)
+
+  // O cliente pediu o café e, se faltar, o chá no lugar.
+  const sessao = await chamar<{ token: string }>(request, 'POST', `/api/public/${loja.slug}/sessao`)
+  const pedido = await chamar<{ id: number; numero: string }>(
+    request,
+    'POST',
+    `/api/public/${loja.slug}/pedidos`,
+    {
+      cliente: { nome: 'Sara Cliente', telefone: '62981117777' },
+      tipo: 'retirada',
+      formaPagamento: 'dinheiro',
+      itens: [
+        { produtoId: cafe, qtd: 1, preferenciaFalta: 'substituir', substitutoProdutoId: cha },
+        { produtoId: arroz, qtd: 1, preferenciaFalta: 'reembolsar' },
+      ],
+    },
+    sessao.token,
+  )
+  await chamar(
+    request,
+    'POST',
+    '/api/admin/pedidos/confirmar',
+    { numero: pedido.numero },
+    loja.token,
+  )
+
+  await entrar(page, loja.email)
+  await abrir(page, `/admin/pedidos/${pedido.id}`)
+  await expect(page.getByText('Chá Mate 250g').first()).toBeVisible()
+  await apertar(page.getByRole('button', { name: 'Faltou' }).first())
+  const botao = page.getByTestId('substituto-em-falta')
+  await expect(botao).toHaveText('Substituto também em falta')
+  await apertar(botao)
+  await expect(
+    page.getByText(
+      'Café Torrado 500g sem substituto: vai ser reembolsado e o total foi recalculado.',
+    ),
+  ).toBeVisible()
+  // Sem substituto, o botão some e o item passa a reembolso.
+  await expect(botao).toHaveCount(0)
+  await expect(page.getByText('Se faltar: reembolsar').first()).toBeVisible()
+  const resumo = await chamar<{ totalAjustado: number }>(
+    request,
+    'GET',
+    `/api/admin/pedidos/${pedido.id}/conferencia`,
+    undefined,
+    loja.token,
+  )
+  expect(resumo.totalAjustado).toBe(25)
 })

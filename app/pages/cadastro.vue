@@ -11,6 +11,7 @@ import {
   type SignupForm,
 } from '~/features/signup/schemas'
 import { RESERVED_SLUGS, SLUG_PATTERN, slugify } from '~/features/signup/utils'
+import { BRAZIL_TIMEZONES, timezoneForUf } from '~/features/company/timezones'
 import type { components } from '../../shared/api/generated/schema'
 
 definePageMeta({ layout: 'auth', middleware: 'guest', wide: true })
@@ -56,6 +57,17 @@ const [email, emailAttrs] = defineField('email', lazy)
 const [senha, senhaAttrs] = defineField('senha', lazy)
 const [confirmarSenha, confirmarSenhaAttrs] = defineField('confirmarSenha', lazy)
 const [aceitaTermos] = defineField('aceitaTermos')
+const [fuso] = defineField('fuso')
+
+// O fuso acompanha o estado do endereço (Manaus, Acre...) até a pessoa escolher outro.
+const timezoneEdited = ref(false)
+watch(uf, (value) => {
+  if (!timezoneEdited.value) fuso.value = timezoneForUf(String(value ?? ''))
+})
+function onTimezoneChange(event: Event) {
+  timezoneEdited.value = true
+  fuso.value = (event.target as HTMLSelectElement).value
+}
 
 // CEP completo preenche rua, bairro, cidade e estado.
 const cepLookup = useCepLookup((endereco) => {
@@ -359,6 +371,22 @@ const errorClass = 'mt-1 block text-xs font-normal text-[var(--color-danger)]'
             /><span v-if="errors.uf" :class="errorClass">{{ errors.uf }}</span></label
           >
         </div>
+        <label class="block text-sm font-semibold"
+          >Fuso horário da loja
+          <select
+            :value="fuso"
+            class="mt-1 block min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 font-normal"
+            data-testid="fuso"
+            @change="onTimezoneChange"
+          >
+            <option v-for="option in BRAZIL_TIMEZONES" :key="option.value" :value="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+          <span class="mt-1 block font-normal text-[var(--color-muted)]"
+            >Vale para o horário de funcionamento. Dá para trocar depois em Empresa.</span
+          ><span v-if="errors.fuso" :class="errorClass">{{ errors.fuso }}</span></label
+        >
       </UiCard>
 
       <UiCard class="space-y-4">

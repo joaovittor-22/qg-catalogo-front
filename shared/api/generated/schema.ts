@@ -845,6 +845,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/pedidos/{id}/concluir-entrega": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["concluirEntrega"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/pedidos/{id}/cancelamento": {
         parameters: {
             query?: never;
@@ -2228,6 +2244,7 @@ export interface components {
             tempoEstimadoMin?: number;
             /** Format: int32 */
             tempoEstimadoMax?: number;
+            fuso?: string;
             horarios?: components["schemas"]["HorarioRequest"][];
             formasPagamento?: components["schemas"]["FormaPagamentoRequest"][];
         };
@@ -2280,6 +2297,7 @@ export interface components {
             tempoEstimadoMin?: number;
             /** Format: int32 */
             tempoEstimadoMax?: number;
+            fuso?: string;
             horarios?: components["schemas"]["HorarioResponse"][];
             formasPagamento?: components["schemas"]["FormaPagamentoResponse"][];
         };
@@ -2486,11 +2504,15 @@ export interface components {
         };
         DevolverRequest: {
             motivo: string;
+            /** Format: date-time */
+            ocorridaEm?: string;
         };
         ConcluirRequest: {
             observacao?: string;
             latitude?: number;
             longitude?: number;
+            /** Format: date-time */
+            ocorridaEm?: string;
         };
         ExcluirContaRequest: {
             senha: string;
@@ -2575,6 +2597,7 @@ export interface components {
             termosVersao: number;
             /** Format: int32 */
             privacidadeVersao: number;
+            fuso?: string;
         };
         LoginAtendenteRequest: {
             empresa: string;
@@ -2598,6 +2621,9 @@ export interface components {
             totalProprios?: number;
             mensagens?: string[];
         };
+        LiberarEntregaRequest: {
+            motivo?: string;
+        };
         ResumoConferenciaResponse: {
             pedido?: components["schemas"]["PedidoResponse"];
             subtotalOriginal?: number;
@@ -2620,6 +2646,9 @@ export interface components {
             itemId: number;
             situacao: string;
             substitutoTambemEmFalta?: boolean;
+        };
+        ConcluirEntregaPelaLojaRequest: {
+            observacao?: string;
         };
         CancelarPedidoRequest: {
             motivo?: string;
@@ -2905,6 +2934,13 @@ export interface components {
             disponivel?: boolean;
             motivo?: string;
         };
+        DevolucaoResponse: {
+            entregadorNome?: string;
+            motivo?: string;
+            /** Format: date-time */
+            devolvidaEm?: string;
+            liberadaPor?: string;
+        };
         EntregaDoPedidoResponse: {
             /** Format: int64 */
             id?: number;
@@ -2918,6 +2954,8 @@ export interface components {
             temComprovante?: boolean;
             /** Format: date-time */
             comprovanteEm?: string;
+            encerradaPor?: string;
+            devolucoes?: components["schemas"]["DevolucaoResponse"][];
         };
         ContagemStatusResponse: {
             /** Format: int64 */
@@ -4204,7 +4242,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LiberarEntregaRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -4284,6 +4326,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ResumoConferenciaResponse"];
+                };
+            };
+        };
+    };
+    concluirEntrega: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConcluirEntregaPelaLojaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PedidoResponse"];
                 };
             };
         };

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { Clock3Icon, StoreIcon } from '@lucide/vue'
 import type { StoreInfo } from '../types'
+import { formatNextOpening } from '~/utils/date'
 
-defineProps<{ store: StoreInfo; open: boolean }>()
+const props = defineProps<{ store: StoreInfo; open: boolean; nextOpening?: string }>()
+const opensAt = computed(() => (props.nextOpening ? formatNextOpening(props.nextOpening) : ''))
 </script>
 
 <template>
@@ -25,7 +27,9 @@ defineProps<{ store: StoreInfo; open: boolean }>()
         </p>
         <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
           <span class="status-chip" :data-open="open || undefined">
-            <span class="status-dot" aria-hidden="true" />{{ open ? 'Aberto agora' : 'Fechado' }}
+            <span class="status-dot" aria-hidden="true" />{{
+              open ? 'Aberto agora' : opensAt ? `Fechado · abre ${opensAt}` : 'Fechado'
+            }}
           </span>
           <span v-if="store.tempoEstimadoMin" class="info-chip">
             <Clock3Icon :size="13" aria-hidden="true" />{{ store.tempoEstimadoMin }}–{{
