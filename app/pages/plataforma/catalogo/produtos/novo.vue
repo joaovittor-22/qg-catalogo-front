@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CatalogProductForm from '~/features/platform/components/CatalogProductForm.vue'
 import { ArrowLeftIcon } from '@lucide/vue'
 import type { components } from '../../../../../shared/api/generated/schema'
 

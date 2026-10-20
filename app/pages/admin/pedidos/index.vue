@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { ChevronRightIcon, ClipboardListIcon, MapPinIcon } from '@lucide/vue'
+import { CheckIcon, ChevronRightIcon, ClipboardListIcon, MapPinIcon, SearchIcon } from '@lucide/vue'
+import { FetchError } from 'ofetch'
 import type { components } from '../../../../shared/api/generated/schema'
 import { ORDER_STATUSES, orderStatusLabel } from '~~/shared/constants/orders'
 import { formatDateTime } from '~/utils/date'
+import { useAuth } from '~/features/auth/composables/useAuth'
+import { planLimitMessage } from '~/features/billing/utils/errors'
 type Order = components['schemas']['PedidoResponse']
 type Counts = components['schemas']['ContagemStatusResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
+// O plano é do admin da loja: o atendente só lê a mensagem do limite.
+const isAttendant = computed(() => useAuth().user.value?.papel === 'ATENDENTE')
 const selectedStatus = ref('')
-const { data: counts } = await useFetch<Counts>('/api/admin/pedidos/contagem')
+const { data: counts, refresh: refreshCounts } = await useFetch<Counts>(
+  '/api/admin/pedidos/contagem',
+)
 const {
   data: orders,
   status,
@@ -17,13 +24,85 @@ const {
   query: computed(() => (selectedStatus.value ? { status: selectedStatus.value } : {})),
 })
 function tone(value?: string) {
-  return value === 'CANCELADO'
+  const normalized = value?.toUpperCase()
+  return normalized === 'CANCELADO'
     ? 'danger'
-    : value === 'CONCLUIDO'
+    : normalized === 'CONCLUIDO'
       ? 'success'
-      : value === 'NOVO'
+      : normalized === 'NOVO'
         ? 'warning'
         : 'neutral'
+}
+
+// RF-A15 a A17: o pedido só entra na lista depois de confirmado pelo número.
+const confirmNumber = ref('')
+const pendingOrder = ref<Order>()
+const confirmBusy = ref(false)
+const confirmMessage = ref<{ tone: 'success' | 'danger'; text: string; plans?: boolean }>()
+
+function confirmError(error: unknown): string {
+  // Passou da franquia do plano: a API diz quanto usou, o limite e quando renova.
+  const limit = planLimitMessage(error)
+  if (limit) return limit
+  const status = error instanceof FetchError ? error.statusCode : undefined
+  if (status === 404) return 'Nenhum pedido com este número nesta loja.'
+  if (status === 409) return 'Este pedido já foi confirmado.'
+  if (status === 422) return 'Este pedido expirou sem confirmação. Peça ao cliente para refazer.'
+  return 'Não foi possível concluir. Tente novamente.'
+}
+
+/** Aceita o número digitado ou o link inteiro colado do WhatsApp. */
+function orderNumberFromInput(): string {
+  const cleaned = confirmNumber.value.trim().split('?')[0]?.replace(/\/+$/, '') ?? ''
+  return cleaned
+    .slice(cleaned.lastIndexOf('/') + 1)
+    .replace('#', '')
+    .trim()
+    .toUpperCase()
+}
+
+async function findPending() {
+  const numero = orderNumberFromInput()
+  if (!numero || confirmBusy.value) return
+  confirmBusy.value = true
+  confirmMessage.value = undefined
+  pendingOrder.value = undefined
+  try {
+    const found = await $fetch<Order>(`/api/admin/pedidos/pendentes/${encodeURIComponent(numero)}`)
+    pendingOrder.value = found
+    if (found.confirmado)
+      confirmMessage.value = { tone: 'danger', text: 'Este pedido já foi confirmado.' }
+  } catch (error) {
+    confirmMessage.value = { tone: 'danger', text: confirmError(error) }
+  } finally {
+    confirmBusy.value = false
+  }
+}
+
+async function confirmPending() {
+  if (!pendingOrder.value?.numero || confirmBusy.value) return
+  confirmBusy.value = true
+  try {
+    const confirmed = await $fetch<Order>('/api/admin/pedidos/confirmar', {
+      method: 'POST',
+      body: { numero: pendingOrder.value.numero },
+    })
+    confirmMessage.value = {
+      tone: 'success',
+      text: `Pedido #${confirmed.numero} confirmado. Ele já está na lista.`,
+    }
+    pendingOrder.value = undefined
+    confirmNumber.value = ''
+    await Promise.all([refresh(), refreshCounts()])
+  } catch (error) {
+    confirmMessage.value = {
+      tone: 'danger',
+      text: confirmError(error),
+      plans: planLimitMessage(error) !== undefined,
+    }
+  } finally {
+    confirmBusy.value = false
+  }
 }
 </script>
 <template>
@@ -33,6 +112,68 @@ function tone(value?: string) {
       title="Pedidos"
       description="Acompanhe o balcão digital em tempo real."
     />
+    <UiCard class="mb-5 space-y-3">
+      <div>
+        <h2 class="font-[var(--font-display)] text-lg font-bold">Confirmar pedido</h2>
+        <p class="text-sm text-[var(--color-muted)]">
+          Chegou a mensagem no WhatsApp? Digite o número do pedido (ou cole o link) para ele entrar
+          na lista.
+        </p>
+      </div>
+      <form class="flex gap-2" @submit.prevent="findPending">
+        <label class="sr-only" for="confirm-number">Número do pedido</label>
+        <UiInput
+          id="confirm-number"
+          v-model="confirmNumber"
+          class="flex-1 uppercase"
+          autocomplete="off"
+          autocapitalize="characters"
+          placeholder="Ex.: K7M2P9"
+        />
+        <UiButton type="submit" variant="outline" :disabled="confirmBusy || !confirmNumber.trim()">
+          <SearchIcon :size="17" />Buscar
+        </UiButton>
+      </form>
+      <div
+        v-if="pendingOrder && !pendingOrder.confirmado"
+        class="rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] p-4"
+      >
+        <p class="text-sm text-[var(--color-muted)]">Confira com a mensagem recebida:</p>
+        <p class="mt-1 font-bold">#{{ pendingOrder.numero }} · {{ pendingOrder.clienteNome }}</p>
+        <ul class="mt-2 space-y-1 text-sm">
+          <li v-for="item in pendingOrder.itens" :key="item.id">
+            {{ item.qtd }}× {{ item.nomeProduto }}
+          </li>
+        </ul>
+        <p class="mt-2 text-sm">
+          {{ pendingOrder.tipo === 'retirada' ? 'Retirada no local' : pendingOrder.enderecoResumo }}
+        </p>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <strong class="text-lg"><MoneyDisplay :value="pendingOrder.totalAjustado ?? 0" /></strong>
+          <UiButton :disabled="confirmBusy" @click="confirmPending">
+            <CheckIcon :size="17" />Confirmar recebimento
+          </UiButton>
+        </div>
+      </div>
+      <p
+        v-if="confirmMessage"
+        :role="confirmMessage.tone === 'danger' ? 'alert' : 'status'"
+        class="text-sm font-bold"
+        :class="
+          confirmMessage.tone === 'danger'
+            ? 'text-[var(--color-danger)]'
+            : 'text-[var(--color-success)]'
+        "
+      >
+        {{ confirmMessage.text }}
+        <NuxtLink
+          v-if="confirmMessage.plans && !isAttendant"
+          to="/admin/pagamentos"
+          class="ml-1 underline underline-offset-2"
+          >Ver planos</NuxtLink
+        >
+      </p>
+    </UiCard>
     <div class="mb-5 flex gap-2 overflow-x-auto pb-2">
       <button
         v-for="tab in ORDER_STATUSES"

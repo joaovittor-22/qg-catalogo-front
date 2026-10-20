@@ -1,6 +1,8 @@
 export default defineNuxtRouteMiddleware(async (to) => {
+  // Repassa o cookie da sessão também na montagem no servidor (F5 ou link direto).
+  const fetchDaRequisicao = useRequestFetch()
   try {
-    await $fetch('/api/platform/tenants')
+    await fetchDaRequisicao('/api/platform/tenants')
   } catch (error: unknown) {
     const status =
       typeof error === 'object' && error && 'statusCode' in error

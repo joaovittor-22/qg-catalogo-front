@@ -66,3 +66,19 @@ Auditoria do OpenAPI realizada em 07/10/2026. As 51 operações publicadas possu
 ## Limites reais do contrato
 
 Não há operações publicadas para editar/remover tenant, remover categoria global, upload de imagem, consulta de CEP, simulação de frete, atualização de faixa, refresh token ou logout/revogação no servidor. A interface não simula essas capacidades. O logout local apaga apenas o cookie HttpOnly do BFF.
+
+## Confirmação, entregadores e acompanhamento (12/10/2026)
+
+Operações acrescentadas depois da auditoria acima. As rotas de `/api/entregador/**` são do app Flutter e não têm tela no web.
+
+| Operações                                                | Interface                                    |
+| -------------------------------------------------------- | -------------------------------------------- |
+| `POST /api/admin/pedidos/confirmar`                      | campo "Confirmar pedido" em `/admin/pedidos` |
+| `GET /api/admin/pedidos/pendentes/{numero}`              | resumo antes de confirmar                    |
+| `GET, POST /api/admin/entregadores`, `PUT /{id}`         | `/admin/entregadores`                        |
+| `PATCH /api/admin/entregadores/{id}/ativo`               | ativar e desativar entregador                |
+| `GET /api/admin/entregadores/acesso-app`                 | código da empresa em `/admin/entregadores`   |
+| `PUT /api/public/{slug}/pedidos/{numero}`                | checkout, ao editar um pedido pendente       |
+| `GET /api/public/{slug}/pedidos/{numero}/acompanhamento` | `/{loja}/pedido/{numero}`                    |
+| `GET /api/public/{slug}/pedidos/{numero}/rastreio`       | `/{loja}/pedido/{numero}/rastreio`           |
+| `POST /api/admin/pedidos/{id}/liberar-entrega`           | sem tela ainda                               |

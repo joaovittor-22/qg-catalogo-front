@@ -15,6 +15,14 @@ export default defineNuxtConfig({
     apiBase: process.env.NUXT_API_BASE ?? '',
     storefrontAlias: process.env.NUXT_STOREFRONT_ALIAS ?? '',
     storefrontTenant: process.env.NUXT_STOREFRONT_TENANT ?? '',
+    public: {
+      // Mapa do rastreio: tiles vetoriais no esquema OpenMapTiles. O padrão é o
+      // OpenFreeMap (gratuito, sem chave); aponte para o seu servidor para self-host.
+      mapTilesUrl: process.env.NUXT_PUBLIC_MAP_TILES_URL ?? 'https://tiles.openfreemap.org/planet',
+      mapGlyphsUrl:
+        process.env.NUXT_PUBLIC_MAP_GLYPHS_URL ??
+        'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    },
   },
   typescript: {
     strict: true,

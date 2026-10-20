@@ -77,7 +77,7 @@ function submit() {
         <label class="text-sm font-bold" for="catalog-photo">URL da foto</label>
         <UiInput id="catalog-photo" v-model="form.fotoUrl" class="mt-1" placeholder="https://..." />
         <p class="mt-1 text-xs text-[var(--color-muted)]">
-          A API aceita uma URL; não há endpoint de upload.
+          Cole o endereço (URL) de uma imagem já publicada na internet.
         </p>
         <p v-if="errors.fotoUrl" class="mt-1 text-xs text-[var(--color-danger)]">
           {{ errors.fotoUrl }}

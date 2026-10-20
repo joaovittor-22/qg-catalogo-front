@@ -16,9 +16,13 @@ function restart() {
     <section class="preview-card" aria-labelledby="preview-title">
       <p class="eyebrow">Prévia do componente</p>
       <h1 id="preview-title">Sacola do mercadinho</h1>
-      <p class="preview-copy">Esta é a mesma animação exibida durante os carregamentos da aplicação.</p>
+      <p class="preview-copy">
+        Esta é a mesma animação exibida durante os carregamentos da aplicação.
+      </p>
       <ShoppingBagLoader :key="animationKey" label="Arrumando suas compras…" />
-      <UiButton variant="outline" @click="restart"><RotateCcwIcon :size="17" />Reiniciar animação</UiButton>
+      <UiButton variant="outline" @click="restart"
+        ><RotateCcwIcon :size="17" />Reiniciar animação</UiButton
+      >
     </section>
   </main>
 </template>

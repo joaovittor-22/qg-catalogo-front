@@ -27,16 +27,36 @@ export async function createPublicSession(event: H3Event, slug: string): Promise
   return session.token
 }
 
+/**
+ * De onde a pessoa está chamando. A API só veria este servidor; com estes cabeçalhos ela
+ * grava o rastro (footprint) com o IP, o aparelho e o idioma de quem fez a operação.
+ */
+export function clientOrigin(event: H3Event): Record<string, string> {
+  const headers: Record<string, string> = {}
+  const ip = getRequestIP(event, { xForwardedFor: true })
+  if (ip) headers['X-Cliente-Ip'] = ip
+  const userAgent = getHeader(event, 'user-agent')
+  if (userAgent) headers['User-Agent'] = userAgent
+  const language = getHeader(event, 'accept-language')
+  if (language) headers['Accept-Language'] = language
+  return headers
+}
+
 export function upstreamFetch<T>(
   event: H3Event,
   path: string,
   token?: string,
   options: Record<string, unknown> = {},
 ): Promise<T> {
+  const extraHeaders = (options.headers ?? {}) as Record<string, string>
   return ofetch<T>(path, {
     baseURL: apiBase(event),
     ...options,
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    headers: {
+      ...clientOrigin(event),
+      ...extraHeaders,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
   })
 }
 
@@ -60,4 +80,18 @@ export function adminToken(event: H3Event): string {
   const token = getCookie(event, 'admin_session')
   if (!token) throw createError({ statusCode: 401, statusMessage: 'Sessão necessária' })
   return token
+}
+
+/**
+ * A mensagem de regra de negócio da API (409, 422, 503), escrita para o
+ * usuário ler: "Cartão vencido", "Já existe um plano com esse nome". Os demais
+ * erros seguem genéricos, sem expor detalhe interno.
+ */
+export function businessMessage(error: { statusCode?: number; data?: unknown }) {
+  if (![409, 422, 503].includes(error.statusCode ?? 0)) return undefined
+  const data = error.data as { message?: unknown; codigo?: unknown } | undefined
+  const message = data?.message
+  if (typeof message !== 'string' || !message) return undefined
+  // O código deixa a tela tratar o caso (ex.: LIMITE_DO_PLANO) sem comparar o texto.
+  return typeof data?.codigo === 'string' ? { message, codigo: data.codigo } : { message }
 }

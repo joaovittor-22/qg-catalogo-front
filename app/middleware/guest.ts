@@ -1,6 +1,7 @@
 export default defineNuxtRouteMiddleware(async () => {
+  const fetchDaRequisicao = useRequestFetch()
   try {
-    await $fetch('/api/auth/me')
+    await fetchDaRequisicao('/api/auth/me')
     return navigateTo('/admin')
   } catch {
     return undefined

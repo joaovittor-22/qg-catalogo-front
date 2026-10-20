@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { cn } from '~/utils/cn'
+import { formatCardNumber, formatExpiry } from '~/features/billing/utils/card'
+import { formatCnpj, formatCpf, formatDocument } from '~/features/billing/utils/documents'
 
 const model = defineModel<string | number>()
 const props = withDefaults(
@@ -9,7 +11,7 @@ const props = withDefaults(
     placeholder?: string
     disabled?: boolean
     class?: string
-    mask?: 'phone' | 'cep' | 'currency'
+    mask?: 'phone' | 'cep' | 'currency' | 'document' | 'cpf' | 'cnpj' | 'card' | 'expiry'
   }>(),
   { id: undefined, type: 'text', placeholder: '', disabled: false, class: '', mask: undefined },
 )
@@ -21,6 +23,11 @@ const displayValue = computed(() => {
   if (props.mask === 'phone') return formatPhone(String(value))
   if (props.mask === 'cep') return formatCep(String(value))
   if (props.mask === 'currency') return formatCurrency(Number(value) || 0)
+  if (props.mask === 'document') return formatDocument(String(value))
+  if (props.mask === 'cpf') return formatCpf(String(value))
+  if (props.mask === 'cnpj') return formatCnpj(String(value))
+  if (props.mask === 'card') return formatCardNumber(String(value))
+  if (props.mask === 'expiry') return formatExpiry(String(value))
   return value
 })
 
@@ -30,6 +37,11 @@ function update(event: Event) {
   if (props.mask === 'phone') model.value = formatPhone(value)
   else if (props.mask === 'cep') model.value = formatCep(value)
   else if (props.mask === 'currency') model.value = parseMoneyInput(value)
+  else if (props.mask === 'document') model.value = formatDocument(value)
+  else if (props.mask === 'cpf') model.value = formatCpf(value)
+  else if (props.mask === 'cnpj') model.value = formatCnpj(value)
+  else if (props.mask === 'card') model.value = formatCardNumber(value)
+  else if (props.mask === 'expiry') model.value = formatExpiry(value)
   else {
     model.value = props.type === 'number' && value !== '' ? Number(value) : value
     return

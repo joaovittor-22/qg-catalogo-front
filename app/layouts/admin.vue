@@ -1,39 +1,54 @@
 <script setup lang="ts">
 import {
+  BikeIcon,
   Building2Icon,
   ClipboardListIcon,
+  CreditCardIcon,
   LayoutGridIcon,
   LogOutIcon,
   PackageIcon,
   TruckIcon,
+  UsersIcon,
 } from '@lucide/vue'
 import { useAuth } from '~/features/auth/composables/useAuth'
 
-const { logout } = useAuth()
+const { logout, user } = useAuth()
 const route = useRoute()
-const items = [
+const isAttendant = computed(() => user.value?.papel === 'ATENDENTE')
+const allItems = [
   { label: 'Pedidos', icon: ClipboardListIcon, to: '/admin/pedidos' },
   { label: 'Produtos', icon: PackageIcon, to: '/admin/produtos' },
   { label: 'Categorias', icon: LayoutGridIcon, to: '/admin/categorias' },
   { label: 'Entrega', icon: TruckIcon, to: '/admin/entrega', secondary: true },
+  { label: 'Entregadores', icon: BikeIcon, to: '/admin/entregadores', secondary: true },
   { label: 'Empresa', icon: Building2Icon, to: '/admin/empresa' },
+  { label: 'Atendentes', icon: UsersIcon, to: '/admin/atendentes', secondary: true, owner: true },
+  { label: 'Pagamentos', icon: CreditCardIcon, to: '/admin/pagamentos', owner: true },
 ]
-const primaryItems = items.filter((item) => !item.secondary)
+// O atendente vê o painel todo, menos o plano e o cadastro de atendentes.
+const items = computed(() =>
+  allItems.filter((item) => !('owner' in item && item.owner) || !isAttendant.value),
+)
+const primaryItems = computed(() => items.value.filter((item) => !item.secondary))
+/** Casa a rota exata ou uma filha dela; "/admin/entrega" não acende em "/admin/entregadores". */
+const isActive = (to: string) => route.path === to || route.path.startsWith(`${to}/`)
 </script>
 
 <template>
   <div class="admin-shell min-h-dvh">
     <aside class="admin-sidebar">
       <AppLogo />
-      <p class="mt-1 text-xs text-white/55">Painel da loja</p>
+      <p class="mt-1 text-xs text-white/55">
+        {{ isAttendant ? 'Painel do atendente' : 'Painel da loja' }}
+      </p>
       <nav class="mt-8 space-y-1" aria-label="Painel administrativo">
         <NuxtLink
           v-for="item in items"
           :key="item.label"
           :to="item.to"
           class="admin-link"
-          :data-active="route.path.startsWith(item.to) || undefined"
-          :aria-current="route.path.startsWith(item.to) ? 'page' : undefined"
+          :data-active="isActive(item.to) || undefined"
+          :aria-current="isActive(item.to) ? 'page' : undefined"
         >
           <component :is="item.icon" :size="17" />{{ item.label }}
         </NuxtLink>
@@ -46,14 +61,25 @@ const primaryItems = items.filter((item) => !item.secondary)
         <LogOutIcon :size="17" />Sair
       </UiButton>
     </aside>
-    <main class="admin-main"><slot /></main>
+    <main class="admin-main">
+      <p
+        v-if="user?.lojaAtiva === false"
+        role="status"
+        class="mb-5 rounded-xl border border-[var(--color-warning)] bg-[color-mix(in_srgb,var(--color-warning),white_88%)] p-3 text-sm"
+        data-testid="aviso-loja-desativada"
+      >
+        <strong>Loja desativada pela plataforma.</strong> O cardápio está fora do ar para os
+        clientes; o painel continua funcionando. Fale com o suporte do Mesa para reativar.
+      </p>
+      <slot />
+    </main>
     <nav class="admin-bottom" aria-label="Navegação administrativa">
       <NuxtLink
         v-for="item in primaryItems"
         :key="item.label"
         :to="item.to"
-        :data-active="route.path.startsWith(item.to) || undefined"
-        :aria-current="route.path.startsWith(item.to) ? 'page' : undefined"
+        :data-active="isActive(item.to) || undefined"
+        :aria-current="isActive(item.to) ? 'page' : undefined"
         ><component :is="item.icon" :size="19" /><span>{{ item.label }}</span></NuxtLink
       >
     </nav>
@@ -80,7 +106,7 @@ const primaryItems = items.filter((item) => !item.secondary)
   bottom: calc(0.75rem + var(--safe-bottom));
   left: 0.75rem;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: 1.1rem;

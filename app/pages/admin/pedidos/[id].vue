@@ -1,12 +1,24 @@
 <script setup lang="ts">
-import { ArrowLeftIcon, CheckIcon, MessageCircleIcon, PhoneIcon, XCircleIcon } from '@lucide/vue'
+import {
+  ArrowLeftIcon,
+  BikeIcon,
+  CheckIcon,
+  MessageCircleIcon,
+  PhoneIcon,
+  ReceiptIcon,
+  XCircleIcon,
+} from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
+import OrderNotifications from '~/features/notifications/components/OrderNotifications.vue'
+import StoreTracking from '~/features/tracking/components/StoreTracking.vue'
+import { errorMessage } from '~/features/billing/utils/errors'
 import { formatDateTime } from '~/utils/date'
 import { formatPhone } from '~/utils/phone'
 import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
 import { orderStatusLabel } from '~~/shared/constants/orders'
 type Order = components['schemas']['PedidoResponse']
 type Summary = components['schemas']['ResumoConferenciaResponse']
+type Delivery = components['schemas']['EntregaDoPedidoResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 const route = useRoute()
 const id = String(route.params.id)
@@ -14,7 +26,32 @@ const orderEndpoint = `/api/admin/pedidos/${id}`
 const summaryEndpoint = `${orderEndpoint}/conferencia`
 const { data: order, status, error, refresh } = await useFetch<Order>(orderEndpoint)
 const { data: summary, refresh: refreshSummary } = await useFetch<Summary>(summaryEndpoint)
+// 204 (ninguém saiu com o pedido) chega vazio.
+const { data: delivery, refresh: refreshDelivery } = await useFetch<Delivery | null>(
+  `${orderEndpoint}/entrega`,
+)
+const deliveryStatusLabel: Record<string, string> = {
+  em_rota: 'A caminho',
+  entregue: 'Entregue',
+  devolvida: 'Devolvida',
+}
+const receiptUrl = computed(() =>
+  delivery.value?.temComprovante
+    ? `${orderEndpoint}/comprovante-entrega?v=${encodeURIComponent(delivery.value.comprovanteEm ?? '')}`
+    : null,
+)
+// Com o entregador a caminho, o comprovante pode chegar a qualquer momento.
+let deliveryTimer: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  deliveryTimer = setInterval(() => {
+    if (delivery.value?.status === 'em_rota') refreshDelivery()
+  }, 15000)
+})
+onBeforeUnmount(() => clearInterval(deliveryTimer))
+// A API devolve o status em minúsculas ("novo"); os botões comparam com o nome em maiúsculas.
+const currentStatus = computed(() => order.value?.status?.toUpperCase())
 const decisions = reactive<Record<number, string>>({})
+const conferenceError = ref('')
 const instructions = ref('')
 const cancelOpen = ref(false)
 const cancelReason = ref('')
@@ -23,24 +60,34 @@ watch(
   order,
   (value) => {
     for (const item of value?.itens ?? [])
-      if (item.id) decisions[item.id] = item.situacao ?? 'ENCONTRADO'
+      // A API fala em minúsculas ("faltou"); pendente ainda não conferido conta como encontrado.
+      if (item.id)
+        decisions[item.id] = item.situacao?.toUpperCase() === 'FALTOU' ? 'FALTOU' : 'ENCONTRADO'
   },
   { immediate: true },
 )
 async function conference() {
   if (!order.value) return
   busy.value = true
+  conferenceError.value = ''
   try {
     summary.value = await $fetch<Summary>(summaryEndpoint, {
       method: 'POST',
       body: {
         itens: (order.value.itens ?? []).flatMap((item) =>
-          item.id ? [{ itemId: item.id, situacao: decisions[item.id] ?? 'ENCONTRADO' }] : [],
+          item.id
+            ? [{ itemId: item.id, situacao: (decisions[item.id] ?? 'ENCONTRADO').toLowerCase() }]
+            : [],
         ),
         instrucoes: instructions.value,
       },
     })
     await refresh()
+  } catch (failure) {
+    conferenceError.value = errorMessage(
+      failure,
+      'Não foi possível salvar a conferência. Tente de novo.',
+    )
   } finally {
     busy.value = false
   }
@@ -56,6 +103,11 @@ async function markSubstituteMissing(itemId: number) {
     busy.value = false
   }
 }
+const avisos = ref<{ refresh: () => Promise<void> }>()
+/** Os avisos saem em segundo plano, logo depois da mudança: confere de novo em instantes. */
+function atualizarAvisos() {
+  setTimeout(() => void avisos.value?.refresh(), 1500)
+}
 async function cancelOrder() {
   busy.value = true
   try {
@@ -65,6 +117,7 @@ async function cancelOrder() {
     })
     cancelOpen.value = false
     await refresh()
+    atualizarAvisos()
   } finally {
     busy.value = false
   }
@@ -76,6 +129,7 @@ async function changeStatus(next: string) {
       method: 'PATCH',
       body: { status: next },
     })
+    atualizarAvisos()
     await refreshSummary()
   } finally {
     busy.value = false
@@ -115,10 +169,53 @@ function openWhatsApp() {
               <p class="flex items-center gap-1 text-sm">
                 <PhoneIcon :size="14" />{{ formatPhone(order.clienteTelefone ?? '') }}
               </p>
-              <p class="mt-2 text-sm text-[var(--color-muted)]">{{ order.enderecoResumo }}</p>
+              <p class="mt-2 text-sm text-[var(--color-muted)]">
+                {{ order.tipo === 'retirada' ? 'Retirada no local' : order.enderecoResumo }}
+              </p>
             </div>
             <UiBadge>{{ orderStatusLabel(order.status) }}</UiBadge>
           </div></UiCard
+        >
+        <UiCard v-if="delivery" class="space-y-4"
+          ><div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <BikeIcon :size="18" />
+              <div>
+                <strong>{{ delivery.entregadorNome ?? 'Entregador' }}</strong>
+                <p v-if="delivery.iniciadaEm" class="text-sm text-[var(--color-muted)]">
+                  Saiu às {{ formatDateTime(delivery.iniciadaEm) }}
+                </p>
+              </div>
+            </div>
+            <UiBadge>{{ deliveryStatusLabel[delivery.status ?? ''] ?? delivery.status }}</UiBadge>
+          </div>
+          <StoreTracking v-if="delivery.status === 'em_rota'" :order-id="id" />
+          <section aria-labelledby="comprovante-titulo" class="space-y-2">
+            <h2 id="comprovante-titulo" class="flex items-center gap-2 font-bold">
+              <ReceiptIcon :size="16" />Comprovante de pagamento
+            </h2>
+            <a
+              v-if="receiptUrl"
+              :href="receiptUrl"
+              target="_blank"
+              rel="noopener"
+              class="block w-fit rounded-xl border border-[var(--color-border)] p-1 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
+              ><img
+                :src="receiptUrl"
+                alt="Foto do comprovante de pagamento enviada pelo entregador"
+                class="max-h-72 rounded-lg object-contain"
+                loading="lazy"
+            /></a>
+            <p
+              v-if="receiptUrl && delivery.comprovanteEm"
+              class="text-sm text-[var(--color-muted)]"
+            >
+              Enviado em {{ formatDateTime(delivery.comprovanteEm) }} · toque para ampliar
+            </p>
+            <p v-else-if="!receiptUrl" class="text-sm text-[var(--color-muted)]">
+              O entregador não enviou comprovante. É opcional.
+            </p>
+          </section></UiCard
         >
         <h2 class="font-[var(--font-display)] text-xl font-bold">Itens do pedido</h2>
         <UiCard v-for="item in order.itens" :key="item.id" class="space-y-3"
@@ -199,7 +296,11 @@ function openWhatsApp() {
           >
             {{ alert }}
           </p></UiCard
-        ><UiButton class="w-full" :disabled="busy" @click="conference">Salvar conferência</UiButton
+        >
+        <p v-if="conferenceError" role="alert" class="text-sm font-bold text-[var(--color-danger)]">
+          {{ conferenceError }}
+        </p>
+        <UiButton class="w-full" :disabled="busy" @click="conference">Salvar conferência</UiButton
         ><UiButton
           class="w-full"
           variant="secondary"
@@ -207,24 +308,25 @@ function openWhatsApp() {
           @click="openWhatsApp"
           ><MessageCircleIcon :size="18" />Enviar resumo</UiButton
         ><UiButton
-          v-if="order.status === 'NOVO'"
+          v-if="currentStatus === 'NOVO'"
           class="w-full"
           variant="outline"
           @click="changeStatus('EM_SEPARACAO')"
           >Iniciar separação</UiButton
         ><UiButton
-          v-if="order.status === 'EM_SEPARACAO'"
+          v-if="currentStatus === 'EM_SEPARACAO'"
           class="w-full"
           variant="outline"
           @click="changeStatus('SAIU_PARA_ENTREGA')"
           >Saiu para entrega</UiButton
         ><UiButton
-          v-if="order.status === 'SAIU_PARA_ENTREGA'"
+          v-if="currentStatus === 'SAIU_PARA_ENTREGA'"
           class="w-full"
           variant="outline"
           @click="changeStatus('CONCLUIDO')"
           >Concluir pedido</UiButton
         >
+        <OrderNotifications ref="avisos" :order-id="id" />
       </aside>
     </div>
     <UiDialog

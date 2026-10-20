@@ -1,0 +1,117 @@
+import { z } from 'zod'
+import type { components } from '../../../shared/api/generated/schema'
+import { onlyDigits } from '~/utils/phone'
+import { isValidCnpj, isValidCpf } from '../billing/utils/documents'
+import {
+  RESERVED_SLUGS,
+  SLUG_PATTERN,
+  UFS,
+  isValidBrPhone,
+  isValidCep,
+  nationalPhone,
+} from './utils'
+
+type SignupRequest = components['schemas']['CadastroRequest']
+
+const required = (message: string, max = 160) =>
+  z.string().trim().min(1, message).max(max, `Use até ${max} caracteres.`)
+
+export const signupSchema = z
+  .object({
+    // A loja
+    cnpj: z.string().refine(isValidCnpj, 'CNPJ inválido. Confira os 14 dígitos.'),
+    razaoSocial: z.string().trim().max(160, 'Use até 160 caracteres.'),
+    nomeLoja: required('Informe o nome da loja.'),
+    slug: z
+      .string()
+      .trim()
+      .refine(
+        (v) => SLUG_PATTERN.test(v),
+        'Use de 3 a 63 letras minúsculas, números e hífens, sem começar nem terminar com hífen.',
+      )
+      .refine((v) => !RESERVED_SLUGS.includes(v), 'Este endereço é reservado. Escolha outro.'),
+    telefoneLoja: z.string().refine(isValidBrPhone, 'Informe um telefone com DDD.'),
+    // O endereço da loja
+    cep: z.string().refine(isValidCep, 'Informe o CEP com 8 dígitos.'),
+    rua: required('Informe a rua.', 200),
+    numero: required('Informe o número.', 20),
+    complemento: z.string().trim().max(120, 'Use até 120 caracteres.'),
+    bairro: required('Informe o bairro.', 120),
+    cidade: required('Informe a cidade.', 120),
+    uf: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .refine((v) => (UFS as readonly string[]).includes(v), 'Informe a sigla do estado.'),
+    // A pessoa responsável
+    nomeResponsavel: z
+      .string()
+      .trim()
+      .min(1, 'Informe o nome completo.')
+      .max(160, 'Use até 160 caracteres.')
+      .refine((v) => v.split(/\s+/).length >= 2, 'Informe nome e sobrenome.'),
+    cpf: z.string().refine(isValidCpf, 'CPF inválido. Confira os 11 dígitos.'),
+    celular: z.string().refine(isValidBrPhone, 'Informe um celular com DDD.'),
+    email: z.string().trim().min(1, 'Informe o e-mail.').email('Informe um e-mail válido.'),
+    senha: z.string().min(8, 'Use pelo menos 8 caracteres.').max(72, 'Use até 72 caracteres.'),
+    confirmarSenha: z.string().min(1, 'Repita a senha.'),
+    aceitaTermos: z.boolean().refine((v) => v, 'É preciso aceitar os termos para continuar.'),
+  })
+  .refine((form) => form.senha === form.confirmarSenha, {
+    path: ['confirmarSenha'],
+    message: 'As senhas não são iguais.',
+  })
+export type SignupForm = z.infer<typeof signupSchema>
+
+export function emptySignupForm(): SignupForm {
+  return {
+    cnpj: '',
+    razaoSocial: '',
+    nomeLoja: '',
+    slug: '',
+    telefoneLoja: '',
+    cep: '',
+    rua: '',
+    numero: '',
+    complemento: '',
+    bairro: '',
+    cidade: '',
+    uf: '',
+    nomeResponsavel: '',
+    cpf: '',
+    celular: '',
+    email: '',
+    senha: '',
+    confirmarSenha: '',
+    aceitaTermos: false,
+  }
+}
+
+/** O corpo que a API espera: documentos e telefones só com dígitos, sem a confirmação de senha. */
+export function toSignupRequest(
+  form: SignupForm,
+  legal: { termosVersao: number; privacidadeVersao: number },
+): SignupRequest {
+  return {
+    nomeLoja: form.nomeLoja.trim(),
+    razaoSocial: form.razaoSocial.trim() || undefined,
+    cnpj: onlyDigits(form.cnpj),
+    slug: form.slug.trim(),
+    telefoneLoja: nationalPhone(form.telefoneLoja),
+    cep: onlyDigits(form.cep),
+    rua: form.rua.trim(),
+    numero: form.numero.trim(),
+    complemento: form.complemento.trim() || undefined,
+    bairro: form.bairro.trim(),
+    cidade: form.cidade.trim(),
+    uf: form.uf.trim().toUpperCase(),
+    nomeResponsavel: form.nomeResponsavel.trim(),
+    cpf: onlyDigits(form.cpf),
+    email: form.email.trim().toLowerCase(),
+    celular: nationalPhone(form.celular),
+    senha: form.senha,
+    aceitaTermos: form.aceitaTermos,
+    termosVersao: legal.termosVersao,
+    privacidadeVersao: legal.privacidadeVersao,
+  }
+}
