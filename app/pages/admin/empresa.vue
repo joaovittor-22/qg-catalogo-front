@@ -56,6 +56,19 @@ const fields = Object.fromEntries(
   Object.keys(initialValues).map((key) => [key, defineField(key as keyof CompanyForm)[0]]),
 ) as { [K in keyof CompanyForm]: Ref<CompanyForm[K]> }
 
+// Preenche o endereco da loja a partir do CEP, como no checkout do cliente.
+const {
+  buscando: buscandoCep,
+  erro: erroCep,
+  observar: observarCep,
+} = useCepLookup((endereco) => {
+  if (endereco.rua) fields.rua.value = endereco.rua
+  if (endereco.bairro) fields.bairro.value = endereco.bairro
+  if (endereco.cidade) fields.cidade.value = endereco.cidade
+  if (endereco.uf) fields.uf.value = endereco.uf
+})
+observarCep(fields.cep)
+
 function valuesFrom(data?: Company): CompanyForm {
   return {
     nomeFantasia: data?.nomeFantasia ?? '',
@@ -252,7 +265,16 @@ function fieldMask(key: string) {
               v-model="fields[item[0]].value"
               class="mt-1"
               :disabled="!editing"
-            /><span v-if="errors[item[0]]" class="text-xs text-[var(--color-danger)]">{{
+            /><span
+              v-if="item[0] === 'cep' && buscandoCep"
+              class="text-xs text-[var(--color-muted)]"
+              role="status"
+              >Buscando endereço…</span
+            ><span
+              v-else-if="item[0] === 'cep' && erroCep"
+              class="text-xs text-[var(--color-danger)]"
+              >{{ erroCep }}</span
+            ><span v-if="errors[item[0]]" class="text-xs text-[var(--color-danger)]">{{
               errors[item[0]]
             }}</span></label
           >

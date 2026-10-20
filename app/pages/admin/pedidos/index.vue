@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ChevronRightIcon, ClipboardListIcon, MapPinIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
-import { ORDER_STATUSES, orderStatusLabel } from '../../../../shared/constants/orders'
+import { ORDER_STATUSES, orderStatusLabel } from '~~/shared/constants/orders'
 import { formatDateTime } from '~/utils/date'
 type Order = components['schemas']['PedidoResponse']
 type Counts = components['schemas']['ContagemStatusResponse']
