@@ -23,6 +23,7 @@ import MissingPreferenceCard from '~/features/checkout/components/MissingPrefere
 import ShoppingBagLoader from '~/features/orders/components/ShoppingBagLoader.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import { errorMessage } from '~/features/billing/utils/errors'
+import { formatNextOpening } from '~/utils/date'
 
 definePageMeta({ layout: 'storefront' })
 const route = useRoute()
@@ -536,8 +537,13 @@ async function handleBack() {
         v-if="!catalog?.store.abertaAgora"
         role="alert"
         class="rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--color-danger),white_92%)] p-3 text-sm text-[var(--color-danger)]"
+        data-testid="checkout-loja-fechada"
       >
-        A loja está fechada no momento.
+        {{
+          catalog?.store.proximaAbertura
+            ? `A loja está fechada e abre ${formatNextOpening(catalog.store.proximaAbertura)}. O pedido fica disponível quando ela abrir.`
+            : 'A loja está fechada no momento.'
+        }}
       </p>
       <p
         v-else-if="!minimumReached"

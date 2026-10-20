@@ -144,9 +144,27 @@ test('cadastra a loja, abre o painel e deixa o rastro com IP e aparelho', async 
   await preencher(page, { cnpj, nomeLoja: `Padaria ${projeto} ${id}`, email })
   await page.getByTestId('slug').fill(slug)
   await expect(page.getByTestId('slug-status')).toContainText('Endereço disponível.')
+
+  // Fuso do horário de funcionamento: Brasília por padrão, sugerido pelo estado até a pessoa
+  // escolher; escolhido, não muda mais com o estado.
+  const fuso = page.getByTestId('fuso')
+  await expect(fuso).toHaveValue('America/Sao_Paulo')
+  await page.getByTestId('uf').fill('am')
+  await expect(fuso).toHaveValue('America/Manaus')
+  await page.getByTestId('uf').fill('sp')
+  await expect(fuso).toHaveValue('America/Sao_Paulo')
+  await fuso.selectOption('America/Rio_Branco')
+  await page.getByTestId('uf').fill('go')
+  await expect(fuso).toHaveValue('America/Rio_Branco')
+  await page.getByTestId('uf').fill('sp')
   await enviar(page)
 
   await page.waitForURL(/\/admin/)
+  const sessaoLoja = (await (
+    await request.post(`${API}/api/auth/login`, { data: { email, senha: SENHA } })
+  ).json()) as { token: string }
+  const empresa = await api<{ fuso: string }>(request, '/api/admin/empresa', sessaoLoja.token)
+  expect(empresa.fuso).toBe('America/Rio_Branco')
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
 
   // O rastro: quem, de onde e com que aparelho.

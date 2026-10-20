@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { components } from '../../../shared/api/generated/schema'
 import { onlyDigits } from '~/utils/phone'
+import { DEFAULT_TIMEZONE } from '../company/timezones'
 import { isValidCnpj, isValidCpf } from '../billing/utils/documents'
 import {
   RESERVED_SLUGS,
@@ -56,6 +57,8 @@ export const signupSchema = z
     senha: z.string().min(8, 'Use pelo menos 8 caracteres.').max(72, 'Use até 72 caracteres.'),
     confirmarSenha: z.string().min(1, 'Repita a senha.'),
     aceitaTermos: z.boolean().refine((v) => v, 'É preciso aceitar os termos para continuar.'),
+    // Fuso do horário de funcionamento; a API recusa um que não exista.
+    fuso: z.string().trim().min(1, 'Escolha o fuso horário da loja.'),
   })
   .refine((form) => form.senha === form.confirmarSenha, {
     path: ['confirmarSenha'],
@@ -84,6 +87,7 @@ export function emptySignupForm(): SignupForm {
     senha: '',
     confirmarSenha: '',
     aceitaTermos: false,
+    fuso: DEFAULT_TIMEZONE,
   }
 }
 
@@ -113,5 +117,6 @@ export function toSignupRequest(
     aceitaTermos: form.aceitaTermos,
     termosVersao: legal.termosVersao,
     privacidadeVersao: legal.privacidadeVersao,
+    fuso: form.fuso || DEFAULT_TIMEZONE,
   }
 }

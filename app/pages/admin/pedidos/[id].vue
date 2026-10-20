@@ -1,16 +1,8 @@
 <script setup lang="ts">
-import {
-  ArrowLeftIcon,
-  BikeIcon,
-  CheckIcon,
-  MessageCircleIcon,
-  PhoneIcon,
-  ReceiptIcon,
-  XCircleIcon,
-} from '@lucide/vue'
+import { ArrowLeftIcon, CheckIcon, MessageCircleIcon, PhoneIcon, XCircleIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 import OrderNotifications from '~/features/notifications/components/OrderNotifications.vue'
-import StoreTracking from '~/features/tracking/components/StoreTracking.vue'
+import DeliveryCard from '~/features/delivery/components/DeliveryCard.vue'
 import { errorMessage } from '~/features/billing/utils/errors'
 import { formatDateTime } from '~/utils/date'
 import { formatPhone } from '~/utils/phone'
@@ -30,11 +22,6 @@ const { data: summary, refresh: refreshSummary } = await useFetch<Summary>(summa
 const { data: delivery, refresh: refreshDelivery } = await useFetch<Delivery | null>(
   `${orderEndpoint}/entrega`,
 )
-const deliveryStatusLabel: Record<string, string> = {
-  em_rota: 'A caminho',
-  entregue: 'Entregue',
-  devolvida: 'Devolvida',
-}
 const receiptUrl = computed(() =>
   delivery.value?.temComprovante
     ? `${orderEndpoint}/comprovante-entrega?v=${encodeURIComponent(delivery.value.comprovanteEm ?? '')}`
@@ -92,16 +79,61 @@ async function conference() {
     busy.value = false
   }
 }
-async function markSubstituteMissing(itemId: number) {
+/** RF-P12: faltou o item e também o substituto escolhido; vira reembolso e o cliente é avisado. */
+const substituteMessage = ref<{ itemId: number; tone: 'success' | 'danger'; text: string }>()
+async function markSubstituteMissing(itemId: number, itemName?: string) {
   busy.value = true
+  substituteMessage.value = undefined
   try {
     summary.value = await $fetch<Summary>(`${orderEndpoint}/itens/${itemId}/substituto-em-falta`, {
       method: 'POST',
     })
     await refresh()
+    substituteMessage.value = {
+      itemId,
+      tone: 'success',
+      text: `${itemName ?? 'Item'} sem substituto: vai ser reembolsado e o total foi recalculado.`,
+    }
+    atualizarAvisos()
+  } catch (error) {
+    substituteMessage.value = {
+      itemId,
+      tone: 'danger',
+      text: errorMessage(error, 'Não foi possível marcar o substituto em falta. Tente de novo.'),
+    }
   } finally {
     busy.value = false
   }
+}
+
+/** RF-A14: o app do entregador falhou; a loja conclui ou libera e fica registrado quem foi. */
+const deliveryError = ref('')
+async function deliveryAction(path: string, body: Record<string, string>, fallback: string) {
+  busy.value = true
+  deliveryError.value = ''
+  try {
+    order.value = await $fetch<Order>(`${orderEndpoint}/${path}`, { method: 'POST', body })
+    await Promise.all([refreshDelivery(), refreshSummary()])
+    atualizarAvisos()
+  } catch (error) {
+    deliveryError.value = errorMessage(error, fallback)
+  } finally {
+    busy.value = false
+  }
+}
+function deliverByStore(note: string) {
+  return deliveryAction(
+    'concluir-entrega',
+    note ? { observacao: note } : {},
+    'Não foi possível marcar como entregue. Tente de novo.',
+  )
+}
+function releaseDelivery(reason: string) {
+  return deliveryAction(
+    'liberar-entrega',
+    reason ? { motivo: reason } : {},
+    'Não foi possível liberar o pedido. Tente de novo.',
+  )
 }
 const avisos = ref<{ refresh: () => Promise<void> }>()
 /** Os avisos saem em segundo plano, logo depois da mudança: confere de novo em instantes. */
@@ -176,47 +208,16 @@ function openWhatsApp() {
             <UiBadge>{{ orderStatusLabel(order.status) }}</UiBadge>
           </div></UiCard
         >
-        <UiCard v-if="delivery" class="space-y-4"
-          ><div class="flex flex-wrap items-start justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <BikeIcon :size="18" />
-              <div>
-                <strong>{{ delivery.entregadorNome ?? 'Entregador' }}</strong>
-                <p v-if="delivery.iniciadaEm" class="text-sm text-[var(--color-muted)]">
-                  Saiu às {{ formatDateTime(delivery.iniciadaEm) }}
-                </p>
-              </div>
-            </div>
-            <UiBadge>{{ deliveryStatusLabel[delivery.status ?? ''] ?? delivery.status }}</UiBadge>
-          </div>
-          <StoreTracking v-if="delivery.status === 'em_rota'" :order-id="id" />
-          <section aria-labelledby="comprovante-titulo" class="space-y-2">
-            <h2 id="comprovante-titulo" class="flex items-center gap-2 font-bold">
-              <ReceiptIcon :size="16" />Comprovante de pagamento
-            </h2>
-            <a
-              v-if="receiptUrl"
-              :href="receiptUrl"
-              target="_blank"
-              rel="noopener"
-              class="block w-fit rounded-xl border border-[var(--color-border)] p-1 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
-              ><img
-                :src="receiptUrl"
-                alt="Foto do comprovante de pagamento enviada pelo entregador"
-                class="max-h-72 rounded-lg object-contain"
-                loading="lazy"
-            /></a>
-            <p
-              v-if="receiptUrl && delivery.comprovanteEm"
-              class="text-sm text-[var(--color-muted)]"
-            >
-              Enviado em {{ formatDateTime(delivery.comprovanteEm) }} · toque para ampliar
-            </p>
-            <p v-else-if="!receiptUrl" class="text-sm text-[var(--color-muted)]">
-              O entregador não enviou comprovante. É opcional.
-            </p>
-          </section></UiCard
-        >
+        <DeliveryCard
+          v-if="delivery"
+          :delivery="delivery"
+          :order-id="id"
+          :receipt-url="receiptUrl"
+          :busy="busy"
+          :error="deliveryError"
+          @deliver="deliverByStore"
+          @release="releaseDelivery"
+        />
         <h2 class="font-[var(--font-display)] text-xl font-bold">Itens do pedido</h2>
         <UiCard v-for="item in order.itens" :key="item.id" class="space-y-3"
           ><div class="flex justify-between gap-4">
@@ -262,9 +263,23 @@ function openWhatsApp() {
             v-if="item.id && item.substitutoProdutoId && decisions[item.id] === 'FALTOU'"
             size="sm"
             variant="outline"
-            @click="markSubstituteMissing(item.id)"
-            >Substituto também faltou</UiButton
-          ></UiCard
+            :disabled="busy"
+            data-testid="substituto-em-falta"
+            @click="markSubstituteMissing(item.id, item.nomeProduto)"
+            >Substituto também em falta</UiButton
+          >
+          <p
+            v-if="substituteMessage && substituteMessage.itemId === item.id"
+            :role="substituteMessage.tone === 'danger' ? 'alert' : 'status'"
+            class="text-sm"
+            :class="
+              substituteMessage.tone === 'danger'
+                ? 'text-[var(--color-danger)]'
+                : 'text-[var(--color-success)]'
+            "
+          >
+            {{ substituteMessage.text }}
+          </p></UiCard
         ><label class="block font-bold"
           >Instruções da separação<UiTextarea
             v-model="instructions"

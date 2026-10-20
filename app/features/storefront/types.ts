@@ -19,7 +19,8 @@ export interface StoreInfo {
 }
 
 export interface CatalogPayload {
-  store: { empresa: StoreInfo; abertaAgora: boolean }
+  /** Fechada, `proximaAbertura` diz quando abre de novo (no fuso da loja). */
+  store: { empresa: StoreInfo; abertaAgora: boolean; proximaAbertura?: string }
   categories: Category[]
   products: Product[]
   payments: PaymentMethod[]

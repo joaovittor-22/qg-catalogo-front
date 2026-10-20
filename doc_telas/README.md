@@ -4,16 +4,16 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
-- [Cliente (cardápio e pedido)](#cliente) — 23 prints
-- [Site e admin da loja (lojista)](#admin) — 82 prints
+- [Cliente (cardápio e pedido)](#cliente) — 25 prints
+- [Site e admin da loja (lojista)](#admin) — 92 prints
 - [Super admin (plataforma)](#superadmin) — 25 prints
-- [App do entregador (Android)](#entregador) — 22 prints
+- [App do entregador (Android)](#entregador) — 31 prints
 
 <a id="cliente"></a>
 
 ## Cliente (cardápio e pedido)
 
-Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional e aviso de privacidade), acompanhamento e rastreio do pedido no mapa. Prints de celular, com um do cardápio no desktop.
+Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional e aviso de privacidade), acompanhamento e rastreio do pedido no mapa, e a loja fechada dizendo quando abre. Prints de celular, com um do cardápio no desktop.
 
 ### Cardapio
 
@@ -107,11 +107,19 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 
 ![Loja indisponivel](cliente/23-loja-indisponivel.png)
 
+### Cardapio loja fechada
+
+![Cardapio loja fechada](cliente/24-cardapio-loja-fechada.png)
+
+### Checkout loja fechada
+
+![Checkout loja fechada](cliente/25-checkout-loja-fechada.png)
+
 <a id="admin"></a>
 
 ## Site e admin da loja (lojista)
 
-Página inicial com os planos, entrada (com limite de tentativas), recuperação de senha, cadastro do lojista, termos e privacidade, pedidos (com os avisos enviados ao cliente), produtos, categorias, importação do catálogo, empresa (com os avisos ao cliente por e-mail e WhatsApp), entrega, entregadores, pagamentos do plano, painel do atendente (entrada com o código da empresa, sem plano e sem cadastro de atendentes), cadastro de atendentes, rastreio da entrega no pedido e o aviso do limite do plano grátis (25 pedidos confirmados por mês).
+Página inicial com os planos, entrada (com limite de tentativas), recuperação de senha, cadastro do lojista, termos e privacidade, pedidos (com os avisos enviados ao cliente), produtos, categorias, importação do catálogo, empresa (com os avisos ao cliente por e-mail e WhatsApp), entrega, entregadores, pagamentos do plano, painel do atendente (entrada com o código da empresa, sem plano e sem cadastro de atendentes), cadastro de atendentes, rastreio da entrega no pedido, o aviso do limite do plano grátis (25 pedidos confirmados por mês), a entrega no detalhe do pedido (devolução com motivo, marcar como entregue e liberar para outro entregador, com quem fez), o substituto também em falta, a confirmação pelo link da mensagem e o fuso horário da loja.
 
 ### Site pagina inicial
 
@@ -441,6 +449,46 @@ Página inicial com os planos, entrada (com limite de tentativas), recuperação
 
 ![Pagamento renovacao pix](admin/82-pagamento-renovacao-pix.png)
 
+### Pedido entrega acoes da loja
+
+![Pedido entrega acoes da loja](admin/83-pedido-entrega-acoes-da-loja.png)
+
+### Pedido marcar entregue dialogo
+
+![Pedido marcar entregue dialogo](admin/84-pedido-marcar-entregue-dialogo.png)
+
+### Pedido liberar entrega dialogo
+
+![Pedido liberar entrega dialogo](admin/85-pedido-liberar-entrega-dialogo.png)
+
+### Pedido entrega liberada pela loja
+
+![Pedido entrega liberada pela loja](admin/86-pedido-entrega-liberada-pela-loja.png)
+
+### Pedido entrega devolvida pelo entregador
+
+![Pedido entrega devolvida pelo entregador](admin/87-pedido-entrega-devolvida-pelo-entregador.png)
+
+### Pedido entregue pela loja
+
+![Pedido entregue pela loja](admin/88-pedido-entregue-pela-loja.png)
+
+### Pedido substituto em falta
+
+![Pedido substituto em falta](admin/89-pedido-substituto-em-falta.png)
+
+### Pedido confirmar pelo link
+
+![Pedido confirmar pelo link](admin/90-pedido-confirmar-pelo-link.png)
+
+### Empresa fuso horario
+
+![Empresa fuso horario](admin/91-empresa-fuso-horario.png)
+
+### Cadastro fuso horario
+
+![Cadastro fuso horario](admin/92-cadastro-fuso-horario.png)
+
 <a id="superadmin"></a>
 
 ## Super admin (plataforma)
@@ -551,7 +599,7 @@ Administração da plataforma: números, lojas, catálogo global, termos e priva
 
 ## App do entregador (Android)
 
-App Flutter no emulador, falando com a API local: aceite dos termos no login, fila, entrega em andamento, diálogos de concluir e devolver, conta e exclusão da conta.
+App Flutter no emulador, falando com a API local: aceite dos termos no login, fila, entrega em andamento, diálogos de concluir e devolver, conta e exclusão da conta, o uso sem internet (fila e corrida guardadas, conclusão guardada e enviada quando a rede volta), o motivo obrigatório na devolução, a observação na conclusão e o aviso de pedido já pego.
 
 ### Login primeiro acesso
 
@@ -640,3 +688,39 @@ App Flutter no emulador, falando com a API local: aceite dos termos no login, fi
 ### Login depois de excluir a conta
 
 ![Login depois de excluir a conta](entregador/22-login-depois-de-excluir-a-conta.png)
+
+### Fila sem internet lista guardada
+
+![Fila sem internet lista guardada](entregador/23-fila-sem-internet-lista-guardada.png)
+
+### Iniciar rota sem internet
+
+![Iniciar rota sem internet](entregador/24-iniciar-rota-sem-internet.png)
+
+### Fila entrega concluida sem internet
+
+![Fila entrega concluida sem internet](entregador/25-fila-entrega-concluida-sem-internet.png)
+
+### Sair sem enviar dialogo
+
+![Sair sem enviar dialogo](entregador/26-sair-sem-enviar-dialogo.png)
+
+### Fila acoes enviadas
+
+![Fila acoes enviadas](entregador/27-fila-acoes-enviadas.png)
+
+### Corrida aberta sem internet
+
+![Corrida aberta sem internet](entregador/28-corrida-aberta-sem-internet.png)
+
+### Devolver motivo obrigatorio dialogo
+
+![Devolver motivo obrigatorio dialogo](entregador/29-devolver-motivo-obrigatorio-dialogo.png)
+
+### Concluir com observacao dialogo
+
+![Concluir com observacao dialogo](entregador/30-concluir-com-observacao-dialogo.png)
+
+### Fila pedido ja pego
+
+![Fila pedido ja pego](entregador/31-fila-pedido-ja-pego.png)

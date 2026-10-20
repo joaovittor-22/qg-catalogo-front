@@ -1,3 +1,4 @@
+import { timezoneForUf } from '../../app/features/company/timezones'
 import { describe, expect, it } from 'vitest'
 import { formatCnpj, formatCpf } from '../../app/features/billing/utils/documents'
 import {
@@ -29,6 +30,7 @@ function valid(): SignupForm {
     senha: 'senha12345',
     confirmarSenha: 'senha12345',
     aceitaTermos: true,
+    fuso: 'America/Sao_Paulo',
   }
 }
 
@@ -151,5 +153,21 @@ describe('corpo enviado à API', () => {
     expect(body.razaoSocial).toBeUndefined()
     expect(body.complemento).toBeUndefined()
     expect(body).not.toHaveProperty('confirmarSenha')
+  })
+})
+
+describe('fuso horário da loja no cadastro', () => {
+  it('nasce no horário de Brasília e vai para o corpo do cadastro', () => {
+    expect(emptySignupForm().fuso).toBe('America/Sao_Paulo')
+    expect(toSignupRequest(valid(), { termosVersao: 3, privacidadeVersao: 2 }).fuso).toBe(
+      'America/Sao_Paulo',
+    )
+  })
+
+  it('sugere o fuso pelo estado do endereço', () => {
+    expect(timezoneForUf('am')).toBe('America/Manaus')
+    expect(timezoneForUf('AC')).toBe('America/Rio_Branco')
+    expect(timezoneForUf('GO')).toBe('America/Sao_Paulo')
+    expect(timezoneForUf('')).toBe('America/Sao_Paulo')
   })
 })
