@@ -11,12 +11,12 @@ import {
 } from './support'
 
 /**
- * Produto que a loja não troca (ex.: salgados da padaria): o lojista liga "Só reembolso se faltar"
+ * Produto que a loja não troca (ex.: salgados da padaria): o lojista liga "Sem substituto se faltar"
  * e, no checkout, o cliente não vê substituto nem similar para ele.
  */
 test.skip(semBack, 'precisa do back local (E2E_API_URL)')
 
-test('produto só com reembolso: o lojista liga e o cliente não escolhe substituto nem similar', async ({
+test('produto sem substituto: o lojista liga e o cliente não escolhe substituto nem similar', async ({
   page,
   request,
   browser,
@@ -30,7 +30,7 @@ test('produto só com reembolso: o lojista liga e o cliente não escolhe substit
   await entrar(page, loja.email)
   await abrir(page, '/admin/produtos')
   await page.getByRole('link', { name: 'Salgados Sortidos 500g' }).click()
-  const regra = page.getByRole('switch', { name: /Só reembolso se faltar/ })
+  const regra = page.getByRole('switch', { name: /Sem substituto se faltar/ })
   await expect(regra).not.toBeChecked()
   await regra.click()
   await apertar(page.getByRole('button', { name: 'Salvar produto' }))
@@ -64,7 +64,7 @@ test('produto só com reembolso: o lojista liga e o cliente não escolhe substit
   await expect(falta(/Salgados/).getByRole('radio')).toBeChecked()
   await expect(falta(/Salgados/)).toContainText('Este item não tem substituto')
 
-  // "Em todos" vale para os outros; este continua no reembolso.
+  // "Em todos" vale para os outros; este continua sem substituto.
   await cliente.getByRole('button', { name: 'Similar em todos' }).click()
   await expect(falta(/Arroz/).getByLabel('Produto similar, de qualquer marca')).toBeChecked()
   await expect(falta(/Salgados/).getByRole('radio')).toBeChecked()
@@ -74,6 +74,6 @@ test('produto só com reembolso: o lojista liga e o cliente não escolhe substit
   await expect(cliente).toHaveURL(new RegExp(`/${loja.slug}/pedido/[A-Z0-9]{6}`))
   const texto = new URL((await janelasAbertas(cliente))[0] ?? '').searchParams.get('text') ?? ''
   const salgados = texto.slice(texto.indexOf('Salgados Sortidos'))
-  expect(salgados.split('\n')[1]).toMatch(/Se faltar: reembolsar/)
+  expect(salgados.split('\n')[1]).toMatch(/Se faltar: retirar da lista/)
   await aparelho.close()
 })

@@ -86,7 +86,7 @@ function add(event?: MouseEvent) {
         class="mt-3 text-sm text-[var(--color-muted)]"
         data-testid="so-reembolso"
       >
-        Este item não tem substituto: se faltar, o valor é reembolsado.
+        Este item não tem substituto: se faltar, é retirado da lista.
       </p>
     </div>
     <fieldset v-if="product.adicionais?.length" class="border-t border-[var(--color-border)] py-5">

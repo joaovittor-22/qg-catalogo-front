@@ -83,6 +83,10 @@ test('loja pública: o cliente confirma ou troca o WhatsApp da loja e a lista va
   const mensagem = new URL(abertas[0] ?? '').searchParams.get('text') ?? ''
   expect(mensagem).toContain(numero)
   expect(mensagem).toContain('1x Arroz Tipo 1 5kg')
+  // Quem recebe a lista é de fora: sem link do painel, só o de conferência.
+  expect(mensagem).not.toMatch(/painel|\/p\//)
+  expect(mensagem).toContain(`/${loja.slug}/conferencia/${numero}`)
+  expect(mensagem).toContain('Se faltar: retirar da lista')
 
   // O acompanhamento reabre a mensagem para o mesmo número.
   await expect(page.getByRole('link', { name: 'Enviar pelo WhatsApp' })).toHaveAttribute(

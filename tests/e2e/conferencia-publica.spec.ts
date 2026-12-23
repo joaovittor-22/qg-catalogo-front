@@ -114,7 +114,7 @@ test('quem recebeu a lista confere sem login, responde no WhatsApp e reaproveita
   const faltaCafe = page
     .getByRole('article')
     .filter({ has: page.getByRole('heading', { name: /Café 500g/ }) })
-  await faltaCafe.getByText('Reembolsar este item').click()
+  await faltaCafe.getByText('Retirar da lista').click()
   await page
     .getByRole('article')
     .filter({ has: page.getByRole('heading', { name: /Sabão Líquido 1L/ }) })
@@ -139,7 +139,7 @@ test('quem recebeu a lista confere sem login, responde no WhatsApp e reaproveita
   await abrir(conferente, recebida.caminho)
   await expect(conferente.getByText('0 de 3 conferidos')).toBeVisible()
   await expect(conferente.getByText('Juliana Cliente')).toBeVisible()
-  // O café tem reembolso como segunda opção: só dá para encontrar ou não encontrar.
+  // O café não tem segunda opção: só dá para encontrar ou não encontrar.
   await expect(cartao(conferente, '1× Café 500g').getByRole('radio')).toHaveCount(2)
   await expect(cartao(conferente, '1× Arroz Tipo 1 5kg').getByRole('radio')).toHaveCount(3)
 
@@ -164,7 +164,7 @@ test('quem recebeu a lista confere sem login, responde no WhatsApp e reaproveita
   expect(resposta.pathname).toBe('/5562981112222')
   const texto = resposta.searchParams.get('text') ?? ''
   expect(texto).toContain('1x Arroz Tipo 1 5kg -> Arroz integral 1kg — R$ 13,50')
-  expect(texto).toContain('*Nao encontrados (reembolso)*\n• 1x Café 500g')
+  expect(texto).toContain('*Não encontrados (não incluídos no total)*\n• 1x Café 500g')
   expect(texto).toContain('*Trocados por produto similar*\n• 1x Sabão Líquido 1L')
   expect(texto).toContain('*Total dos itens com preco: R$ 13,50*')
 

@@ -81,7 +81,7 @@ async function conference() {
     busy.value = false
   }
 }
-/** RF-P12: faltou o item e também o substituto escolhido; vira reembolso e o cliente é avisado. */
+/** RF-P12: faltou o item e também o substituto escolhido; sai do total e o cliente é avisado. */
 const substituteMessage = ref<{ itemId: number; tone: 'success' | 'danger'; text: string }>()
 async function markSubstituteMissing(itemId: number, itemName?: string) {
   busy.value = true
@@ -94,7 +94,7 @@ async function markSubstituteMissing(itemId: number, itemName?: string) {
     substituteMessage.value = {
       itemId,
       tone: 'success',
-      text: `${itemName ?? 'Item'} sem substituto: vai ser reembolsado e o total foi recalculado.`,
+      text: `${itemName ?? 'Item'} sem substituto: não é incluído no total, que foi recalculado.`,
     }
     atualizarAvisos()
   } catch (error) {

@@ -610,7 +610,7 @@ async function handleBack() {
         ><UiButton size="sm" variant="outline" @click="cart.setAllPreferences('similar')"
           >Similar em todos</UiButton
         ><UiButton size="sm" variant="outline" @click="cart.setAllPreferences('reembolsar')"
-          >Reembolsar todos</UiButton
+          >Retirar os que faltarem</UiButton
         >
       </div>
       <ShoppingBagLoader
@@ -644,7 +644,9 @@ async function handleBack() {
           </div>
           <p class="mt-1 text-xs text-[var(--color-muted)]">
             Se faltar:
-            {{ describePreference(line.missingPreference, line.substituteName) }}
+            {{
+              describePreference(line.missingPreference, line.substituteName, 'retirar da lista')
+            }}
           </p>
         </div></UiCard
       ><UiCard

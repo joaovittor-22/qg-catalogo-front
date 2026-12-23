@@ -175,9 +175,9 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 
 ![Cardapio busca por tipo](cliente/40-cardapio-busca-por-tipo.png)
 
-### Checkout so reembolso
+### Checkout sem substituto
 
-![Checkout so reembolso](cliente/41-checkout-so-reembolso.png)
+![Checkout sem substituto](cliente/41-checkout-sem-substituto.png)
 
 ### Cardapio categoria ver mais
 
@@ -597,9 +597,9 @@ Página inicial com os planos, entrada em dois passos (senha e código por e-mai
 
 ![Pedido similar em falta](admin/97-pedido-similar-em-falta.png)
 
-### Produto so reembolso
+### Produto sem substituto
 
-![Produto so reembolso](admin/98-produto-so-reembolso.png)
+![Produto sem substituto](admin/98-produto-sem-substituto.png)
 
 ### Pagina inicial secoes
 

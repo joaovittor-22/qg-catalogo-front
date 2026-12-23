@@ -160,7 +160,7 @@ test('loja cancela o pedido com motivo e o cliente vê o motivo', async ({
   await cliente.close()
 })
 
-test('conferência: o item faltou e o substituto também; vira reembolso e o total cai', async ({
+test('conferência: o item faltou e o substituto também; o item sai do total', async ({
   page,
   request,
 }) => {
@@ -207,12 +207,12 @@ test('conferência: o item faltou e o substituto também; vira reembolso e o tot
   await apertar(botao)
   await expect(
     page.getByText(
-      'Café Torrado 500g sem substituto: vai ser reembolsado e o total foi recalculado.',
+      'Café Torrado 500g sem substituto: não é incluído no total, que foi recalculado.',
     ),
   ).toBeVisible()
-  // Sem substituto, o botão some e o item passa a reembolso.
+  // Sem substituto, o botão some e o item sai do total.
   await expect(botao).toHaveCount(0)
-  await expect(page.getByText('Se faltar: reembolsar').first()).toBeVisible()
+  await expect(page.getByText('Se faltar: o item não é incluído no total').first()).toBeVisible()
   const total = async () =>
     (
       await chamar<{ totalAjustado: number }>(
@@ -225,7 +225,7 @@ test('conferência: o item faltou e o substituto também; vira reembolso e o tot
     ).totalAjustado
   expect(await total()).toBe(40)
 
-  // Faltou o sabão: vai um parecido pelo mesmo valor. Sem nenhum parecido, vira reembolso.
+  // Faltou o sabão: vai um parecido pelo mesmo valor. Sem nenhum parecido, o item sai do total.
   await expect(page.getByText('Se faltar: produto similar, de qualquer marca')).toBeVisible()
   await apertar(page.getByRole('button', { name: 'Faltou' }).nth(1))
   await expect(botao).toHaveText('Similar também em falta')

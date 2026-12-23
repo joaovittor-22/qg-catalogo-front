@@ -29,7 +29,11 @@ const options = computed(() => {
       label: 'Encontrado um similar',
       hint: 'Um parecido, de qualquer marca',
     })
-  list.push({ value: 'nao_encontrado', label: 'Não encontrado', hint: 'O cliente é reembolsado' })
+  list.push({
+    value: 'nao_encontrado',
+    label: 'Não encontrado',
+    hint: 'O item não é incluído no total',
+  })
   return list
 })
 

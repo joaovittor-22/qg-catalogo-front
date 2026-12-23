@@ -82,11 +82,11 @@ function chooseSubstitute(substitute: Substitute) {
         :checked="line.missingPreference === 'reembolsar'"
         @change="choose('reembolsar')"
       /><span
-        ><strong>Reembolsar este item</strong
+        ><strong>Retirar da lista</strong
         ><span class="block text-xs text-[var(--color-muted)]">{{
           line.refundOnly
-            ? 'Este item não tem substituto. O valor será retirado do total final'
-            : 'O valor será retirado do total final'
+            ? 'Este item não tem substituto. Se faltar, não é incluído no total'
+            : 'Se faltar, o item não é incluído no total'
         }}</span></span
       ></label
     >

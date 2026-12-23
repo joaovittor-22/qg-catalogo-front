@@ -145,8 +145,9 @@ function addExtra() {
         <label
           class="flex items-center justify-between gap-3 rounded-xl bg-[var(--color-surface-muted)] p-3 font-bold"
           ><span
-            >Só reembolso se faltar<span class="block text-xs font-normal text-[var(--color-muted)]"
-              >O cliente não escolhe substituto nem similar</span
+            >Sem substituto se faltar<span
+              class="block text-xs font-normal text-[var(--color-muted)]"
+              >Se faltar, o item não é incluído no total</span
             ></span
           ><UiSwitch v-model="form.soReembolso"
         /></label>
