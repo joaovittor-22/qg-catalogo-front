@@ -29,6 +29,9 @@ test('a loja pública avisa que não vende, do cardápio à revisão', async ({ 
   const duvida = page.getByRole('button', { name: /^Sobre o preço de / }).first()
   const dica = page.getByTestId('dica-preco')
   await expect(duvida).toBeVisible()
+  // Não vende nem entrega: sem horário e sem prazo no topo.
+  await expect(page.getByText('Aberto agora')).toHaveCount(0)
+  await expect(page.getByText(/\d+–\d+\s*min/)).toHaveCount(0)
   await expect(aviso).toHaveCount(0)
   await expect(dica).toHaveCount(0)
   // Tocar no "i" mostra a dica sem abrir o produto; tocar de novo ou Esc fecha.
@@ -86,6 +89,7 @@ test('super admin muda o tipo pela tela: os avisos aparecem na pública e somem 
     await abrir(cliente, `/${loja.slug}`)
     await expect(cliente.getByRole('heading', { name: 'Escolha seus produtos' })).toBeVisible()
     await expect(cliente.getByRole('button', { name: /^Sobre o preço de / })).toHaveCount(quantos)
+    await expect(cliente.getByText('Aberto agora')).toHaveCount(quantos ? 0 : 1)
     await abrir(cliente, `/${loja.slug}/produto/${arroz}`)
     await expect(cliente.getByRole('heading', { name: 'Arroz Tipo 1 5kg' }).first()).toBeVisible()
     await expect(cliente.getByTestId('aviso-loja-referencia')).toHaveCount(quantos)

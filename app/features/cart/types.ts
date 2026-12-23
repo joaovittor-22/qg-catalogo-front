@@ -4,7 +4,8 @@ export interface CartAddition {
   price: number
 }
 
-export type MissingPreference = 'substituir' | 'reembolsar'
+/** Item em falta: um produto certo, um parecido de qualquer marca ou reembolso. */
+export type MissingPreference = 'substituir' | 'similar' | 'reembolsar'
 
 export interface CartLine {
   lineId: string

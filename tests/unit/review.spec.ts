@@ -59,6 +59,16 @@ describe('conferência', () => {
     ).toEqual({ total: 6, priced: 1, complete: false })
   })
 
+  it('o similar conta no total, mas o preço não é guardado para outro pedido', () => {
+    const aceita: ReviewItem = { ...cafe, preferenciaFalta: 'similar' }
+    expect(reviewTotal([aceita], { 2: { status: 'similar', price: 8 } }).total).toBe(8)
+    expect(foundProductId(aceita, { status: 'similar' })).toBeUndefined()
+    saveReviewDraft('loja', 'K7M2P9', { 2: { status: 'similar', price: 8 } })
+    expect(readReviewDraft('loja', 'K7M2P9', [aceita])[2]?.status).toBe('similar')
+    // O cliente mudou para reembolso: a marcação antiga não vale mais.
+    expect(readReviewDraft('loja', 'K7M2P9', [cafe])).toEqual({})
+  })
+
   it('o preço é do produto encontrado: o pedido ou o substituto', () => {
     expect(foundProductId(arroz, { status: 'encontrado' })).toBe(10)
     expect(foundProductId(arroz, { status: 'substituto' })).toBe(11)

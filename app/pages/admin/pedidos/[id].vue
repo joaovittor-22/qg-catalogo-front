@@ -3,6 +3,7 @@ import { ArrowLeftIcon, CheckIcon, MessageCircleIcon, PhoneIcon, XCircleIcon } f
 import type { components } from '../../../../shared/api/generated/schema'
 import OrderNotifications from '~/features/notifications/components/OrderNotifications.vue'
 import DeliveryCard from '~/features/delivery/components/DeliveryCard.vue'
+import { describePreference } from '~/features/cart/utils/preference'
 import { errorMessage } from '~/features/billing/utils/errors'
 import { formatDateTime } from '~/utils/date'
 import { formatPhone } from '~/utils/phone'
@@ -233,8 +234,7 @@ function openWhatsApp() {
             v-if="item.preferenciaFalta"
             class="rounded-lg bg-[var(--color-surface-muted)] p-2 text-sm"
           >
-            Se faltar: {{ item.preferenciaFalta
-            }}<span v-if="item.substitutoNome"> · {{ item.substitutoNome }}</span>
+            Se faltar: {{ describePreference(item.preferenciaFalta, item.substitutoNome) }}
           </p>
           <div v-if="item.id" class="grid grid-cols-2 gap-2">
             <button
@@ -260,13 +260,21 @@ function openWhatsApp() {
             </button>
           </div>
           <UiButton
-            v-if="item.id && item.substitutoProdutoId && decisions[item.id] === 'FALTOU'"
+            v-if="
+              item.id &&
+              (item.substitutoProdutoId || item.preferenciaFalta === 'similar') &&
+              decisions[item.id] === 'FALTOU'
+            "
             size="sm"
             variant="outline"
             :disabled="busy"
             data-testid="substituto-em-falta"
             @click="markSubstituteMissing(item.id, item.nomeProduto)"
-            >Substituto também em falta</UiButton
+            >{{
+              item.preferenciaFalta === 'similar'
+                ? 'Similar também em falta'
+                : 'Substituto também em falta'
+            }}</UiButton
           >
           <p
             v-if="substituteMessage && substituteMessage.itemId === item.id"

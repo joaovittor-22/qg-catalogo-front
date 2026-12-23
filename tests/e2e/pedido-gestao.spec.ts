@@ -170,7 +170,9 @@ test('conferência: o item faltou e o substituto também; vira reembolso e o tot
   const cha = await produto(request, loja, 'Chá Mate 250g', 12)
   const arroz = await produto(request, loja, 'Arroz Tipo 1 5kg', 25)
 
-  // O cliente pediu o café e, se faltar, o chá no lugar.
+  const sabao = await produto(request, loja, 'Sabão em Pó 1kg', 15)
+
+  // O cliente pediu o café e, se faltar, o chá no lugar; o sabão aceita qualquer marca.
   const sessao = await chamar<{ token: string }>(request, 'POST', `/api/public/${loja.slug}/sessao`)
   const pedido = await chamar<{ id: number; numero: string }>(
     request,
@@ -182,6 +184,7 @@ test('conferência: o item faltou e o substituto também; vira reembolso e o tot
       formaPagamento: 'dinheiro',
       itens: [
         { produtoId: cafe, qtd: 1, preferenciaFalta: 'substituir', substitutoProdutoId: cha },
+        { produtoId: sabao, qtd: 1, preferenciaFalta: 'similar' },
         { produtoId: arroz, qtd: 1, preferenciaFalta: 'reembolsar' },
       ],
     },
@@ -210,12 +213,25 @@ test('conferência: o item faltou e o substituto também; vira reembolso e o tot
   // Sem substituto, o botão some e o item passa a reembolso.
   await expect(botao).toHaveCount(0)
   await expect(page.getByText('Se faltar: reembolsar').first()).toBeVisible()
-  const resumo = await chamar<{ totalAjustado: number }>(
-    request,
-    'GET',
-    `/api/admin/pedidos/${pedido.id}/conferencia`,
-    undefined,
-    loja.token,
-  )
-  expect(resumo.totalAjustado).toBe(25)
+  const total = async () =>
+    (
+      await chamar<{ totalAjustado: number }>(
+        request,
+        'GET',
+        `/api/admin/pedidos/${pedido.id}/conferencia`,
+        undefined,
+        loja.token,
+      )
+    ).totalAjustado
+  expect(await total()).toBe(40)
+
+  // Faltou o sabão: vai um parecido pelo mesmo valor. Sem nenhum parecido, vira reembolso.
+  await expect(page.getByText('Se faltar: produto similar, de qualquer marca')).toBeVisible()
+  await apertar(page.getByRole('button', { name: 'Faltou' }).nth(1))
+  await expect(botao).toHaveText('Similar também em falta')
+  await apertar(page.getByRole('button', { name: 'Salvar conferência' }))
+  await expect.poll(total).toBe(40)
+  await apertar(botao)
+  await expect(page.getByText('Sabão em Pó 1kg sem substituto')).toBeVisible()
+  expect(await total()).toBe(25)
 })

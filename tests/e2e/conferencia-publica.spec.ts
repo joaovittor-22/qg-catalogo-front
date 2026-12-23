@@ -67,11 +67,20 @@ test('quem recebeu a lista confere sem login, responde no WhatsApp e reaproveita
   const arroz = await produto(request, loja, 'Arroz Tipo 1 5kg', 25)
   const integral = await produto(request, loja, 'Arroz integral 1kg', 12)
   await produto(request, loja, 'Café 500g', 19)
+  await produto(request, loja, 'Sabão Líquido 1L', 15)
 
   // O cliente faz o pedido pela tela e escolhe o substituto do arroz.
   await semAbrirJanelas(page)
   await abrir(page, `/${loja.slug}`)
-  for (const nome of ['Arroz Tipo', 'Café'])
+  // A busca não liga para acento.
+  const busca = page.getByPlaceholder('O que você procura hoje?')
+  await busca.fill('sabao liquido')
+  await expect(page.getByRole('heading', { name: 'Busca por “sabao liquido”' })).toBeVisible()
+  await expect(page.getByText('1 item', { exact: true })).toBeVisible()
+  await expect(page.getByText('Sabão Líquido 1L').first()).toBeVisible()
+  await busca.fill('')
+  await expect(page.getByText('4 itens')).toBeVisible()
+  for (const nome of ['Arroz Tipo', 'Café', 'Sabão'])
     await page
       .locator(`button[aria-label^="Adicionar ${nome}"] >> visible=true`)
       .first()
@@ -87,11 +96,30 @@ test('quem recebeu a lista confere sem login, responde no WhatsApp e reaproveita
     .getByRole('article')
     .filter({ has: page.getByRole('heading', { name: /Arroz Tipo 1 5kg/ }) })
   await falta.getByText('Substituir por', { exact: true }).click()
-  await falta.getByLabel('Produto substituto').selectOption(String(integral))
+  // Sem digitar, sugere os mais parecidos; a busca não liga para acento nem para a ordem.
+  const substitutos = falta.getByRole('list', { name: 'Produtos para substituir' })
+  await expect(substitutos.getByRole('button').first()).toContainText('Arroz integral 1kg')
+  const buscaSubstituto = falta.getByLabel('Buscar substituto')
+  await buscaSubstituto.fill('liquido sabao')
+  await expect(substitutos.getByRole('button')).toHaveCount(1)
+  await expect(substitutos.getByRole('button')).toContainText('Sabão Líquido 1L')
+  await buscaSubstituto.fill('produto que não existe')
+  await falta.getByRole('button', { name: 'Aceitar similar de qualquer marca' }).click()
+  await expect(falta.getByLabel('Produto similar, de qualquer marca')).toBeChecked()
+  await falta.getByText('Substituir por', { exact: true }).click()
+  await falta.getByLabel('Buscar substituto').fill('integral')
+  await substitutos.getByRole('button', { name: /Arroz integral 1kg/ }).click()
+  await expect(falta.getByTestId('substituto-escolhido')).toContainText('Arroz integral 1kg')
+  await expect(falta.getByTestId('substituto-escolhido')).toContainText('a menos')
   const faltaCafe = page
     .getByRole('article')
     .filter({ has: page.getByRole('heading', { name: /Café 500g/ }) })
   await faltaCafe.getByText('Reembolsar este item').click()
+  await page
+    .getByRole('article')
+    .filter({ has: page.getByRole('heading', { name: /Sabão Líquido 1L/ }) })
+    .getByText('Produto similar, de qualquer marca')
+    .click()
   await apertar(page.getByRole('button', { name: 'Revisar pedido' }))
   await apertar(page.getByRole('button', { name: 'Criar pedido e abrir WhatsApp' }))
   await expect(page).toHaveURL(new RegExp(`/${loja.slug}/pedido/[A-Z0-9]{6}`))
@@ -100,6 +128,7 @@ test('quem recebeu a lista confere sem login, responde no WhatsApp e reaproveita
   const recebida = lerMensagem((await janelasAbertas(page))[0] ?? '')
   expect(recebida.texto).toContain('1x Arroz Tipo 1 5kg')
   expect(recebida.texto).toContain('Se faltar: substituir por Arroz integral 1kg')
+  expect(recebida.texto).toContain('Se faltar: trocar por produto similar, de qualquer marca')
   expect(recebida.texto).not.toMatch(/R\$|Subtotal|Total/)
   expect(recebida.caminho).toMatch(new RegExp(`^/${loja.slug}/conferencia/[A-Z0-9]{6}\\?c=`))
 
@@ -108,7 +137,7 @@ test('quem recebeu a lista confere sem login, responde no WhatsApp e reaproveita
   const conferente = await aparelho.newPage()
   await semSairParaOWhatsApp(conferente)
   await abrir(conferente, recebida.caminho)
-  await expect(conferente.getByText('0 de 2 conferidos')).toBeVisible()
+  await expect(conferente.getByText('0 de 3 conferidos')).toBeVisible()
   await expect(conferente.getByText('Juliana Cliente')).toBeVisible()
   // O café tem reembolso como segunda opção: só dá para encontrar ou não encontrar.
   await expect(cartao(conferente, '1× Café 500g').getByRole('radio')).toHaveCount(2)
@@ -116,17 +145,18 @@ test('quem recebeu a lista confere sem login, responde no WhatsApp e reaproveita
 
   const responder = conferente.getByRole('button', { name: 'Responder no WhatsApp' })
   await apertar(responder)
-  await expect(conferente.getByText('Falta marcar 2 itens.')).toBeVisible()
+  await expect(conferente.getByText('Falta marcar 3 itens.')).toBeVisible()
 
   await cartao(conferente, '1× Arroz Tipo 1 5kg').getByText('Encontrado o substituto').click()
   await conferente.getByLabel('Preço de cada (opcional)').fill('1350')
   await cartao(conferente, '1× Café 500g').getByText('Não encontrado').click()
+  await cartao(conferente, '1× Sabão Líquido 1L').getByText('Encontrado um similar').click()
   await expect(conferente.getByTestId('conferencia-total')).toContainText('13,50')
 
   // Sair e voltar não perde o que já foi marcado.
   await abrir(conferente, recebida.caminho)
-  await expect(conferente.getByText('2 de 2 conferidos')).toBeVisible()
-  await expect(conferente.getByLabel('Preço de cada (opcional)')).toHaveValue(/13,50/)
+  await expect(conferente.getByText('3 de 3 conferidos')).toBeVisible()
+  await expect(conferente.getByLabel('Preço de cada (opcional)').first()).toHaveValue(/13,50/)
 
   await apertar(responder)
   await conferente.waitForURL('https://wa.me/**')
@@ -135,7 +165,8 @@ test('quem recebeu a lista confere sem login, responde no WhatsApp e reaproveita
   const texto = resposta.searchParams.get('text') ?? ''
   expect(texto).toContain('1x Arroz Tipo 1 5kg -> Arroz integral 1kg — R$ 13,50')
   expect(texto).toContain('*Nao encontrados (reembolso)*\n• 1x Café 500g')
-  expect(texto).toContain('*Total dos itens: R$ 13,50*')
+  expect(texto).toContain('*Trocados por produto similar*\n• 1x Sabão Líquido 1L')
+  expect(texto).toContain('*Total dos itens com preco: R$ 13,50*')
 
   // Próximo pedido do dia no mesmo aparelho: o preço informado é sugerido.
   const segundo = lerMensagem(

@@ -40,6 +40,10 @@ withDefaults(defineProps<{ label?: string; placeholder?: string }>(), {
     box-shadow var(--duration-fast),
     transform var(--duration-fast);
 }
+/* O Chrome e o Safari põem um X próprio; o nosso já limpa a busca. */
+.search-shell :deep(input::-webkit-search-cancel-button) {
+  display: none;
+}
 .search-shell :deep(input:focus) {
   border-color: var(--color-primary);
   box-shadow:

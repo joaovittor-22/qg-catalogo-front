@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatCurrency } from '~/utils/currency'
+import { describePreference } from '../../cart/utils/preference'
 import { isFound, type Mark, type ReviewItem, type ReviewStatus } from '../utils/review'
 
 const props = defineProps<{
@@ -22,6 +23,12 @@ const options = computed(() => {
       label: 'Encontrado o substituto',
       hint: props.item.substitutoNome,
     })
+  if (props.item.preferenciaFalta === 'similar')
+    list.push({
+      value: 'similar',
+      label: 'Encontrado um similar',
+      hint: 'Um parecido, de qualquer marca',
+    })
   list.push({ value: 'nao_encontrado', label: 'Não encontrado', hint: 'O cliente é reembolsado' })
   return list
 })
@@ -42,7 +49,7 @@ function choose(status: ReviewStatus) {
       <p v-if="item.observacao" class="mt-1 break-words text-sm">Obs.: {{ item.observacao }}</p>
       <p class="mt-1 text-sm text-[var(--color-muted)]">
         Se faltar:
-        {{ item.substitutoNome ? `trocar por ${item.substitutoNome}` : 'reembolsar' }}
+        {{ describePreference(item.preferenciaFalta, item.substitutoNome) }}
       </p>
       <label
         v-for="option in options"

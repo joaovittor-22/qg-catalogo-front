@@ -1,19 +1,19 @@
 import type { components } from '../../../../shared/api/generated/schema'
 
 export type ReviewItem = components['schemas']['ItemParaConferir']
-export type ReviewStatus = 'encontrado' | 'substituto' | 'nao_encontrado'
+export type ReviewStatus = 'encontrado' | 'substituto' | 'similar' | 'nao_encontrado'
 export interface Mark {
   status?: ReviewStatus
   price?: number
 }
 export type Marks = Record<number, Mark>
 
-const STATUSES: ReviewStatus[] = ['encontrado', 'substituto', 'nao_encontrado']
+const STATUSES: ReviewStatus[] = ['encontrado', 'substituto', 'similar', 'nao_encontrado']
 
 export const isFound = (mark?: Mark) =>
-  mark?.status === 'encontrado' || mark?.status === 'substituto'
+  mark?.status !== undefined && mark.status !== 'nao_encontrado'
 
-/** O produto que vai para o cliente: o pedido ou o substituto que ele escolheu. */
+/** O produto que vai para o cliente. Do similar não se sabe qual foi: o preço não é guardado. */
 export function foundProductId(item: ReviewItem, mark?: Mark): number | undefined {
   if (mark?.status === 'encontrado') return item.produtoId
   return mark?.status === 'substituto' ? item.substitutoProdutoId : undefined
@@ -66,6 +66,7 @@ export function readReviewDraft(slug: string, orderNumber: string, items: Review
     const mark = item.id === undefined ? undefined : saved[item.id]
     if (!mark?.status || !STATUSES.includes(mark.status)) continue
     if (mark.status === 'substituto' && !item.substitutoNome) continue
+    if (mark.status === 'similar' && item.preferenciaFalta !== 'similar') continue
     marks[item.id as number] = {
       status: mark.status,
       price: typeof mark.price === 'number' && mark.price > 0 ? mark.price : undefined,

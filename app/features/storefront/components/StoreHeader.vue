@@ -3,7 +3,13 @@ import { Clock3Icon, StoreIcon } from '@lucide/vue'
 import type { StoreInfo } from '../types'
 import { formatNextOpening } from '~/utils/date'
 
-const props = defineProps<{ store: StoreInfo; open: boolean; nextOpening?: string }>()
+const props = defineProps<{
+  store: StoreInfo
+  open: boolean
+  nextOpening?: string
+  /** Loja pública não vende nem entrega: sem horário e sem prazo. */
+  hideStatus?: boolean
+}>()
 const opensAt = computed(() => (props.nextOpening ? formatNextOpening(props.nextOpening) : ''))
 </script>
 
@@ -25,7 +31,7 @@ const opensAt = computed(() => (props.nextOpening ? formatNextOpening(props.next
         <p class="truncate font-[var(--font-display)] text-2xl font-extrabold tracking-[-.025em]">
           {{ store.nomeFantasia }}
         </p>
-        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+        <div v-if="!hideStatus" class="mt-2 flex flex-wrap items-center gap-2 text-xs">
           <span class="status-chip" :data-open="open || undefined">
             <span class="status-dot" aria-hidden="true" />{{
               open ? 'Aberto agora' : opensAt ? `Fechado · abre ${opensAt}` : 'Fechado'

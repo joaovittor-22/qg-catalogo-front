@@ -20,7 +20,7 @@ defineEmits<{ quantity: [value: number]; remove: [] }>()
           v-if="line.imageUrl"
           :src="line.imageUrl"
           :alt="line.name"
-          class="size-full object-cover"
+          class="size-full bg-white object-contain"
           width="64"
           height="64"
           loading="lazy"

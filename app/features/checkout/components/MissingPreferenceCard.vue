@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import type { CartLine, MissingPreference } from '../../cart/types'
 import type { Substitute } from '../../storefront/types'
+import SubstitutePicker from './SubstitutePicker.vue'
 
-const props = defineProps<{ line: CartLine; substitutes: Substitute[] }>()
+defineProps<{ line: CartLine; substitutes: Substitute[] }>()
 const emit = defineEmits<{
   change: [payload: { preference: MissingPreference; substitute?: { id: number; name: string } }]
 }>()
-const substituteId = ref(props.line.substituteProductId)
 
 function choose(preference: MissingPreference) {
-  const substitute = props.substitutes.find((item) => item.produtoId === substituteId.value)
+  emit('change', { preference })
+}
+
+function chooseSubstitute(substitute: Substitute) {
+  if (substitute.produtoId === undefined) return
   emit('change', {
-    preference,
-    substitute:
-      substitute?.produtoId !== undefined
-        ? { id: substitute.produtoId, name: substitute.nome ?? 'Substituto' }
-        : undefined,
+    preference: 'substituir',
+    substitute: { id: substitute.produtoId, name: substitute.nome ?? 'Substituto' },
   })
 }
 </script>
@@ -44,27 +45,32 @@ function choose(preference: MissingPreference) {
       /><span
         ><strong>Substituir por</strong
         ><span class="block text-xs text-[var(--color-muted)]"
-          >Escolha uma opção sugerida pela loja</span
+          >Busque outro produto desta categoria</span
         ></span
       ></label
     >
-    <select
+    <SubstitutePicker
       v-if="substitutes.length && line.missingPreference === 'substituir'"
-      v-model="substituteId"
-      class="mt-2 min-h-11 w-full max-w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-white px-3 text-base"
-      aria-label="Produto substituto"
-      @change="choose('substituir')"
+      :item-name="line.name"
+      :options="substitutes"
+      :selected-id="line.substituteProductId"
+      @select="chooseSubstitute"
+      @similar="choose('similar')"
+    />
+    <label class="choice-card" :data-selected="line.missingPreference === 'similar'"
+      ><input
+        type="radio"
+        :name="`missing-${line.lineId}`"
+        value="similar"
+        :checked="line.missingPreference === 'similar'"
+        @change="choose('similar')"
+      /><span
+        ><strong>Produto similar, de qualquer marca</strong
+        ><span class="block text-xs text-[var(--color-muted)]"
+          >A loja escolhe um parecido, sem preferência de marca</span
+        ></span
+      ></label
     >
-      <option :value="undefined">Escolha o substituto</option>
-      <option v-for="item in substitutes" :key="item.produtoId" :value="item.produtoId">
-        {{ item.nome }} ·
-        {{
-          item.diferenca
-            ? `${item.diferenca > 0 ? '+' : ''}${item.diferenca.toFixed(2)}`
-            : 'mesmo valor'
-        }}
-      </option>
-    </select>
     <label class="choice-card" :data-selected="line.missingPreference === 'reembolsar'"
       ><input
         type="radio"

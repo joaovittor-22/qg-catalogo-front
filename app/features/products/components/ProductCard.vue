@@ -148,7 +148,9 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
 .product-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  min-height: 0;
+  object-fit: contain;
+  background: white;
 }
 /* Alvo de 44px sem empurrar o preço: a margem negativa devolve o espaço. */
 .hint-button {

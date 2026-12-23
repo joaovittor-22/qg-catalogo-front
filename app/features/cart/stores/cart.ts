@@ -72,7 +72,7 @@ export const useCartStore = defineStore('cart', () => {
   function setAllPreferences(preference: MissingPreference) {
     for (const line of lines.value) {
       line.missingPreference = preference
-      if (preference === 'reembolsar') {
+      if (preference !== 'substituir') {
         line.substituteProductId = undefined
         line.substituteName = undefined
       }

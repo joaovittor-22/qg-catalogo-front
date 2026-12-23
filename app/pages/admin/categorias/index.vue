@@ -21,9 +21,7 @@ const {
   refresh,
 } = await useFetch<Category[]>('/api/admin/categorias')
 const filtered = computed(() =>
-  (categories.value ?? []).filter(
-    (item) => !search.value || item.nome?.toLowerCase().includes(search.value.toLowerCase()),
-  ),
+  (categories.value ?? []).filter((item) => matchesSearch(item.nome, search.value)),
 )
 function edit(item: Category) {
   editingId.value = item.id

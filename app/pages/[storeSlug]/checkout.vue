@@ -11,6 +11,7 @@ import { toTypedSchema } from '@vee-validate/zod'
 import { FetchError } from 'ofetch'
 import { useForm } from 'vee-validate'
 import type { components } from '../../../shared/api/generated/schema'
+import type { MissingPreference } from '~/features/cart/types'
 import { useCartStore } from '~/features/cart/stores/cart'
 import {
   checkoutSchema,
@@ -30,6 +31,7 @@ import { formatPhone, onlyDigits, phoneToE164Digits } from '~/utils/phone'
 import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
 import ReferenceStoreNotice from '~/features/storefront/components/ReferenceStoreNotice.vue'
 import CheckoutField from '~/features/checkout/components/CheckoutField.vue'
+import { describePreference } from '~/features/cart/utils/preference'
 import MissingPreferenceCard from '~/features/checkout/components/MissingPreferenceCard.vue'
 import ShoppingBagLoader from '~/features/orders/components/ShoppingBagLoader.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
@@ -224,7 +226,7 @@ function goToReview() {
 
 function updatePreference(
   lineId: string,
-  payload: { preference: 'substituir' | 'reembolsar'; substitute?: { id: number; name: string } },
+  payload: { preference: MissingPreference; substitute?: { id: number; name: string } },
 ) {
   cart.setPreference(lineId, payload.preference, payload.substitute)
 }
@@ -601,9 +603,11 @@ async function handleBack() {
       <p class="text-sm text-[var(--color-muted)]">
         Escolha o que a loja deve fazer com cada item. As substituições abaixo vêm do catálogo real.
       </p>
-      <div class="grid gap-2 min-[380px]:grid-cols-2">
+      <div class="grid gap-2 min-[480px]:grid-cols-3">
         <UiButton size="sm" variant="outline" @click="cart.setAllPreferences('substituir')"
           >Substituir todos</UiButton
+        ><UiButton size="sm" variant="outline" @click="cart.setAllPreferences('similar')"
+          >Similar em todos</UiButton
         ><UiButton size="sm" variant="outline" @click="cart.setAllPreferences('reembolsar')"
           >Reembolsar todos</UiButton
         >
@@ -639,11 +643,7 @@ async function handleBack() {
           </div>
           <p class="mt-1 text-xs text-[var(--color-muted)]">
             Se faltar:
-            {{
-              line.missingPreference === 'substituir'
-                ? `substituir por ${line.substituteName}`
-                : 'reembolsar'
-            }}
+            {{ describePreference(line.missingPreference, line.substituteName) }}
           </p>
         </div></UiCard
       ><UiCard

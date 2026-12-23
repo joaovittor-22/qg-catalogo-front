@@ -16,9 +16,7 @@ const {
   refresh,
 } = await useFetch<Item[]>('/api/admin/importar/categorias')
 const filtered = computed(() =>
-  (items.value ?? []).filter(
-    (item) => !search.value || item.nome?.toLowerCase().includes(search.value.toLowerCase()),
-  ),
+  (items.value ?? []).filter((item) => matchesSearch(item.nome, search.value)),
 )
 async function importItems() {
   saving.value = true

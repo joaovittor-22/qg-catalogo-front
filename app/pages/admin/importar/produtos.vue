@@ -16,9 +16,7 @@ const {
 } = await useFetch<Item[]>('/api/admin/importar/produtos')
 const filtered = computed(() =>
   (items.value ?? []).filter(
-    (item) =>
-      !search.value ||
-      `${item.nome} ${item.categoriaNome}`.toLowerCase().includes(search.value.toLowerCase()),
+    (item) => !search.value || matchesSearch(`${item.nome} ${item.categoriaNome}`, search.value),
   ),
 )
 const available = computed(() =>

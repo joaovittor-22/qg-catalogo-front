@@ -42,8 +42,8 @@ const { data, status, error, refresh } = await useFetch<CatalogPayload>(
   () => `/api/storefront/${encodeURIComponent(slug.value)}/catalog`,
   { query },
 )
-// Loja pública não vende: os preços são só uma referência.
-const showPriceHint = computed(() => data.value?.store.tipo === 'PUBLICA')
+// Loja pública não vende: os preços são só uma referência, e não há horário nem prazo de entrega.
+const publicStore = computed(() => data.value?.store.tipo === 'PUBLICA')
 // A plataforma desativou a loja: o cardápio está fora do ar (diferente de endereço errado).
 const unavailable = computed(
   () =>
@@ -118,6 +118,7 @@ function addToCart(draft: CartDraft) {
       :store="data.store.empresa"
       :open="data.store.abertaAgora"
       :next-opening="data.store.proximaAbertura"
+      :hide-status="publicStore"
     />
     <p
       v-if="!data.store.abertaAgora"
@@ -158,7 +159,9 @@ function addToCart(draft: CartDraft) {
             {{ debouncedSearch ? `Busca por “${debouncedSearch}”` : 'Escolha seus produtos' }}
           </h1>
         </div>
-        <span class="text-xs text-[var(--color-muted)]">{{ data.products.length }} itens</span>
+        <span class="text-xs text-[var(--color-muted)]"
+          >{{ data.products.length }} {{ data.products.length === 1 ? 'item' : 'itens' }}</span
+        >
       </div>
       <div v-if="data.products.length" class="grid gap-3 sm:grid-cols-2">
         <ProductCard
@@ -166,7 +169,7 @@ function addToCart(draft: CartDraft) {
           :key="product.id"
           :product="product"
           :priority="index === 0"
-          :price-hint="showPriceHint"
+          :price-hint="publicStore"
           @price-hint="priceHint?.toggle($event)"
           @select="openProduct"
           @quick-add="quickAdd"
@@ -176,7 +179,7 @@ function addToCart(draft: CartDraft) {
         ><UiButton variant="outline" @click="search = ''">Limpar busca</UiButton></EmptyState
       >
     </section>
-    <PriceHintPopover v-if="showPriceHint" ref="priceHint" />
+    <PriceHintPopover v-if="publicStore" ref="priceHint" />
     <CartBar
       v-if="cart.itemCount"
       :count="cart.itemCount"

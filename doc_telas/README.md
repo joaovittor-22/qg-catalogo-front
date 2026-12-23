@@ -4,8 +4,8 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
-- [Cliente (cardápio e pedido)](#cliente) — 35 prints
-- [Site e admin da loja (lojista)](#admin) — 96 prints
+- [Cliente (cardápio e pedido)](#cliente) — 40 prints
+- [Site e admin da loja (lojista)](#admin) — 97 prints
 - [Super admin (plataforma)](#superadmin) — 26 prints
 - [App do entregador (Android)](#entregador) — 31 prints
 
@@ -154,6 +154,26 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 ### Pedido sem precos loja publica
 
 ![Pedido sem precos loja publica](cliente/35-pedido-sem-precos-loja-publica.png)
+
+### Cardapio busca sem acento
+
+![Cardapio busca sem acento](cliente/36-cardapio-busca-sem-acento.png)
+
+### Checkout produto similar
+
+![Checkout produto similar](cliente/37-checkout-produto-similar.png)
+
+### Conferencia produto similar
+
+![Conferencia produto similar](cliente/38-conferencia-produto-similar.png)
+
+### Checkout buscar substituto
+
+![Checkout buscar substituto](cliente/39-checkout-buscar-substituto.png)
+
+### Cardapio busca por tipo
+
+![Cardapio busca por tipo](cliente/40-cardapio-busca-por-tipo.png)
 
 <a id="admin"></a>
 
@@ -544,6 +564,10 @@ Página inicial com os planos, entrada em dois passos (senha e código por e-mai
 ### Cadastro codigo
 
 ![Cadastro codigo](admin/96-cadastro-codigo.png)
+
+### Pedido similar em falta
+
+![Pedido similar em falta](admin/97-pedido-similar-em-falta.png)
 
 <a id="superadmin"></a>
 
