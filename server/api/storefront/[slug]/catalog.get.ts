@@ -1,9 +1,10 @@
 import type { components } from '~~/shared/api/generated/schema'
 import { FetchError } from 'ofetch'
+import { fetchProductPage, readProductFilter } from '~~/server/utils/catalog'
 import { createPublicSession, resolveStoreSlug, upstreamFetch } from '~~/server/utils/upstream'
 
 type Category = components['schemas']['CategoriaResponse']
-type Product = components['schemas']['ProdutoResponse']
+type Showcase = components['schemas']['VitrineResponse']
 type Payment = components['schemas']['FormaPagamento']
 
 export interface StorePayload {
@@ -40,35 +41,29 @@ export default defineEventHandler(async (event) => {
     throw error
   }
   const prefix = `/api/public/${encodeURIComponent(upstreamSlug)}`
-  const [store, categories, payments] = await Promise.all([
+  const filter = readProductFilter(getQuery(event))
+  // Sem busca, categoria nem seção, é a página inicial.
+  const home = !filter.search && !filter.categoryId && !filter.sectionId
+  const [store, categories, payments, showcase] = await Promise.all([
     upstreamFetch<StorePayload>(event, `${prefix}/loja`, token),
     upstreamFetch<Category[]>(event, `${prefix}/categorias`, token),
     upstreamFetch<Payment[]>(event, `${prefix}/formas-pagamento`, token),
+    home || filter.sectionId
+      ? upstreamFetch<Showcase>(event, `${prefix}/vitrine`, token)
+      : undefined,
   ])
-  const query = getQuery(event)
-  const requestedCategory =
-    typeof query.categoriaId === 'string' ? Number(query.categoriaId) : undefined
-  const showingAll = query.todas === 'true'
-  const categoryId = showingAll
-    ? undefined
-    : Number.isFinite(requestedCategory)
-      ? requestedCategory
-      : categories[0]?.id
-  const search = typeof query.busca === 'string' ? query.busca.trim() : ''
-  const productQuery = new URLSearchParams()
-  if (search) productQuery.set('busca', search)
-  else if (!showingAll && categoryId !== undefined)
-    productQuery.set('categoriaId', String(categoryId))
-  const products = await upstreamFetch<Product[]>(
-    event,
-    `${prefix}/produtos?${productQuery}`,
-    token,
-  )
+  const sections = home ? (showcase?.secoes ?? []) : []
+  // Loja pequena não tem seções: a página inicial é a lista.
+  const page = sections.length
+    ? { products: [], total: showcase?.totalProdutos ?? 0 }
+    : await fetchProductPage(event, prefix, token, filter)
   return {
     store,
     categories,
-    products,
     payments,
-    activeCategoryId: search || showingAll ? undefined : categoryId,
+    sections,
+    ...page,
+    search: filter.search,
+    sectionTitle: showcase?.secoes?.find((section) => section.id === filter.sectionId)?.titulo,
   }
 })

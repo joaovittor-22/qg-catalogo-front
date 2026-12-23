@@ -88,6 +88,10 @@ O atendente e o entregador não têm e-mail cadastrado: entram só com a senha.
 
 O que conferir:
 
+- **Página inicial em seções:** _Oferta do dia_, a época do ano (em dezembro, _Especial de Natal_) e as categorias, cada uma com uma fileira de até 10 produtos que muda a cada dia ([print](doc_telas/cliente/01-cardapio.png), [desktop](doc_telas/cliente/18-cardapio-desktop.png)). **Ver todos** abre a seção inteira ([Natal](doc_telas/cliente/43-cardapio-secao-natal.png)). A oferta sai só de produto com **preço promocional** em _Admin → Produtos_: tire o preço promocional de todos e a seção some. Loja com menos de 25 produtos mostra a lista direto, sem seções.
+- **Lista por partes:** a categoria e a busca mostram 24 produtos; o resto vem no botão **Ver mais produtos** ([print](doc_telas/cliente/42-cardapio-categoria-ver-mais.png)). Recarregar fica na mesma categoria, e o **voltar** do navegador devolve a página inicial onde ela estava. O teste automático é `tests/e2e/pagina-inicial.spec.ts`.
+- **Palavra digitada errada:** `refrigerente`, `cocacola` e `assucar` mostram o que a pessoa quis dizer, com o aviso _Não achamos “…”_ ([print](doc_telas/cliente/44-cardapio-busca-corrigida.png)).
+- **Ordem da busca:** o mais relevante primeiro. `leite` começa pelo leite, não pelo biscoito de leite.
 - **Busca sem acento:** `liquido`, `líquido` e `LÍQUIDO` acham os mesmos produtos, no cardápio e nas telas de produtos, categorias e importação do painel.
 - **Busca por tipo, marca e categoria:** a busca do cardápio não olha só o título. `refrigerante` acha a Coca-Cola, `hortifruti` traz a categoria inteira, e `sabão omo` cruza o tipo com a marca. Quem tem a palavra no nome aparece primeiro, e o nome de uma categoria traz os produtos dela no topo ([print](doc_telas/cliente/40-cardapio-busca-por-tipo.png)).
 - O pedido pendente **não aparece** para a loja nem para o entregador até alguém digitar o número no painel (seção 4).

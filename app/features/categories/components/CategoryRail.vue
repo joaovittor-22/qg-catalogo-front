@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { Category } from '../../storefront/types'
 
-const props = defineProps<{ categories: Category[]; activeId?: number }>()
+const props = defineProps<{
+  categories: Category[]
+  /** Sem valor, "Todos"; `null`, nenhum (uma seção como "Especial de Natal" está aberta). */
+  activeId?: number | null
+}>()
 defineEmits<{ select: [id?: number] }>()
 const rail = useTemplateRef<HTMLElement>('rail')
 

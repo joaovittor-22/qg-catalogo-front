@@ -3,10 +3,16 @@ import { InfoIcon, PlusIcon, UtensilsIcon } from '@lucide/vue'
 import type { Product } from '../../storefront/types'
 import { animateToCart } from '../../cart/utils/animate-to-cart'
 
-withDefaults(defineProps<{ product: Product; priority?: boolean; priceHint?: boolean }>(), {
-  priority: false,
-  priceHint: false,
-})
+withDefaults(
+  defineProps<{
+    product: Product
+    priority?: boolean
+    priceHint?: boolean
+    /** Em pé, para as fileiras da página inicial. */
+    compact?: boolean
+  }>(),
+  { priority: false, priceHint: false, compact: false },
+)
 const emit = defineEmits<{
   select: [product: Product]
   quickAdd: [product: Product]
@@ -26,7 +32,7 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
 </script>
 
 <template>
-  <article class="product-card">
+  <article class="product-card" :class="{ 'is-compact': compact }">
     <div class="product-image">
       <img
         v-if="product.fotoUrl && !imageFailed"
@@ -41,10 +47,15 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
       />
       <UtensilsIcon v-else :size="28" aria-hidden="true" />
     </div>
-    <div class="min-w-0 flex-1 py-1">
-      <span v-if="product.categoriaNome" class="product-kicker">{{ product.categoriaNome }}</span>
+    <div class="product-info min-w-0 flex-1 py-1">
+      <span v-if="product.categoriaNome && !compact" class="product-kicker">{{
+        product.categoriaNome
+      }}</span>
       <h3 class="line-clamp-2 font-semibold leading-tight">{{ product.nome }}</h3>
-      <p v-if="product.descricao" class="mt-1 line-clamp-2 text-xs text-[var(--color-muted)]">
+      <p
+        v-if="product.descricao && !compact"
+        class="mt-1 line-clamp-2 text-xs text-[var(--color-muted)]"
+      >
         {{ product.descricao }}
       </p>
       <div class="mt-3 flex items-end justify-between gap-2">
@@ -71,7 +82,9 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
           :aria-label="`Adicionar ${product.nome}`"
           @click.stop="handleQuickAdd(product, $event)"
         >
-          <PlusIcon :size="20" aria-hidden="true" />
+          <span class="add-icon"
+            ><PlusIcon :size="14" :stroke-width="2.75" aria-hidden="true"
+          /></span>
         </button>
       </div>
     </div>
@@ -163,25 +176,65 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
   border-radius: var(--radius-full);
   color: var(--color-muted);
 }
+/* O círculo é pequeno, mas o toque continua com 44px; a margem negativa devolve a sobra. */
 .add-button {
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
   flex: none;
+  margin: -0.4rem;
+  border-radius: var(--radius-full);
+}
+.add-icon {
+  display: grid;
+  place-items: center;
+  width: 1.95rem;
+  height: 1.95rem;
   border-radius: var(--radius-full);
   color: white;
   background: var(--color-primary);
   box-shadow:
-    0 3px 0 var(--color-primary-hover),
-    0 8px 18px rgb(21 92 59 / 0.2);
+    0 2px 0 var(--color-primary-hover),
+    0 5px 12px rgb(21 92 59 / 0.2);
   transition:
     transform var(--duration-fast),
     background var(--duration-fast);
 }
-.add-button:active {
+.add-button:active .add-icon {
   transform: translateY(2px) scale(0.92) rotate(-8deg);
   box-shadow: 0 1px 0 var(--color-primary-hover);
+}
+/* Em pé: a foto em cima e o botão de adicionar no canto dela, para o preço caber inteiro. */
+.is-compact {
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+}
+.is-compact .product-image {
+  width: 100%;
+  flex: none;
+}
+.is-compact .product-info {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  font-size: var(--text-sm);
+}
+.is-compact .add-button,
+.is-compact .hint-button {
+  z-index: 2;
+}
+.is-compact .add-button {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  margin: 0;
+}
+.is-compact .hint-button {
+  position: relative;
 }
 .product-kicker {
   display: block;

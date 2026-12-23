@@ -31,6 +31,26 @@ describe('busca de substituto', () => {
     expect(found('Shampoo', 'arroz')).toEqual([])
   })
 
+  it('põe na frente quem é o produto, não quem só o tem no nome', () => {
+    const milk = ['Biscoito de Leite 200g', 'Doce de Leite 400g', 'Leite Integral 1L'].map(
+      (nome) => ({
+        nome,
+      }),
+    )
+    expect(findSubstitutes(milk, 'Café', 'leite').items[0]?.nome).toBe('Leite Integral 1L')
+  })
+
+  it('entende palavra digitada errada e avisa que é o mais parecido', () => {
+    expect(found('Café', 'xampoo')).toEqual(['Shampoo Dove 400ml'])
+    expect(found('Café', 'sabonte liqido')).toEqual(['Sabonete Líquido Nivea 250ml'])
+    expect(findSubstitutes(options, 'Café', 'xampoo').approximate).toBe(true)
+    expect(findSubstitutes(options, 'Café', 'shampoo').approximate).toBe(false)
+    expect(findSubstitutes(options, 'Café', 'geladeira')).toMatchObject({
+      total: 0,
+      approximate: false,
+    })
+  })
+
   it('corta a lista e diz quantos existem', () => {
     const many = Array.from({ length: 50 }, (_, index) => ({ nome: `Café ${index}` }))
     expect(findSubstitutes(many, 'Café', '')).toMatchObject({ total: 50 })

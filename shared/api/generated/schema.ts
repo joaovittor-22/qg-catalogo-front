@@ -1384,6 +1384,30 @@ export interface paths {
         patch: operations["alterarAtivacao_1"];
         trace?: never;
     };
+    "/api/public/{slug}/vitrine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pagina inicial do cardapio em secoes
+         * @description Oferta do dia (so com preco promocional cadastrado), epoca do ano (Natal,
+         *     Pascoa, festa junina...) e uma secao por categoria, cada uma com ate 10
+         *     produtos, que mudam a cada dia.
+         *
+         *     Loja com menos de 25 produtos devolve `secoes` vazio: use `/produtos`.
+         */
+        get: operations["vitrine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/{slug}/produtos": {
         parameters: {
             query?: never;
@@ -1397,8 +1421,14 @@ export interface paths {
          *     agrupaveis por categoria no cliente.
          *
          *     Filtros opcionais:
-         *     - `busca` — procura no nome do produto **ou** da categoria
+         *     - `busca` — nome, marca, tipo ou categoria, do mais para o menos relevante.
+         *       Palavra digitada errada e trocada pela mais parecida, e a busca que valeu
+         *       vem no cabecalho `X-Busca-Corrigida` (codificada para URL)
          *     - `categoriaId` — restringe a uma categoria
+         *     - `secao` — os produtos de uma secao da `/vitrine` que nao e categoria
+         *       (`oferta-do-dia`, `natal`); vazio quando ela nao esta no ar hoje
+         *     - `limite` (1 a 100) e `pular` — so uma parte da lista. O total vem sempre
+         *       no cabecalho `X-Total-Produtos`
          *
          *     ```bash
          *     TOKEN_SESSAO=$(curl -s -X POST "$API/api/public/{slug}/sessao"   | python3 -c "import sys,json;print(json.load(sys.stdin)['token'])")
@@ -2914,6 +2944,20 @@ export interface components {
         };
         EntregadorAtivoRequest: {
             ativo: boolean;
+        };
+        SecaoResponse: {
+            id?: string;
+            titulo?: string;
+            /** Format: int64 */
+            categoriaId?: number;
+            /** Format: int32 */
+            total?: number;
+            produtos?: components["schemas"]["ProdutoResponse"][];
+        };
+        VitrineResponse: {
+            /** Format: int32 */
+            totalProdutos?: number;
+            secoes?: components["schemas"]["SecaoResponse"][];
         };
         SugestaoSubstitutoResponse: {
             /** Format: int64 */
@@ -5374,11 +5418,36 @@ export interface operations {
             };
         };
     };
+    vitrine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VitrineResponse"];
+                };
+            };
+        };
+    };
     produtos_1: {
         parameters: {
             query?: {
                 busca?: string;
                 categoriaId?: number;
+                secao?: string;
+                limite?: number;
+                pular?: number;
             };
             header?: never;
             path: {

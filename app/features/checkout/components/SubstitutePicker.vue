@@ -49,6 +49,9 @@ function change() {
       <SearchInput v-model="search" label="Buscar substituto" placeholder="Buscar substituto" />
       <p class="mt-2 text-xs text-[var(--color-muted)]" role="status">
         <template v-if="!found.total">Nenhum produto com esse nome nesta categoria.</template>
+        <template v-else-if="found.approximate"
+          >Não achamos “{{ search.trim() }}”. Mostrando o mais parecido.</template
+        >
         <template v-else-if="search.trim()">{{
           found.total === 1 ? '1 produto encontrado' : `${found.total} produtos encontrados`
         }}</template>

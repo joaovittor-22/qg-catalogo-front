@@ -46,14 +46,24 @@ export function clientOrigin(event: H3Event): Record<string, string> {
   return headers
 }
 
-export function upstreamFetch<T>(
+export async function upstreamFetch<T>(
   event: H3Event,
   path: string,
   token?: string,
   options: Record<string, unknown> = {},
 ): Promise<T> {
+  return (await upstreamResponse<T>(event, path, token, options))._data as T
+}
+
+/** Como o `upstreamFetch`, com os cabeçalhos da resposta. */
+export function upstreamResponse<T>(
+  event: H3Event,
+  path: string,
+  token?: string,
+  options: Record<string, unknown> = {},
+) {
   const extraHeaders = (options.headers ?? {}) as Record<string, string>
-  return ofetch<T>(path, {
+  return ofetch.raw<T>(path, {
     baseURL: apiBase(event),
     ...options,
     headers: {

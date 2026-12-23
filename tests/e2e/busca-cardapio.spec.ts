@@ -37,6 +37,27 @@ test('a busca do cardápio acha por tipo, marca e categoria, não só pelo títu
     await expect(resultados).toHaveCount(nomes.length)
   }
 
+  // Relevância: o produto antes de quem só tem a palavra no nome.
+  await produto(request, loja, 'Biscoito de Leite 200g', 5)
+  await produto(request, loja, 'Leite Integral 1L', 6)
+  await busca.fill('leite')
+  await expect(resultados).toHaveCount(2)
+  await expect(resultados.first()).toHaveAccessibleName('Ver detalhes de Leite Integral 1L')
+  await expect(page.getByTestId('busca-corrigida')).toHaveCount(0)
+
+  // Palavra digitada errada: mostra a mais parecida e diz o que fez.
+  for (const [errado, certo, nome] of [
+    ['vasoura', 'vassoura', 'Vassoura Noviça'],
+    ['cocacola', 'coca cola', 'Coca-Cola 2L'],
+    ['refrigerente', 'refrigerante', 'Coca-Cola 2L'],
+  ]) {
+    await busca.fill(errado!)
+    await expect(page.getByRole('heading', { name: `Busca por “${certo}”` })).toBeVisible()
+    await expect(page.getByTestId('busca-corrigida')).toContainText(`Não achamos “${errado}”`)
+    await expect(resultados).toHaveCount(1)
+    await expect(page.getByRole('button', { name: `Ver detalhes de ${nome}` })).toBeVisible()
+  }
+
   await busca.fill('produto que não existe')
   await expect(page.getByText('Nada por aqui')).toBeVisible()
 })

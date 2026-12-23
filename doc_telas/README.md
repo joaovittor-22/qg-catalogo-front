@@ -4,7 +4,7 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
-- [Cliente (cardápio e pedido)](#cliente) — 41 prints
+- [Cliente (cardápio e pedido)](#cliente) — 44 prints
 - [Site e admin da loja (lojista)](#admin) — 98 prints
 - [Super admin (plataforma)](#superadmin) — 26 prints
 - [App do entregador (Android)](#entregador) — 31 prints
@@ -178,6 +178,18 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 ### Checkout so reembolso
 
 ![Checkout so reembolso](cliente/41-checkout-so-reembolso.png)
+
+### Cardapio categoria ver mais
+
+![Cardapio categoria ver mais](cliente/42-cardapio-categoria-ver-mais.png)
+
+### Cardapio secao natal
+
+![Cardapio secao natal](cliente/43-cardapio-secao-natal.png)
+
+### Cardapio busca corrigida
+
+![Cardapio busca corrigida](cliente/44-cardapio-busca-corrigida.png)
 
 <a id="admin"></a>
 

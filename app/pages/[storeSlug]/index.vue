@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { CartDraft } from '~/features/cart/types'
 import { useCartStore } from '~/features/cart/stores/cart'
-import type { CatalogPayload, Product } from '~/features/storefront/types'
+import type { CatalogPayload, Product, StoreSection } from '~/features/storefront/types'
 import CartBar from '~/features/cart/components/CartBar.vue'
 import CategoryRail from '~/features/categories/components/CategoryRail.vue'
 import ProductCard from '~/features/products/components/ProductCard.vue'
+import ProductShelf from '~/features/products/components/ProductShelf.vue'
 import ProductConfigurator from '~/features/products/components/ProductConfigurator.vue'
 import PriceHintPopover from '~/features/storefront/components/PriceHintPopover.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
@@ -17,8 +18,11 @@ const slug = computed(() => String(route.params.storeSlug))
 const cart = useCartStore()
 const search = ref('')
 const debouncedSearch = ref('')
-const selectedCategoryId = ref<number>()
-const showingAll = ref(false)
+// No endereço, para o "voltar" do navegador sair da categoria e não da loja.
+const selectedCategoryId = computed(() => Number(route.query.categoria) || undefined)
+const selectedSectionId = computed(() =>
+  typeof route.query.secao === 'string' ? route.query.secao : undefined,
+)
 const selectedProduct = ref<Product>()
 const sheetOpen = ref(false)
 const cartPulse = ref(false)
@@ -35,8 +39,8 @@ watchDebounced(
 
 const query = computed(() => ({
   busca: debouncedSearch.value || undefined,
-  categoriaId: debouncedSearch.value || showingAll.value ? undefined : selectedCategoryId.value,
-  todas: !debouncedSearch.value && showingAll.value ? 'true' : undefined,
+  categoriaId: debouncedSearch.value ? undefined : selectedCategoryId.value,
+  secao: debouncedSearch.value ? undefined : selectedSectionId.value,
 }))
 const { data, status, error, refresh } = await useFetch<CatalogPayload>(
   () => `/api/storefront/${encodeURIComponent(slug.value)}/catalog`,
@@ -51,23 +55,101 @@ const unavailable = computed(
     'LOJA_INDISPONIVEL',
 )
 
-const activeCategoryId = computed(() =>
-  showingAll.value ? undefined : (selectedCategoryId.value ?? data.value?.activeCategoryId),
+// Só vale para a busca que está na tela: enquanto a próxima carrega, os dados são da anterior.
+const correctedSearch = computed(() =>
+  data.value?.search === debouncedSearch.value ? data.value?.correctedSearch : undefined,
 )
+
+const activeCategory = computed(() =>
+  data.value?.categories.find((category) => category.id === selectedCategoryId.value),
+)
+const listTitle = computed(() => {
+  if (debouncedSearch.value) return 'Resultados'
+  if (selectedSectionId.value) return data.value?.sectionTitle
+  return (
+    activeCategory.value?.nome ?? (data.value?.sections.length ? 'Início' : 'Todos os produtos')
+  )
+})
+
+// A lista chega por partes: a primeira com a página, as outras no "Ver mais".
+const moreProducts = ref<Product[]>([])
+const loadingMore = ref(false)
+const loadMoreFailed = ref(false)
+const productList = useTemplateRef<HTMLElement>('productList')
+const products = computed(() => [...(data.value?.products ?? []), ...moreProducts.value])
+watch(data, () => {
+  moreProducts.value = []
+  loadMoreFailed.value = false
+})
+
+async function loadMore() {
+  const current = data.value
+  const shown = products.value.length
+  loadingMore.value = true
+  loadMoreFailed.value = false
+  try {
+    const page = await $fetch<Pick<CatalogPayload, 'products' | 'total'>>(
+      `/api/storefront/${encodeURIComponent(slug.value)}/products`,
+      { query: { ...query.value, pular: shown } },
+    )
+    if (data.value !== current) return // trocou de categoria enquanto carregava
+    const known = new Set(products.value.map((product) => product.id))
+    moreProducts.value.push(...page.products.filter((product) => !known.has(product.id)))
+    await nextTick()
+    // Quem usa teclado ou leitor de tela segue do primeiro produto novo.
+    productList.value?.children[shown]
+      ?.querySelector<HTMLElement>('.product-open')
+      ?.focus({ preventScroll: true })
+  } catch {
+    loadMoreFailed.value = true
+  } finally {
+    loadingMore.value = false
+  }
+}
 
 onMounted(() => cart.setTenant(slug.value))
 useHead(() => ({ title: `${data.value?.store.empresa.nomeFantasia ?? 'Cardápio'} — Mesa` }))
 
-function selectCategory(id?: number) {
+function clearSearch() {
   search.value = ''
   debouncedSearch.value = ''
-  showingAll.value = id === undefined
-  selectedCategoryId.value = id
+}
+function selectCategory(id?: number) {
+  clearSearch()
+  void navigateTo({ query: id === undefined ? {} : { categoria: id } })
+}
+function sectionLink(section: StoreSection) {
+  return {
+    query: section.categoriaId ? { categoria: section.categoriaId } : { secao: section.id },
+  }
+}
+// Categoria nova começa do alto; o "voltar" do navegador devolve a página inicial onde estava.
+let homeScroll = 0
+let goingBack = false
+useEventListener('popstate', () => {
+  goingBack = true
+})
+watch(
+  () => !selectedCategoryId.value && !selectedSectionId.value,
+  (isHome) => {
+    if (!isHome) homeScroll = window.scrollY
+  },
+  { flush: 'sync' },
+)
+watch([selectedCategoryId, selectedSectionId], async ([categoryId, sectionId]) => {
+  const restoring = goingBack && !categoryId && !sectionId
+  goingBack = false
+  if (restoring) {
+    await until(status).not.toBe('pending')
+    await nextTick()
+    window.scrollTo({ top: homeScroll })
+    return
+  }
   window.scrollTo({
     top: 0,
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
   })
-}
+})
 
 function openProduct(product: Product) {
   selectedProduct.value = product
@@ -140,7 +222,7 @@ function addToCart(draft: CartDraft) {
       <SearchInput v-model="search" placeholder="O que você procura hoje?" />
       <CategoryRail
         :categories="data.categories"
-        :active-id="activeCategoryId"
+        :active-id="selectedSectionId ? null : selectedCategoryId"
         @select="selectCategory"
       />
     </div>
@@ -148,25 +230,46 @@ function addToCart(draft: CartDraft) {
       <div class="mb-5 flex items-end justify-between gap-3">
         <div>
           <p class="eyebrow">
-            {{
-              debouncedSearch
-                ? 'Resultados'
-                : data.categories.find((item) => item.id === activeCategoryId)?.nome
-            }}
+            {{ listTitle }}
           </p>
           <h1
             class="mt-1 font-[var(--font-display)] text-[1.7rem] font-extrabold tracking-[-.025em]"
           >
-            {{ debouncedSearch ? `Busca por “${debouncedSearch}”` : 'Escolha seus produtos' }}
+            {{
+              debouncedSearch
+                ? `Busca por “${correctedSearch ?? debouncedSearch}”`
+                : 'Escolha seus produtos'
+            }}
           </h1>
+          <p
+            v-if="correctedSearch"
+            class="mt-1 break-words text-sm text-[var(--color-muted)]"
+            role="status"
+            data-testid="busca-corrigida"
+          >
+            Não achamos “{{ debouncedSearch }}”. Mostrando o mais parecido.
+          </p>
         </div>
-        <span class="text-xs text-[var(--color-muted)]"
-          >{{ data.products.length }} {{ data.products.length === 1 ? 'item' : 'itens' }}</span
+        <span class="flex-none text-xs text-[var(--color-muted)]"
+          >{{ data.total.toLocaleString('pt-BR') }} {{ data.total === 1 ? 'item' : 'itens' }}</span
         >
       </div>
-      <div v-if="data.products.length" class="grid gap-3 sm:grid-cols-2">
+      <div v-if="data.sections.length" class="grid gap-6">
+        <ProductShelf
+          v-for="(section, index) in data.sections"
+          :key="section.id"
+          :section="section"
+          :to="sectionLink(section)"
+          :priority="index === 0"
+          :price-hint="publicStore"
+          @price-hint="priceHint?.toggle($event)"
+          @select="openProduct"
+          @quick-add="quickAdd"
+        />
+      </div>
+      <div v-else-if="products.length" ref="productList" class="grid gap-3 sm:grid-cols-2">
         <ProductCard
-          v-for="(product, index) in data.products"
+          v-for="(product, index) in products"
           :key="product.id"
           :product="product"
           :priority="index === 0"
@@ -177,8 +280,30 @@ function addToCart(draft: CartDraft) {
         />
       </div>
       <EmptyState v-else title="Nada por aqui" description="Tente outra busca ou categoria."
-        ><UiButton variant="outline" @click="search = ''">Limpar busca</UiButton></EmptyState
+        ><UiButton variant="outline" @click="selectCategory()"
+          >Ver todos os produtos</UiButton
+        ></EmptyState
       >
+      <div
+        v-if="!data.sections.length && products.length < data.total"
+        class="mt-6 grid justify-items-center gap-3 text-center"
+      >
+        <p v-if="loadMoreFailed" class="text-sm text-[var(--color-danger)]" role="alert">
+          Não deu para carregar o resto. Tente de novo.
+        </p>
+        <UiButton
+          variant="outline"
+          class="w-full sm:w-auto"
+          :disabled="loadingMore"
+          @click="loadMore"
+        >
+          {{ loadingMore ? 'Carregando…' : 'Ver mais produtos' }}
+        </UiButton>
+        <p class="text-xs text-[var(--color-muted)]" aria-live="polite">
+          Mostrando {{ products.length.toLocaleString('pt-BR') }} de
+          {{ data.total.toLocaleString('pt-BR') }}
+        </p>
+      </div>
     </section>
     <PriceHintPopover v-if="publicStore" ref="priceHint" />
     <CartBar
