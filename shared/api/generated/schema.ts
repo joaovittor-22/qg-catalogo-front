@@ -1258,6 +1258,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plataforma/tenants/{id}/tipo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Define se a loja e publica ou privada
+         * @description - `PRIVADA` (padrao): vendedora. O pedido vai sempre para o WhatsApp
+         *       cadastrado pela loja; a tela nao pede numero e outro e recusado.
+         *     - `PUBLICA`: nao vende, so ajuda no pedido a uma loja de terceiros. O
+         *       cliente informa o WhatsApp de destino e o cardapio avisa que os precos
+         *       sao de referencia.
+         */
+        patch: operations["alterarTipo"];
+        trace?: never;
+    };
     "/api/plataforma/tenants/{id}/status": {
         parameters: {
             query?: never;
@@ -2566,6 +2590,8 @@ export interface components {
             schemaName?: string;
             nome?: string;
             status?: string;
+            /** @enum {string} */
+            tipo?: "PUBLICA" | "PRIVADA";
         };
         PublicarRequest: {
             titulo: string;
@@ -2869,6 +2895,10 @@ export interface components {
             documento: string;
             /** Format: email */
             email?: string;
+        };
+        TipoLojaRequest: {
+            /** @enum {string} */
+            tipo: "PUBLICA" | "PRIVADA";
         };
         StatusLojaRequest: {
             ativo: boolean;
@@ -5164,6 +5194,32 @@ export interface operations {
             };
         };
     };
+    alterarTipo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipoLojaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TenantResponse"];
+                };
+            };
+        };
+    };
     alterarStatus: {
         parameters: {
             query?: never;
@@ -5534,7 +5590,7 @@ export interface operations {
             query?: {
                 tenantId?: number;
                 usuarioId?: number;
-                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "SEGUNDO_FATOR_CONFIRMADO" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO" | "LOJA_DESATIVADA" | "LOJA_ATIVADA" | "RENOVACAO_CONFIGURADA" | "RENOVACAO_GERADA";
+                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "SEGUNDO_FATOR_CONFIRMADO" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO" | "LOJA_DESATIVADA" | "LOJA_ATIVADA" | "LOJA_TIPO_ALTERADO" | "RENOVACAO_CONFIGURADA" | "RENOVACAO_GERADA";
                 pagina?: number;
                 tamanho?: number;
             };

@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import { PlusIcon, UtensilsIcon } from '@lucide/vue'
+import { InfoIcon, PlusIcon, UtensilsIcon } from '@lucide/vue'
 import type { Product } from '../../storefront/types'
 import { animateToCart } from '../../cart/utils/animate-to-cart'
 
-withDefaults(defineProps<{ product: Product; priority?: boolean }>(), { priority: false })
-const emit = defineEmits<{ select: [product: Product]; quickAdd: [product: Product] }>()
+withDefaults(defineProps<{ product: Product; priority?: boolean; priceHint?: boolean }>(), {
+  priority: false,
+  priceHint: false,
+})
+const emit = defineEmits<{
+  select: [product: Product]
+  quickAdd: [product: Product]
+  priceHint: [button: HTMLElement]
+}>()
 const imageFailed = ref(false)
 
 function handleQuickAdd(product: Product, event: MouseEvent) {
@@ -46,7 +53,18 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
             v-if="product.precoPromocional"
             class="block text-xs text-[var(--color-muted)] line-through"
             ><MoneyDisplay :value="product.preco ?? 0" /></span
-          ><strong><MoneyDisplay :value="product.precoEfetivo ?? product.preco ?? 0" /></strong>
+          ><span class="flex items-center"
+            ><strong><MoneyDisplay :value="product.precoEfetivo ?? product.preco ?? 0" /></strong
+            ><button
+              v-if="priceHint"
+              type="button"
+              class="hint-button"
+              aria-haspopup="dialog"
+              :aria-label="`Sobre o preço de ${product.nome}`"
+              @click.stop="$emit('priceHint', $event.currentTarget as HTMLElement)"
+            >
+              <InfoIcon :size="18" aria-hidden="true" /></button
+          ></span>
         </div>
         <button
           class="add-button"
@@ -86,7 +104,8 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
   z-index: 1;
   pointer-events: none;
 }
-.product-card .add-button {
+.product-card .add-button,
+.product-card .hint-button {
   pointer-events: auto;
 }
 .product-open {
@@ -130,6 +149,17 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* Alvo de 44px sem empurrar o preço: a margem negativa devolve o espaço. */
+.hint-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-block: -0.75rem;
+  margin-left: -0.35rem;
+  border-radius: var(--radius-full);
+  color: var(--color-muted);
 }
 .add-button {
   display: grid;

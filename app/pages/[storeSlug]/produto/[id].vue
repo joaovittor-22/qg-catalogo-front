@@ -4,6 +4,7 @@ import type { CartDraft } from '~/features/cart/types'
 import { useCartStore } from '~/features/cart/stores/cart'
 import type { Product } from '~/features/storefront/types'
 import ProductConfigurator from '~/features/products/components/ProductConfigurator.vue'
+import ReferenceStoreNotice from '~/features/storefront/components/ReferenceStoreNotice.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 
 definePageMeta({ layout: 'storefront' })
@@ -19,6 +20,7 @@ const {
 } = await useFetch<Product>(
   `/api/storefront/${encodeURIComponent(slug)}/products/${encodeURIComponent(id)}`,
 )
+const { data: storeType } = await useFetch(`/api/storefront/${encodeURIComponent(slug)}/type`)
 onMounted(() => cart.setTenant(slug))
 
 function add(draft: CartDraft) {
@@ -34,6 +36,9 @@ function add(draft: CartDraft) {
     >
     <StorefrontSkeleton v-if="status === 'pending'" />
     <ErrorState v-else-if="error" title="Produto indisponível" @retry="refresh" />
-    <ProductConfigurator v-else-if="product" :product="product" @add="add" />
+    <template v-else-if="product">
+      <ReferenceStoreNotice :type="storeType?.tipo" class="mb-4" />
+      <ProductConfigurator :product="product" @add="add" />
+    </template>
   </div>
 </template>

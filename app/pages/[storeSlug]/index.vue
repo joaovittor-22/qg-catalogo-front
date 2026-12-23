@@ -6,6 +6,7 @@ import CartBar from '~/features/cart/components/CartBar.vue'
 import CategoryRail from '~/features/categories/components/CategoryRail.vue'
 import ProductCard from '~/features/products/components/ProductCard.vue'
 import ProductConfigurator from '~/features/products/components/ProductConfigurator.vue'
+import PriceHintPopover from '~/features/storefront/components/PriceHintPopover.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import StoreHeader from '~/features/storefront/components/StoreHeader.vue'
 import { formatNextOpening } from '~/utils/date'
@@ -22,6 +23,7 @@ const selectedProduct = ref<Product>()
 const sheetOpen = ref(false)
 const cartPulse = ref(false)
 const cartAnnouncement = ref('')
+const priceHint = useTemplateRef('priceHint')
 
 watchDebounced(
   search,
@@ -40,6 +42,8 @@ const { data, status, error, refresh } = await useFetch<CatalogPayload>(
   () => `/api/storefront/${encodeURIComponent(slug.value)}/catalog`,
   { query },
 )
+// Loja pública não vende: os preços são só uma referência.
+const showPriceHint = computed(() => data.value?.store.tipo === 'PUBLICA')
 // A plataforma desativou a loja: o cardápio está fora do ar (diferente de endereço errado).
 const unavailable = computed(
   () =>
@@ -162,6 +166,8 @@ function addToCart(draft: CartDraft) {
           :key="product.id"
           :product="product"
           :priority="index === 0"
+          :price-hint="showPriceHint"
+          @price-hint="priceHint?.toggle($event)"
           @select="openProduct"
           @quick-add="quickAdd"
         />
@@ -170,6 +176,7 @@ function addToCart(draft: CartDraft) {
         ><UiButton variant="outline" @click="search = ''">Limpar busca</UiButton></EmptyState
       >
     </section>
+    <PriceHintPopover v-if="showPriceHint" ref="priceHint" />
     <CartBar
       v-if="cart.itemCount"
       :count="cart.itemCount"

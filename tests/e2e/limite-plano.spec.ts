@@ -57,6 +57,7 @@ async function lojaComProduto(api: APIRequestContext, apelido: string) {
     '/api/admin/empresa',
     {
       nomeFantasia: `Limite ${id}`,
+      whatsapp: '62999990000',
       lojaAberta: true,
       horarios: Array.from({ length: 7 }, (_, i) => ({ diaSemana: i + 1, aberto: true })),
       formasPagamento: [{ tipo: 'dinheiro', ativo: true }],

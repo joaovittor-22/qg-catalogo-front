@@ -4,16 +4,16 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
-- [Cliente (cardápio e pedido)](#cliente) — 31 prints
+- [Cliente (cardápio e pedido)](#cliente) — 35 prints
 - [Site e admin da loja (lojista)](#admin) — 96 prints
-- [Super admin (plataforma)](#superadmin) — 25 prints
+- [Super admin (plataforma)](#superadmin) — 26 prints
 - [App do entregador (Android)](#entregador) — 31 prints
 
 <a id="cliente"></a>
 
 ## Cliente (cardápio e pedido)
 
-Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional, endereço já usado no aparelho, aviso de privacidade e o WhatsApp da loja que recebe o pedido), acompanhamento e rastreio do pedido no mapa, a conferência sem login de quem recebeu a lista e a loja fechada dizendo quando abre. Prints de celular, com um do cardápio no desktop.
+Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional, endereço já usado no aparelho, aviso de privacidade e quem recebe o pedido: a própria loja, ou o WhatsApp digitado na loja pública), acompanhamento e rastreio do pedido no mapa, a conferência sem login de quem recebeu a lista e a loja fechada dizendo quando abre. Prints de celular, com um do cardápio no desktop.
 
 ### Cardapio
 
@@ -138,6 +138,22 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 ### Conferencia preco sugerido
 
 ![Conferencia preco sugerido](cliente/31-conferencia-preco-sugerido.png)
+
+### Cardapio dica do preco
+
+![Cardapio dica do preco](cliente/32-cardapio-dica-do-preco.png)
+
+### Carrinho aviso precos
+
+![Carrinho aviso precos](cliente/33-carrinho-aviso-precos.png)
+
+### Checkout aviso precos
+
+![Checkout aviso precos](cliente/34-checkout-aviso-precos.png)
+
+### Pedido sem precos loja publica
+
+![Pedido sem precos loja publica](cliente/35-pedido-sem-precos-loja-publica.png)
 
 <a id="admin"></a>
 
@@ -634,6 +650,10 @@ Administração da plataforma: números, lojas, catálogo global, termos e priva
 ### Loja desativada
 
 ![Loja desativada](superadmin/25-loja-desativada.png)
+
+### Loja tornar publica dialogo
+
+![Loja tornar publica dialogo](superadmin/26-loja-tornar-publica-dialogo.png)
 
 <a id="entregador"></a>
 

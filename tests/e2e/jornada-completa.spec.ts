@@ -210,8 +210,9 @@ test('jornada completa: super admin, lojista, atendente, cliente e entregador', 
       await apertar(loja.getByRole('button', { name: /^(Continuar|Revisar pedido)$/ }).first())
       await loja.waitForTimeout(500)
     }
-    // Na revisão, o WhatsApp da loja já vem preenchido: a lista vai para ele.
-    await expect(loja.getByLabel('WhatsApp da loja')).toHaveValue('+55 (62) 99999-0000')
+    // A loja vende: não pede número, a lista vai para o WhatsApp cadastrado por ela.
+    await expect(loja.getByTestId('checkout-loja-recebe')).toBeVisible()
+    await expect(loja.getByLabel('WhatsApp da loja')).toHaveCount(0)
     await apertar(loja.getByRole('button', { name: 'Criar pedido e abrir WhatsApp' }))
     await expect(loja).toHaveURL(new RegExp(`/${slug}/pedido/[A-Z0-9]{6}`))
     numero = new URL(loja.url()).pathname.split('/').pop() ?? ''

@@ -141,6 +141,7 @@ test('checkout: e-mail opcional e aviso de privacidade com link para quem compra
     '/api/admin/empresa',
     {
       nomeFantasia: `Loja checkout ${id}`,
+      whatsapp: '62999990000',
       lojaAberta: true,
       horarios: Array.from({ length: 7 }, (_, i) => ({ diaSemana: i + 1, aberto: true })),
       formasPagamento: [{ tipo: 'pix', ativo: true }],

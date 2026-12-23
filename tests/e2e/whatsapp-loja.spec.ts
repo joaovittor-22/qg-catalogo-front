@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import {
   abrir,
   apertar,
@@ -8,13 +8,15 @@ import {
   produto,
   semAbrirJanelas,
   semBack,
+  tornarPublica,
+  type LojaPronta,
 } from './support'
 
 /**
- * WhatsApp da loja no fim do pedido: na revisão o cliente confirma o número que já vem da loja ou
- * digita outro, e a lista vai para o número que ficou no campo (também no link do acompanhamento).
- * Sem número, ou com número incompleto, nada é enviado. Loja sem WhatsApp cadastrado: o cliente
- * digita. O WhatsApp não abre de verdade: o teste só captura o link.
+ * Quem recebe o pedido. Loja privada vende: a tela não pede número e a lista vai para o WhatsApp
+ * cadastrado; sem ele, o pedido não sai. Loja pública só ajuda no pedido: o cliente confirma ou
+ * digita o número, que vale também no link do acompanhamento, e os preços estimados não vão no
+ * pedido. O WhatsApp não abre de verdade: o teste só captura o link.
  */
 test.skip(semBack, 'precisa do back local (E2E_API_URL)')
 
@@ -40,12 +42,13 @@ async function ateARevisao(page: Page, slug: string) {
   await expect(page.getByRole('heading', { name: 'Revise seu pedido' })).toBeVisible()
 }
 
-test('o cliente confirma ou troca o WhatsApp da loja e a lista vai para o número digitado', async ({
+test('loja pública: o cliente confirma ou troca o WhatsApp da loja e a lista vai para o número digitado', async ({
   page,
   request,
 }) => {
   test.setTimeout(90_000)
   const loja = await lojaPronta(request, 'zap')
+  await tornarPublica(request, loja)
   await produto(request, loja, 'Arroz Tipo 1 5kg', 25)
   await semAbrirJanelas(page)
   await ateARevisao(page, loja.slug)
@@ -86,22 +89,22 @@ test('o cliente confirma ou troca o WhatsApp da loja e a lista vai para o númer
     'href',
     /^https:\/\/wa\.me\/5562988887777\?text=/,
   )
+
+  // O preço estimado não vai no pedido: nem na mensagem, nem na página.
+  expect(mensagem).not.toContain('R$')
+  await expect(page.getByTestId('pedido-sem-precos')).toBeVisible()
+  await expect(page.getByText('25,00')).toHaveCount(0)
+  await expect(page.getByText('Total', { exact: true })).toHaveCount(0)
 })
 
-test('loja sem WhatsApp cadastrado: o cliente digita o número para enviar a lista', async ({
-  page,
-  request,
-}) => {
-  test.setTimeout(90_000)
-  const loja = await lojaPronta(request, 'semzap')
-  await produto(request, loja, 'Arroz Tipo 1 5kg', 25)
-  // A loja apaga o WhatsApp do cadastro.
+/** A loja apaga o WhatsApp do cadastro. */
+async function apagarWhatsapp(api: APIRequestContext, loja: LojaPronta) {
   await chamar(
-    request,
+    api,
     'PUT',
     '/api/admin/empresa',
     {
-      nomeFantasia: 'Loja semzap',
+      nomeFantasia: 'Loja sem zap',
       whatsapp: '',
       lojaAberta: true,
       aceitaRetirada: true,
@@ -115,6 +118,17 @@ test('loja sem WhatsApp cadastrado: o cliente digita o número para enviar a lis
     },
     loja.token,
   )
+}
+
+test('loja pública sem WhatsApp cadastrado: o cliente digita o número para enviar a lista', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(90_000)
+  const loja = await lojaPronta(request, 'semzap')
+  await tornarPublica(request, loja)
+  await produto(request, loja, 'Arroz Tipo 1 5kg', 25)
+  await apagarWhatsapp(request, loja)
   await semAbrirJanelas(page)
   await ateARevisao(page, loja.slug)
 
@@ -125,4 +139,42 @@ test('loja sem WhatsApp cadastrado: o cliente digita o número para enviar a lis
   await apertar(criarPedido(page))
   await expect(page).toHaveURL(new RegExp(`/${loja.slug}/pedido/[A-Z0-9]{6}`))
   expect((await janelasAbertas(page))[0]).toContain('https://wa.me/5562933334444?text=')
+})
+
+test('loja privada não pede número: a lista vai para o WhatsApp cadastrado, com os preços na página', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(90_000)
+  const loja = await lojaPronta(request, 'vende')
+  await produto(request, loja, 'Arroz Tipo 1 5kg', 25)
+  await semAbrirJanelas(page)
+  await ateARevisao(page, loja.slug)
+
+  await expect(page.getByTestId('checkout-loja-recebe')).toContainText('Loja vende')
+  await expect(page.getByLabel('WhatsApp da loja')).toHaveCount(0)
+  await apertar(criarPedido(page))
+  await expect(page).toHaveURL(new RegExp(`/${loja.slug}/pedido/[A-Z0-9]{6}`))
+  expect((await janelasAbertas(page))[0]).toContain('https://wa.me/5562999990000?text=')
+  await expect(page.getByText('25,00').first()).toBeVisible()
+  await expect(page.getByTestId('pedido-sem-precos')).toHaveCount(0)
+})
+
+test('loja privada sem WhatsApp cadastrado: avisa e não deixa criar o pedido', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(90_000)
+  const loja = await lojaPronta(request, 'vendesemzap')
+  await produto(request, loja, 'Arroz Tipo 1 5kg', 25)
+  await apagarWhatsapp(request, loja)
+  await abrir(page, `/${loja.slug}`)
+  await page
+    .locator('button[aria-label^="Adicionar Arroz"] >> visible=true')
+    .first()
+    .dispatchEvent('click')
+  await abrir(page, `/${loja.slug}/checkout`)
+  await expect(page.getByTestId('loja-sem-whatsapp')).toContainText('ainda não cadastrou')
+  await expect(page.getByLabel('WhatsApp da loja')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled()
 })

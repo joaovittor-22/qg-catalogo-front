@@ -28,6 +28,7 @@ import { usePendingOrder } from '~/features/orders/composables/usePendingOrder'
 import type { CatalogPayload, Substitute } from '~/features/storefront/types'
 import { formatPhone, onlyDigits, phoneToE164Digits } from '~/utils/phone'
 import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
+import ReferenceStoreNotice from '~/features/storefront/components/ReferenceStoreNotice.vue'
 import CheckoutField from '~/features/checkout/components/CheckoutField.vue'
 import MissingPreferenceCard from '~/features/checkout/components/MissingPreferenceCard.vue'
 import ShoppingBagLoader from '~/features/orders/components/ShoppingBagLoader.vue'
@@ -109,14 +110,23 @@ const [city] = defineField('city')
 const [state] = defineField('state')
 const [reference] = defineField('reference')
 const [orderNote] = defineField('orderNote')
-/** WhatsApp da loja que recebe a lista: aparece e é conferido na revisão (passo 3). */
+/** Só na loja pública: WhatsApp de quem recebe a lista, conferido na revisão (passo 3). */
 const [storeWhatsapp] = defineField('storeWhatsapp')
 const storeWhatsappMessage = ref('')
 
 const store = computed(() => catalog.value?.store.empresa)
+/** Não vende: o cliente diz para qual loja a lista vai. A privada recebe no número dela. */
+const publicStore = computed(() => catalog.value?.store.tipo === 'PUBLICA')
+/** Vendedora sem WhatsApp cadastrado: não há para onde mandar o pedido. */
+const missingStoreWhatsapp = computed(() => !publicStore.value && !store.value?.whatsapp)
 const minimumReached = computed(() => cart.subtotal >= (store.value?.pedidoMinimo ?? 0))
 const canOrder = computed(() =>
-  Boolean(catalog.value?.store.abertaAgora && cart.lines.length && minimumReached.value),
+  Boolean(
+    catalog.value?.store.abertaAgora &&
+    cart.lines.length &&
+    minimumReached.value &&
+    !missingStoreWhatsapp.value,
+  ),
 )
 
 function lookupAddresses() {
@@ -203,8 +213,8 @@ function goToReview() {
     return
   }
   orderError.value = ''
-  // Já vem com o WhatsApp cadastrado pela loja; o cliente confere ou troca.
-  if (!storeWhatsapp.value && store.value?.whatsapp)
+  // Na loja pública já vem com o número cadastrado, se houver; o cliente confere ou troca.
+  if (publicStore.value && !storeWhatsapp.value && store.value?.whatsapp)
     storeWhatsapp.value = formatPhone(store.value.whatsapp)
   storeWhatsappMessage.value = ''
   step.value = 3
@@ -245,7 +255,7 @@ function requestBody(): components['schemas']['CriarPedidoRequest'] {
     formaPagamento: form.payment,
     trocoPara: form.payment === 'dinheiro' && form.changeFor ? Number(form.changeFor) : undefined,
     observacao: form.orderNote?.trim() || undefined,
-    whatsappDestino: phoneToE164Digits(storeWhatsapp.value ?? ''),
+    whatsappDestino: publicStore.value ? phoneToE164Digits(storeWhatsapp.value ?? '') : undefined,
     itens: cart.lines.map((line) => ({
       produtoId: line.productId,
       qtd: line.quantity,
@@ -289,7 +299,9 @@ async function saveOrder(): Promise<Order | undefined> {
 
 async function createOrder() {
   if (submitting.value || !canOrder.value) return
-  storeWhatsappMessage.value = storeWhatsappError(storeWhatsapp.value) ?? ''
+  storeWhatsappMessage.value = publicStore.value
+    ? (storeWhatsappError(storeWhatsapp.value) ?? '')
+    : ''
   if (storeWhatsappMessage.value) {
     document.getElementById('store-whatsapp')?.focus()
     return
@@ -567,6 +579,15 @@ async function handleBack() {
         }}
       </p>
       <p
+        v-else-if="missingStoreWhatsapp"
+        role="status"
+        class="rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--color-warning),white_90%)] p-3 text-sm"
+        data-testid="loja-sem-whatsapp"
+      >
+        {{ store?.nomeFantasia ?? 'Esta loja' }} ainda não cadastrou o WhatsApp que recebe os
+        pedidos. Fale com a loja para comprar.
+      </p>
+      <p
         v-else-if="!minimumReached"
         role="alert"
         class="rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--color-warning),white_90%)] p-3 text-sm"
@@ -653,7 +674,9 @@ async function handleBack() {
         <p class="mt-2 text-xs text-[var(--color-muted)]">
           A loja confirma o frete e o total final ao conferir o pedido.
         </p></UiCard
-      ><UiCard class="space-y-3"
+      ><ReferenceStoreNotice :type="catalog?.store.tipo" /><UiCard
+        v-if="publicStore"
+        class="space-y-3"
         ><h2 class="font-[var(--font-display)] text-lg font-bold">Enviar o pedido para</h2>
         <CheckoutField
           id="store-whatsapp"
@@ -679,6 +702,13 @@ async function handleBack() {
         /></CheckoutField>
         <p class="text-xs text-[var(--color-muted)]">
           O WhatsApp abre com a lista pronta para esse número; é só enviar.
+        </p></UiCard
+      ><UiCard v-else data-testid="checkout-loja-recebe"
+        ><h2 class="font-[var(--font-display)] text-lg font-bold">Quem recebe o pedido</h2>
+        <p class="mt-2 break-words text-sm">
+          O WhatsApp abre com a lista pronta para
+          <strong>{{ store?.nomeFantasia ?? 'a loja' }}</strong
+          >; é só enviar.
         </p></UiCard
       >
       <p

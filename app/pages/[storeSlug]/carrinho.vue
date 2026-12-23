@@ -2,6 +2,7 @@
 import { ChevronLeftIcon, ShoppingBagIcon } from '@lucide/vue'
 import { useCartStore } from '~/features/cart/stores/cart'
 import CartItem from '~/features/cart/components/CartItem.vue'
+import ReferenceStoreNotice from '~/features/storefront/components/ReferenceStoreNotice.vue'
 import { Motion } from 'motion-v'
 
 definePageMeta({ layout: 'storefront' })
@@ -9,6 +10,7 @@ const route = useRoute()
 const slug = String(route.params.storeSlug)
 const cart = useCartStore()
 const reducedMotion = usePreferredReducedMotion()
+const { data: storeType } = await useFetch(`/api/storefront/${encodeURIComponent(slug)}/type`)
 onMounted(() => cart.setTenant(slug))
 useHead({ title: 'Seu pedido — Mesa' })
 </script>
@@ -63,6 +65,7 @@ useHead({ title: 'Seu pedido — Mesa' })
         Frete e total serão confirmados pela loja.
       </p>
     </div>
+    <ReferenceStoreNotice v-if="cart.lines.length" :type="storeType?.tipo" class="mt-3" />
     <div
       v-if="cart.lines.length"
       class="fixed inset-x-0 bottom-0 z-[var(--z-sticky)] border-t border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface),transparent_3%)] p-3 pb-[calc(var(--space-3)+var(--safe-bottom))] backdrop-blur-xl"

@@ -123,6 +123,7 @@ test('a moto no mapa do cliente acompanha as posições enviadas pelo app', asyn
     '/api/admin/empresa',
     {
       nomeFantasia: `Rastreio ${id}`,
+      whatsapp: '62999990000',
       latitude: LOJA.lat,
       longitude: LOJA.lng,
       lojaAberta: true,

@@ -60,6 +60,8 @@ const steps = computed(() => orderSteps(order.value?.tipo))
 const currentStep = computed(() => steps.value.findIndex((step) => step.key === status.value))
 const stopped = computed(() => status.value === 'cancelado' || status.value === 'expirado')
 const canEdit = computed(() => Boolean(order.value?.editavel) && ownedHere.value)
+/** A loja pública não vende: a API não devolve os preços estimados. */
+const hasPrices = computed(() => typeof order.value?.totalAjustado === 'number')
 const tracking = computed(() => order.value?.rastreio)
 const trackingLink = computed(() =>
   import.meta.client && order.value?.linkToken
@@ -264,7 +266,7 @@ async function shareLink() {
         >
           <div class="flex justify-between gap-3">
             <span>{{ item.qtd }}× {{ item.nomeProduto }}</span>
-            <MoneyDisplay :value="item.valorFinal ?? 0" />
+            <MoneyDisplay v-if="hasPrices" :value="item.valorFinal ?? 0" />
           </div>
           <p
             v-for="extra in item.adicionais"
@@ -302,7 +304,14 @@ async function shareLink() {
         </p>
       </UiCard>
 
-      <UiCard class="space-y-2">
+      <p
+        v-if="!hasPrices"
+        class="text-sm text-[var(--color-muted)]"
+        data-testid="pedido-sem-precos"
+      >
+        Os preços não vão no pedido: quem atender informa os valores na resposta pelo WhatsApp.
+      </p>
+      <UiCard v-else class="space-y-2">
         <div class="flex justify-between text-sm">
           <span>Subtotal</span><MoneyDisplay :value="order.subtotal ?? 0" />
         </div>

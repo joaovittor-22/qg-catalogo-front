@@ -32,6 +32,33 @@ async function confirmChange() {
     busy.value = false
   }
 }
+
+const isPublic = (tenant: Tenant) => tenant.tipo === 'PUBLICA'
+const changingType = ref<Tenant>()
+
+/** Pública só ajuda no pedido a terceiros; privada vende e recebe no próprio WhatsApp. */
+async function confirmTypeChange() {
+  const tenant = changingType.value
+  if (!tenant?.id || busy.value) return
+  busy.value = true
+  const tipo = isPublic(tenant) ? 'PRIVADA' : 'PUBLICA'
+  try {
+    await $fetch(`/api/platform/tenants/${tenant.id}/tipo`, { method: 'PATCH', body: { tipo } })
+    message.value = {
+      tone: 'success',
+      text:
+        tipo === 'PUBLICA'
+          ? `${tenant.nome} agora é pública: não vende e avisa que os preços são de referência.`
+          : `${tenant.nome} agora é privada: os pedidos vão para o WhatsApp cadastrado por ela.`,
+    }
+    changingType.value = undefined
+    await refresh()
+  } catch {
+    message.value = { tone: 'danger', text: 'Não foi possível alterar a loja. Tente de novo.' }
+  } finally {
+    busy.value = false
+  }
+}
 </script>
 <template>
   <div>
@@ -76,16 +103,24 @@ async function confirmChange() {
           <strong>{{ tenant.nome }}</strong>
           <p class="truncate text-sm text-[var(--color-muted)]">/{{ tenant.slug }}</p>
         </div>
+        <UiBadge :tone="isPublic(tenant) ? 'warning' : 'neutral'">{{
+          isPublic(tenant) ? 'Pública' : 'Privada'
+        }}</UiBadge>
         <UiBadge :tone="isActive(tenant) ? 'success' : 'neutral'">{{
           isActive(tenant) ? 'Ativa' : 'Inativa'
         }}</UiBadge>
-        <UiButton
-          :variant="isActive(tenant) ? 'outline' : 'secondary'"
-          size="sm"
-          :disabled="busy"
-          @click="changing = tenant"
-          >{{ isActive(tenant) ? 'Desativar' : 'Ativar' }}</UiButton
-        ></UiCard
+        <div class="flex basis-full flex-wrap justify-end gap-2">
+          <UiButton variant="outline" size="sm" :disabled="busy" @click="changingType = tenant">{{
+            isPublic(tenant) ? 'Tornar privada' : 'Tornar pública'
+          }}</UiButton>
+          <UiButton
+            :variant="isActive(tenant) ? 'outline' : 'secondary'"
+            size="sm"
+            :disabled="busy"
+            @click="changing = tenant"
+            >{{ isActive(tenant) ? 'Desativar' : 'Ativar' }}</UiButton
+          >
+        </div></UiCard
       >
     </div>
 
@@ -108,6 +143,24 @@ async function confirmChange() {
           @click="confirmChange"
           >{{ changing && isActive(changing) ? 'Desativar loja' : 'Reativar loja' }}</UiButton
         >
+      </div>
+    </UiDialog>
+
+    <UiDialog
+      :open="Boolean(changingType)"
+      :title="changingType && isPublic(changingType) ? 'Tornar privada' : 'Tornar pública'"
+      :description="
+        changingType && isPublic(changingType)
+          ? `${changingType.nome} passa a vender: os pedidos vão só para o WhatsApp cadastrado pela loja, e os avisos de preço de referência somem.`
+          : `${changingType?.nome ?? 'A loja'} deixa de vender: só ajuda o cliente a montar o pedido, que vai para o WhatsApp que ele informar. O cardápio avisa que os preços são de referência, e eles não vão no pedido.`
+      "
+      @update:open="!$event && (changingType = undefined)"
+    >
+      <div class="mt-4 flex justify-end gap-2">
+        <UiButton variant="ghost" @click="changingType = undefined">Cancelar</UiButton>
+        <UiButton :disabled="busy" data-testid="confirmar-tipo-loja" @click="confirmTypeChange">{{
+          changingType && isPublic(changingType) ? 'Tornar privada' : 'Tornar pública'
+        }}</UiButton>
       </div>
     </UiDialog>
   </div>

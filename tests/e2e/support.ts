@@ -67,6 +67,7 @@ export async function concluirCodigo(page: Page, email = 'dono@e2e.local') {
 }
 
 export interface LojaPronta {
+  id: number
   slug: string
   email: string
   token: string
@@ -83,7 +84,7 @@ export async function lojaPronta(api: APIRequestContext, apelido: string): Promi
   const slug = `e2e-${apelido}-${idUnico()}`
   const email = `${slug}@teste.local`
   const plataforma = await tokenDe(api, PLATAFORMA_EMAIL, PLATAFORMA_SENHA)
-  await chamar(
+  const { id } = await chamar<{ id: number }>(
     api,
     'POST',
     '/api/plataforma/tenants',
@@ -117,7 +118,19 @@ export async function lojaPronta(api: APIRequestContext, apelido: string): Promi
     { nome: 'Mercearia', ativo: true },
     token,
   )
-  return { slug, email, token, categoriaId: categoria.id }
+  return { id, slug, email, token, categoriaId: categoria.id }
+}
+
+/** Loja pública: não vende, só ajuda no pedido a terceiros. Toda loja nasce privada. */
+export async function tornarPublica(api: APIRequestContext, loja: LojaPronta) {
+  const plataforma = await tokenDe(api, PLATAFORMA_EMAIL, PLATAFORMA_SENHA)
+  await chamar(
+    api,
+    'PATCH',
+    `/api/plataforma/tenants/${loja.id}/tipo`,
+    { tipo: 'PUBLICA' },
+    plataforma,
+  )
 }
 
 export async function produto(
