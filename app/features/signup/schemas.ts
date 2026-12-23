@@ -1,5 +1,6 @@
-import { z } from 'zod'
+import { z } from '~/utils/zod'
 import type { components } from '../../../shared/api/generated/schema'
+import { PASSWORD_MESSAGE, isStrongPassword } from '~/utils/password'
 import { onlyDigits } from '~/utils/phone'
 import { DEFAULT_TIMEZONE } from '../company/timezones'
 import { isValidCnpj, isValidCpf } from '../billing/utils/documents'
@@ -54,7 +55,7 @@ export const signupSchema = z
     cpf: z.string().refine(isValidCpf, 'CPF inválido. Confira os 11 dígitos.'),
     celular: z.string().refine(isValidBrPhone, 'Informe um celular com DDD.'),
     email: z.string().trim().min(1, 'Informe o e-mail.').email('Informe um e-mail válido.'),
-    senha: z.string().min(8, 'Use pelo menos 8 caracteres.').max(72, 'Use até 72 caracteres.'),
+    senha: z.string().refine(isStrongPassword, PASSWORD_MESSAGE),
     confirmarSenha: z.string().min(1, 'Repita a senha.'),
     aceitaTermos: z.boolean().refine((v) => v, 'É preciso aceitar os termos para continuar.'),
     // Fuso do horário de funcionamento; a API recusa um que não exista.

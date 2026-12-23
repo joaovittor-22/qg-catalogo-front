@@ -3,6 +3,7 @@ import { BikeIcon, KeyRoundIcon, PencilIcon, PlusIcon } from '@lucide/vue'
 import { FetchError } from 'ofetch'
 import type { components } from '../../../../shared/api/generated/schema'
 import { formatPhone } from '~/utils/phone'
+import { PASSWORD_MESSAGE, isStrongPassword } from '~/utils/password'
 
 type Courier = components['schemas']['EntregadorResponse']
 type AppAccess = components['schemas']['AcessoAppResponse']
@@ -59,7 +60,7 @@ function edit(courier: Courier) {
 function failure(error: unknown): string {
   const status = error instanceof FetchError ? error.statusCode : undefined
   if (status === 400)
-    return 'Revise os campos: a senha precisa de 8 caracteres e o usuário de ao menos uma letra.'
+    return 'Revise os campos: a senha precisa seguir as regras e o usuário de ao menos uma letra.'
   if (status === 422)
     return 'CPF inválido ou dados já usados por outro entregador (CPF, celular, e-mail ou usuário).'
   return 'Não foi possível salvar. Tente novamente.'
@@ -67,8 +68,8 @@ function failure(error: unknown): string {
 
 async function save() {
   if (!form.nome.trim() || busy.value) return
-  if (!editingId.value && form.senha.length < 8) {
-    feedback.value = { tone: 'danger', text: 'Defina uma senha inicial com ao menos 8 caracteres.' }
+  if ((!editingId.value || form.senha) && !isStrongPassword(form.senha)) {
+    feedback.value = { tone: 'danger', text: `Senha: ${PASSWORD_MESSAGE}` }
     return
   }
   busy.value = true
@@ -267,8 +268,8 @@ async function setActive(courier: Courier, ativo: boolean, confirmar = false) {
               type="password"
               class="mt-1"
               autocomplete="new-password"
-              placeholder="Mínimo de 8 caracteres"
           /></label>
+          <PasswordRules :password="form.senha" />
           <p class="text-xs text-[var(--color-muted)]">
             Só o nome e a senha são obrigatórios. O ID de acesso é gerado pelo sistema; os demais
             campos são formas extras de entrar.

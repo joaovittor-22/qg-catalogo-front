@@ -2,6 +2,7 @@
 import { KeyRoundIcon, PencilIcon, PlusIcon, Trash2Icon, UsersIcon } from '@lucide/vue'
 import type { components } from '../../../shared/api/generated/schema'
 import { errorMessage } from '~/features/billing/utils/errors'
+import { PASSWORD_MESSAGE, isStrongPassword } from '~/utils/password'
 
 type Attendant = components['schemas']['AtendenteResponse']
 type Access = components['schemas']['AcessoPainelResponse']
@@ -35,8 +36,8 @@ function edit(attendant: Attendant) {
 
 async function save() {
   if (busy.value || !form.nome.trim() || !form.usuario.trim()) return
-  if (!editingId.value && form.senha.length < 8) {
-    feedback.value = { tone: 'danger', text: 'Defina uma senha inicial com ao menos 8 caracteres.' }
+  if ((!editingId.value || form.senha) && !isStrongPassword(form.senha)) {
+    feedback.value = { tone: 'danger', text: `Senha: ${PASSWORD_MESSAGE}` }
     return
   }
   busy.value = true
@@ -63,7 +64,7 @@ async function save() {
       tone: 'danger',
       text: errorMessage(
         failure,
-        'Revise os campos: a senha precisa de 8 caracteres e o usuário de 3 ou mais letras ou números.',
+        'Revise os campos: a senha precisa seguir as regras e o usuário de 3 ou mais letras ou números.',
       ),
     }
   } finally {
@@ -210,8 +211,8 @@ async function remove() {
               type="password"
               class="mt-1"
               autocomplete="new-password"
-              placeholder="Mínimo de 8 caracteres"
           /></label>
+          <PasswordRules :password="form.senha" />
           <p class="text-xs text-[var(--color-muted)]">
             Trocar a senha ou desativar encerra a sessão aberta do atendente.
           </p>

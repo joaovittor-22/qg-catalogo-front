@@ -11,6 +11,8 @@ function apiBase(event: H3Event): string {
 }
 
 export function resolveStoreSlug(event: H3Event, routeSlug: string): string {
+  if (!/^[\w-]{1,100}$/.test(routeSlug))
+    throw createError({ statusCode: 404, statusMessage: 'Loja não encontrada' })
   const config = useRuntimeConfig(event)
   return config.storefrontAlias === routeSlug && config.storefrontTenant
     ? config.storefrontTenant
@@ -29,11 +31,13 @@ export async function createPublicSession(event: H3Event, slug: string): Promise
 
 /**
  * De onde a pessoa está chamando. A API só veria este servidor; com estes cabeçalhos ela
- * grava o rastro (footprint) com o IP, o aparelho e o idioma de quem fez a operação.
+ * grava o rastro (footprint) com o IP, o aparelho e o idioma de quem fez a operação, e conta as
+ * tentativas por IP. O IP é o que o nginx viu (X-Real-IP, que ele sempre sobrescreve): o começo do
+ * X-Forwarded-For é escrito por quem chama e serviria para escapar dos limites.
  */
 export function clientOrigin(event: H3Event): Record<string, string> {
   const headers: Record<string, string> = {}
-  const ip = getRequestIP(event, { xForwardedFor: true })
+  const ip = getHeader(event, 'x-real-ip') || getRequestIP(event)
   if (ip) headers['X-Cliente-Ip'] = ip
   const userAgent = getHeader(event, 'user-agent')
   if (userAgent) headers['User-Agent'] = userAgent
@@ -83,12 +87,12 @@ export function adminToken(event: H3Event): string {
 }
 
 /**
- * A mensagem de regra de negócio da API (409, 422, 503), escrita para o
+ * A mensagem de regra de negócio da API (409, 422, 429, 503), escrita para o
  * usuário ler: "Cartão vencido", "Já existe um plano com esse nome". Os demais
  * erros seguem genéricos, sem expor detalhe interno.
  */
 export function businessMessage(error: { statusCode?: number; data?: unknown }) {
-  if (![409, 422, 503].includes(error.statusCode ?? 0)) return undefined
+  if (![409, 422, 429, 503].includes(error.statusCode ?? 0)) return undefined
   const data = error.data as { message?: unknown; codigo?: unknown } | undefined
   const message = data?.message
   if (typeof message !== 'string' || !message) return undefined

@@ -1,42 +1,18 @@
-import { FetchError } from 'ofetch'
 import type { components } from '~~/shared/api/generated/schema'
-import { upstreamFetch } from '~~/server/utils/upstream'
+import { authUpstream, saveChallenge } from '~~/server/utils/admin-session'
 
-/** Cadastro do lojista: cria a loja e já abre a sessão, como o login. */
+/**
+ * Primeiro passo do cadastro do lojista. A resposta é a mesma quando o e-mail ou o CNPJ já têm
+ * cadastro: quem explica é a mensagem que vai para o e-mail.
+ */
 export default defineEventHandler(async (event) => {
-  const body = await readBody<components['schemas']['CadastroRequest']>(event)
-  let session: components['schemas']['LoginResponse']
-  try {
-    session = await upstreamFetch<components['schemas']['LoginResponse']>(
-      event,
-      '/api/auth/cadastro',
-      undefined,
-      { method: 'POST', body },
-    )
-  } catch (error) {
-    if (error instanceof FetchError) {
-      // Dado inválido (422), CNPJ ou e-mail já cadastrados (409) e excesso de tentativas
-      // (429) trazem uma mensagem escrita para a pessoa ler.
-      const status = error.statusCode ?? 502
-      const message = (error.data as { message?: unknown } | undefined)?.message
-      throw createError({
-        statusCode: status,
-        statusMessage: 'Não foi possível concluir o cadastro',
-        data:
-          [409, 422, 429].includes(status) && typeof message === 'string' ? { message } : undefined,
-      })
-    }
-    throw error
-  }
-  if (!session.token)
-    throw createError({ statusCode: 502, statusMessage: 'Resposta de cadastro inválida' })
-  setCookie(event, 'admin_session', session.token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: !import.meta.dev,
-    path: '/',
-    maxAge: session.expiraEmMs ? Math.floor(session.expiraEmMs / 1000) : undefined,
-  })
-  const { token: _token, ...user } = session
-  return user
+  const step = await authUpstream<components['schemas']['EtapaLoginResponse']>(
+    event,
+    '/api/auth/cadastro',
+    await readBody(event),
+    'Não foi possível concluir o cadastro',
+  )
+  saveChallenge(event, step.desafio, step.validadeMs)
+  setResponseStatus(event, 202)
+  return { step: 'CODIGO' as const }
 })

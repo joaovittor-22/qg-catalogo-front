@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { CODIGO, concluirCodigo, tokenDe } from './support'
 
 /**
  * Cadastro do lojista pela interface, contra o back de verdade:
@@ -15,7 +16,7 @@ test.skip(!API || !PLATAFORMA_EMAIL || !PLATAFORMA_SENHA, 'precisa do back local
 test.describe.configure({ mode: 'serial' })
 
 const id = Date.now().toString(36)
-const SENHA = 'senha12345'
+const SENHA = 'Senha-12345'
 /** Fixa por execução: o teste do cadastro e o dos duplicados falam do mesmo CNPJ. */
 const SEMENTE = Date.now() % 1_000_000
 const cnpjDoProjeto = (projeto: string) => cnpjValido(SEMENTE + projeto.length * 7)
@@ -99,7 +100,7 @@ test('o login leva ao cadastro e o formulário vazio aponta o que falta, sem cha
     'Informe nome e sobrenome.'.replace('nome e sobrenome', 'o nome completo'),
     'CPF inválido',
     'Informe o e-mail.',
-    'Use pelo menos 8 caracteres.',
+    'Use 8 caracteres ou mais, com letra maiúscula, minúscula, número e símbolo.',
     'É preciso aceitar os termos para continuar.',
   ])
     await expect(page.getByText(texto, { exact: false }).first()).toBeVisible()
@@ -159,19 +160,24 @@ test('cadastra a loja, abre o painel e deixa o rastro com IP e aparelho', async 
   await page.getByTestId('uf').fill('sp')
   await enviar(page)
 
+  // A loja só nasce com o código: errado não passa, e a tela continua esperando.
+  await expect(page.getByTestId('etapa-codigo')).toContainText(email)
+  await page.getByTestId('codigo').fill('12')
+  await page.getByTestId('codigo').press('Enter')
+  await expect(page.getByTestId('codigo-erro')).toContainText('6 números')
+  await page.getByTestId('codigo').fill(CODIGO === '000000' ? '000001' : '000000')
+  await page.getByTestId('codigo').press('Enter')
+  await expect(page.getByTestId('codigo-erro')).toContainText('Código inválido')
+  await concluirCodigo(page)
+
   await page.waitForURL(/\/admin/)
-  const sessaoLoja = (await (
-    await request.post(`${API}/api/auth/login`, { data: { email, senha: SENHA } })
-  ).json()) as { token: string }
-  const empresa = await api<{ fuso: string }>(request, '/api/admin/empresa', sessaoLoja.token)
+  const sessaoLoja = await tokenDe(request, email)
+  const empresa = await api<{ fuso: string }>(request, '/api/admin/empresa', sessaoLoja)
   expect(empresa.fuso).toBe('America/Rio_Branco')
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
 
   // O rastro: quem, de onde e com que aparelho.
-  const login = await request.post(`${API}/api/auth/login`, {
-    data: { email: PLATAFORMA_EMAIL, senha: PLATAFORMA_SENHA },
-  })
-  const { token } = (await login.json()) as { token: string }
+  const token = await tokenDe(request, PLATAFORMA_EMAIL!, PLATAFORMA_SENHA!)
   const rastro = await api<
     Array<{
       acao: string
@@ -192,33 +198,46 @@ test('cadastra a loja, abre o painel e deixa o rastro com IP e aparelho', async 
   expect(JSON.stringify(meu)).not.toContain(SENHA)
 })
 
-test('CNPJ, e-mail e endereço que já têm cadastro são recusados com a mensagem da API', async ({
+test('CNPJ ou e-mail que já têm cadastro: a tela é a mesma de um cadastro novo', async ({
   page,
 }, testInfo) => {
   const projeto = testInfo.project.name
   const slugExistente = `e2e-cad-${projeto}-${id}`
-  const cnpjExistente = cnpjDoProjeto(projeto)
+  const respostas: string[] = []
+  page.on('response', async (r) => {
+    if (r.request().method() === 'POST' && r.url().endsWith('/api/auth/cadastro'))
+      respostas.push(`${r.status()} ${await r.text()}`)
+  })
 
-  // O endereço aparece como em uso antes mesmo de enviar.
+  // O endereço do cardápio é público: aparece como em uso antes mesmo de enviar.
   await abrirCadastro(page)
   await page.getByTestId('slug').fill(slugExistente)
   await expect(page.getByTestId('slug-status')).toContainText('já está em uso')
 
-  // Mesmo CNPJ numa loja nova: a API recusa e a tela mostra o motivo.
   await preencher(page, {
-    cnpj: cnpjExistente,
+    cnpj: cnpjDoProjeto(projeto),
     nomeLoja: `Outra ${projeto} ${id}`,
     email: `outra-${slugExistente}@e2e.local`,
   })
   await page.getByTestId('slug').fill(`${slugExistente}-b`)
   await expect(page.getByTestId('slug-status')).toContainText('Endereço disponível.')
-  await enviar(page)
-  await expect(page.getByTestId('cadastro-erro')).toContainText('CNPJ')
-  await expect(page).toHaveURL(/\/cadastro$/)
 
-  // Mesmo e-mail com CNPJ novo.
-  await page.getByTestId('cnpj').fill(cnpjValido(SEMENTE + 99_999))
+  const tentar = async () => {
+    await enviar(page)
+    await expect(page.getByTestId('etapa-codigo')).toBeVisible()
+    await expect(page.getByText(/já (existe|tem)/i).filter({ visible: true })).toHaveCount(0)
+    // Nem o código certo de um cadastro de verdade serve aqui, e o erro é o de sempre.
+    await concluirCodigo(page)
+    await expect(page.getByTestId('codigo-erro')).toContainText('Código inválido ou vencido')
+    await page.getByTestId('voltar-codigo').press('Enter')
+    await expect(page.getByTestId('criar-loja')).toBeVisible()
+  }
+  // Mesmo CNPJ; depois, mesmo e-mail com CNPJ novo. Voltar mantém o que foi preenchido.
+  await tentar()
+  await page.getByTestId('cnpj').fill(cnpjValido(SEMENTE + 99_999 + projeto.length))
   await page.getByTestId('email').fill(`${slugExistente}@e2e.local`)
-  await enviar(page)
-  await expect(page.getByTestId('cadastro-erro')).toContainText('e-mail')
+  await tentar()
+  expect(respostas).toHaveLength(2)
+  expect(respostas[0]).toMatch(/^202 /)
+  expect(respostas[1]).toBe(respostas[0])
 })

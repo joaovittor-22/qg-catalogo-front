@@ -58,10 +58,12 @@ Auditoria do OpenAPI realizada em 07/10/2026. As 51 operações publicadas possu
 | `GET /api/public/{slug}/produtos/{id}`                 | detalhe do produto                |
 | `GET /api/public/{slug}/produtos/{id}/substitutos`     | preferências por falta            |
 | `GET /api/public/{slug}/formas-pagamento`              | checkout                          |
-| `GET /api/public/{slug}/clientes/{telefone}/enderecos` | endereços salvos no checkout      |
 | `POST /api/public/{slug}/pedidos`                      | envio do pedido                   |
+| `GET /api/public/{slug}/pedidos/{numero}/conferencia`  | itens para conferir, sem login    |
+| `POST /api/public/{slug}/pedidos/{numero}/conferencia` | resposta pronta para o cliente    |
 | `POST /api/auth/login`                                 | login, via BFF e cookie HttpOnly  |
 | `GET /api/auth/eu`                                     | sessão e autorização do painel    |
+| `POST /api/auth/sair`                                  | encerra a sessão ao sair          |
 
 ## Limites reais do contrato
 

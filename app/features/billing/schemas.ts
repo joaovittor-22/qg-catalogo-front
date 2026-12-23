@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '~/utils/zod'
 import type { components } from '../../../shared/api/generated/schema'
 import { onlyDigits } from '~/utils/phone'
 import { cvvLength, detectBrand, isExpiryValid, isValidLuhn, parseExpiry } from './utils/card'

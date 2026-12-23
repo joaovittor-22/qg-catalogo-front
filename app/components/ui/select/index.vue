@@ -19,6 +19,11 @@ defineProps<{
   disabled?: boolean
 }>()
 const model = defineModel<string | number>()
+
+/** A lista põe uma folha de estilo na página; com o nonce, a política de conteúdo a aceita. */
+const nonce = import.meta.client
+  ? document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce || undefined
+  : undefined
 </script>
 
 <template>
@@ -34,7 +39,7 @@ const model = defineModel<string | number>()
         position="popper"
         class="z-[var(--z-dropdown)] max-h-[min(20rem,var(--reka-select-content-available-height))] min-w-[var(--reka-select-trigger-width)] overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-[var(--shadow-md)]"
       >
-        <SelectViewport class="max-h-[inherit] overflow-y-auto">
+        <SelectViewport :nonce="nonce" class="max-h-[inherit] overflow-y-auto">
           <SelectItem
             v-for="option in options"
             :key="option.value"

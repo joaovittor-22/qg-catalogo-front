@@ -45,7 +45,7 @@ Secrets necessários em Settings > Secrets and variables > Actions:
 
 | Secret        | Valor                                  |
 | ------------- | -------------------------------------- |
-| `VPS_HOST`    | `203.0.113.10`                      |
+| `VPS_HOST`    | endereço do servidor (não versionar)   |
 | `VPS_USER`    | `root`                                 |
 | `VPS_SSH_KEY` | chave privada de deploy, com BEGIN/END |
 | `WEB_DOMINIO` | `cardapio-web.boranerd.com.br`         |
@@ -56,8 +56,8 @@ Secrets necessários em Settings > Secrets and variables > Actions:
 ```bash
 pnpm build
 tar -czf web.tar.gz -C .output .
-scp web.tar.gz root@203.0.113.10:/opt/cardapio-web/
-ssh root@203.0.113.10 'cd /opt/cardapio-web && rm -rf anterior && mv atual anterior \
+scp web.tar.gz root@VPS:/opt/cardapio-web/
+ssh root@VPS 'cd /opt/cardapio-web && rm -rf anterior && mv atual anterior \
   && mkdir atual && tar -xzf web.tar.gz -C atual && systemctl restart cardapio-web'
 ```
 

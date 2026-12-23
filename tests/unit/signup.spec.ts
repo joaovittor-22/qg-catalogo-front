@@ -27,8 +27,8 @@ function valid(): SignupForm {
     cpf: '529.982.247-25',
     celular: '+55 (11) 91234-5678',
     email: 'Maria@Padaria.com.br',
-    senha: 'senha12345',
-    confirmarSenha: 'senha12345',
+    senha: 'Senha-12345',
+    confirmarSenha: 'Senha-12345',
     aceitaTermos: true,
     fuso: 'America/Sao_Paulo',
   }
@@ -118,13 +118,15 @@ describe('schema do cadastro', () => {
     ['cep', '0131', 'CEP'],
     ['uf', 'XX', 'estado'],
     ['email', 'maria@', 'e-mail'],
-    ['senha', '1234567', '8 caracteres'],
+    ['senha', 'Aa1!aaa', '8 caracteres'],
+    ['senha', 'senha-12345', 'maiúscula'],
+    ['senha', 'Senha12345', 'símbolo'],
     ['nomeResponsavel', 'Maria', 'sobrenome'],
   ] as const)('recusa %s = %s', (campo, valor, trecho) => {
     const erros = problems({
       ...valid(),
       [campo]: valor,
-      confirmarSenha: campo === 'senha' ? valor : 'senha12345',
+      confirmarSenha: campo === 'senha' ? valor : 'Senha-12345',
     })
     expect(erros[campo]).toContain(trecho)
   })

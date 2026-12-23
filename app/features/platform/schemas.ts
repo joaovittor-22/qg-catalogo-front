@@ -1,4 +1,5 @@
-import { z } from 'zod'
+import { z } from '~/utils/zod'
+import { PASSWORD_MESSAGE, isStrongPassword } from '~/utils/password'
 
 export const tenantSchema = z.object({
   slug: z
@@ -9,7 +10,7 @@ export const tenantSchema = z.object({
   nome: z.string().trim().min(2),
   adminNome: z.string().trim().min(2),
   adminEmail: z.email('E-mail inválido'),
-  adminSenha: z.string().min(8, 'Use pelo menos 8 caracteres.'),
+  adminSenha: z.string().refine(isStrongPassword, PASSWORD_MESSAGE),
 })
 export const catalogCategorySchema = z.object({
   nome: z.string().trim().min(2),

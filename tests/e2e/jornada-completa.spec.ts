@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
+import { concluirCodigo, salvarConferencia } from './support'
 
 /**
  * Jornada completa pelas telas, contra o back de verdade:
@@ -19,7 +20,7 @@ const PLATAFORMA_SENHA = process.env.E2E_PLATAFORMA_SENHA ?? ''
 
 test.skip(!API || !PLATAFORMA_EMAIL || !PLATAFORMA_SENHA, 'precisa do back local (E2E_API_URL)')
 
-const SENHA = 'senha12345'
+const SENHA = 'Senha-12345'
 const PRODUTO = 'Pão de Queijo 500g'
 const CATEGORIA = 'Padaria'
 
@@ -51,6 +52,7 @@ function opcoesDoContexto() {
 
 /** Envia o formulário pelo teclado: no celular a barra de navegação fixa cobre o botão. */
 async function apertar(botao: Locator) {
+  await expect(botao).toBeEnabled()
   await botao.focus()
   await botao.press('Enter')
 }
@@ -61,6 +63,7 @@ async function entrarComoLojista(page: Page, email: string, senha: string) {
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(senha)
   await page.getByLabel('Senha').press('Enter')
+  await concluirCodigo(page)
 }
 
 async function abrir(page: Page, caminho: string) {
@@ -78,7 +81,7 @@ test('jornada completa: super admin, lojista, atendente, cliente e entregador', 
   const slug = `e2e-jornada-${id}`
   const nomeDaLoja = `Padaria Jornada ${id}`
   const emailLojista = `${slug}@teste.local`
-  const entregador = { nome: 'Carlos Jornada', usuario: `carlos${id}`, senha: 'segredo123' }
+  const entregador = { nome: 'Carlos Jornada', usuario: `carlos${id}`, senha: 'Segredo-123' }
   const atendente = { nome: 'Bia Jornada', usuario: 'bia' }
 
   await test.step('super admin cria a loja', async () => {
@@ -207,6 +210,8 @@ test('jornada completa: super admin, lojista, atendente, cliente e entregador', 
       await apertar(loja.getByRole('button', { name: /^(Continuar|Revisar pedido)$/ }).first())
       await loja.waitForTimeout(500)
     }
+    // Na revisão, o WhatsApp da loja já vem preenchido: a lista vai para ele.
+    await expect(loja.getByLabel('WhatsApp da loja')).toHaveValue('+55 (62) 99999-0000')
     await apertar(loja.getByRole('button', { name: 'Criar pedido e abrir WhatsApp' }))
     await expect(loja).toHaveURL(new RegExp(`/${slug}/pedido/[A-Z0-9]{6}`))
     numero = new URL(loja.url()).pathname.split('/').pop() ?? ''
@@ -215,6 +220,7 @@ test('jornada completa: super admin, lojista, atendente, cliente e entregador', 
       () => (window as unknown as { __aberturas: string[] }).__aberturas,
     )
     expect(aberturas.join(' ')).toContain(numero)
+    expect(aberturas.join(' ')).toContain('https://wa.me/5562999990000?text=')
     await expect(loja.getByText('Aguardando a loja confirmar').first()).toBeVisible()
   })
 
@@ -247,7 +253,7 @@ test('jornada completa: super admin, lojista, atendente, cliente e entregador', 
     pedidoId = Number((await cartao.getAttribute('href'))?.split('/').pop())
     await abrir(painel, `/admin/pedidos/${pedidoId}`)
     await apertar(painel.getByRole('button', { name: 'Encontrado' }).first())
-    await apertar(painel.getByRole('button', { name: 'Salvar conferência' }))
+    await salvarConferencia(painel)
     await apertar(painel.getByRole('button', { name: 'Iniciar separação' }))
     await expect(painel.getByText('Em separação').first()).toBeVisible()
   })

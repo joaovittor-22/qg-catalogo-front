@@ -9,6 +9,7 @@ import {
   produto,
   semAbrirJanelas,
   semBack,
+  salvarConferencia,
 } from './support'
 
 /**
@@ -89,7 +90,7 @@ test('retirada: cliente edita o pedido pendente; loja confere, envia o resumo e 
     .first()
   await expect(itemCafe).toBeVisible()
   await page.getByRole('button', { name: 'Faltou' }).nth(1).click()
-  await apertar(page.getByRole('button', { name: 'Salvar conferência' }))
+  await salvarConferencia(page)
   await expect(page.locator('aside').filter({ hasText: 'Resumo' })).toContainText('25,00')
 
   // Envia o resumo pelo WhatsApp (sem abrir de verdade).
