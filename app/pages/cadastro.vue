@@ -11,6 +11,9 @@ import {
   toSignupRequest,
   type SignupForm,
 } from '~/features/signup/schemas'
+import { useSuggestedSections } from '~/features/sections/composables/useSuggestedSections'
+import SuggestedSections from '~/features/sections/components/SuggestedSections.vue'
+import { sectionsProblem, toRequest } from '~/features/sections/sections'
 import { RESERVED_SLUGS, SLUG_PATTERN, slugify } from '~/features/signup/utils'
 import { BRAZIL_TIMEZONES, timezoneForUf } from '~/features/company/timezones'
 import type { components } from '../../shared/api/generated/schema'
@@ -55,6 +58,7 @@ const privacyVersion = computed(
   () => legal.value?.find((d) => d.tipo === 'POLITICA_DE_PRIVACIDADE')?.versao,
 )
 const message = ref('')
+const sections = await useSuggestedSections()
 
 const { errors, defineField, handleSubmit, setFieldValue, setFieldError, submitCount } =
   useForm<SignupForm>({
@@ -171,12 +175,15 @@ const submit = handleSubmit(
         'Não foi possível carregar os termos de uso. Recarregue a página e tente de novo.'
       return
     }
+    message.value = sectionsProblem(sections.value ?? [])
+    if (message.value) return
     try {
       await signup(
-        toSignupRequest(form, {
-          termosVersao: termsVersion.value,
-          privacidadeVersao: privacyVersion.value,
-        }),
+        toSignupRequest(
+          form,
+          { termosVersao: termsVersion.value, privacidadeVersao: privacyVersion.value },
+          sections.value && toRequest(sections.value),
+        ),
       )
       codeError.value = ''
       codeNotice.value = ''
@@ -529,6 +536,8 @@ const errorClass = 'mt-1 block text-xs font-normal text-[var(--color-danger)]'
         </div>
         <PasswordRules :password="senha ?? ''" />
       </UiCard>
+
+      <SuggestedSections v-if="sections" v-model="sections" />
 
       <UiCard class="space-y-4">
         <label class="flex items-start gap-3 text-sm" data-testid="termos-rotulo">

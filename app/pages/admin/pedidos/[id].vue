@@ -19,6 +19,7 @@ const orderEndpoint = `/api/admin/pedidos/${id}`
 const summaryEndpoint = `${orderEndpoint}/conferencia`
 const { data: order, status, error, refresh } = await useFetch<Order>(orderEndpoint)
 const { data: summary, refresh: refreshSummary } = await useFetch<Summary>(summaryEndpoint)
+const discount = computed(() => summary.value?.pedido?.desconto ?? order.value?.desconto ?? 0)
 // 204 (ninguém saiu com o pedido) chega vazio.
 const { data: delivery, refresh: refreshDelivery } = await useFetch<Delivery | null>(
   `${orderEndpoint}/entrega`,
@@ -304,6 +305,13 @@ function openWhatsApp() {
           </div>
           <div class="flex justify-between">
             <span>Ajustes</span><MoneyDisplay :value="summary?.ajustes ?? order.ajustes ?? 0" />
+          </div>
+          <div v-if="discount" class="flex justify-between gap-3" data-testid="desconto-cupom">
+            <span
+              >Cupom<span class="block text-xs text-[var(--color-muted)]">{{
+                order.cupom
+              }}</span></span
+            ><span class="shrink-0">− <MoneyDisplay :value="discount" /></span>
           </div>
           <div class="flex justify-between">
             <span>Frete</span><MoneyDisplay :value="summary?.frete ?? order.frete ?? 0" />

@@ -4,16 +4,16 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
-- [Cliente (cardápio e pedido)](#cliente) — 44 prints
-- [Site e admin da loja (lojista)](#admin) — 98 prints
-- [Super admin (plataforma)](#superadmin) — 26 prints
+- [Cliente (cardápio e pedido)](#cliente) — 47 prints
+- [Site e admin da loja (lojista)](#admin) — 104 prints
+- [Super admin (plataforma)](#superadmin) — 27 prints
 - [App do entregador (Android)](#entregador) — 31 prints
 
 <a id="cliente"></a>
 
 ## Cliente (cardápio e pedido)
 
-Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional, endereço já usado no aparelho, aviso de privacidade e quem recebe o pedido: a própria loja, ou o WhatsApp digitado na loja pública), acompanhamento e rastreio do pedido no mapa, a conferência sem login de quem recebeu a lista e a loja fechada dizendo quando abre. Prints de celular, com um do cardápio no desktop.
+Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional, endereço já usado no aparelho, aviso de privacidade e quem recebe o pedido: a própria loja, ou o WhatsApp digitado na loja pública), acompanhamento e rastreio do pedido no mapa, a conferência sem login de quem recebeu a lista a loja fechada dizendo quando abre, e a página inicial com ícones, carrossel, capa de seção e cupom por valor mínimo. Prints de celular, com um do cardápio no desktop.
 
 ### Cardapio
 
@@ -191,11 +191,23 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 
 ![Cardapio busca corrigida](cliente/44-cardapio-busca-corrigida.png)
 
+### Cardapio todos os icones
+
+![Cardapio todos os icones](cliente/45-cardapio-todos-os-icones.png)
+
+### Carrinho com cupom
+
+![Carrinho com cupom](cliente/46-carrinho-com-cupom.png)
+
+### Pedido com cupom
+
+![Pedido com cupom](cliente/47-pedido-com-cupom.png)
+
 <a id="admin"></a>
 
 ## Site e admin da loja (lojista)
 
-Página inicial com os planos, entrada em dois passos (senha e código por e-mail, com limite de tentativas), recuperação de senha, cadastro do lojista (confirmado por código), termos e privacidade, pedidos (com os avisos enviados ao cliente), produtos, categorias, importação do catálogo, empresa (com os avisos ao cliente por e-mail e WhatsApp), entrega, entregadores, pagamentos do plano, painel do atendente (entrada com o código da empresa, sem plano e sem cadastro de atendentes), cadastro de atendentes, rastreio da entrega no pedido, o aviso do limite do plano grátis (25 pedidos confirmados por mês), a entrega no detalhe do pedido (devolução com motivo, marcar como entregue e liberar para outro entregador, com quem fez), o substituto também em falta, a confirmação pelo link da mensagem e o fuso horário da loja.
+Página inicial com os planos, entrada em dois passos (senha e código por e-mail, com limite de tentativas), recuperação de senha, cadastro do lojista (confirmado por código), termos e privacidade, pedidos (com os avisos enviados ao cliente), produtos, categorias, importação do catálogo, empresa (com os avisos ao cliente por e-mail e WhatsApp), entrega, entregadores, pagamentos do plano, painel do atendente (entrada com o código da empresa, sem plano e sem cadastro de atendentes), cadastro de atendentes, rastreio da entrega no pedido, o aviso do limite do plano grátis (25 pedidos confirmados por mês), a entrega no detalhe do pedido (devolução com motivo, marcar como entregue e liberar para outro entregador, com quem fez), o substituto também em falta, a confirmação pelo link da mensagem, o fuso horário da loja e a divulgação (página inicial, banners e cupons).
 
 ### Site pagina inicial
 
@@ -589,6 +601,30 @@ Página inicial com os planos, entrada em dois passos (senha e código por e-mai
 
 ![Produto so reembolso](admin/98-produto-so-reembolso.png)
 
+### Pagina inicial secoes
+
+![Pagina inicial secoes](admin/99-pagina-inicial-secoes.png)
+
+### Banners
+
+![Banners](admin/100-banners.png)
+
+### Cupons
+
+![Cupons](admin/101-cupons.png)
+
+### Pedido com cupom no painel
+
+![Pedido com cupom no painel](admin/102-pedido-com-cupom.png)
+
+### Celular pagina inicial secoes
+
+![Celular pagina inicial secoes](admin/103-celular-pagina-inicial-secoes.png)
+
+### Cadastro secoes sugeridas
+
+![Cadastro secoes sugeridas](admin/104-cadastro-secoes-sugeridas.png)
+
 <a id="superadmin"></a>
 
 ## Super admin (plataforma)
@@ -698,6 +734,10 @@ Administração da plataforma: números, lojas, catálogo global, termos e priva
 ### Loja tornar publica dialogo
 
 ![Loja tornar publica dialogo](superadmin/26-loja-tornar-publica-dialogo.png)
+
+### Loja nova secoes sugeridas
+
+![Loja nova secoes sugeridas](superadmin/27-loja-nova-secoes-sugeridas.png)
 
 <a id="entregador"></a>
 

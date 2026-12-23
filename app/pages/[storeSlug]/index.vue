@@ -2,6 +2,10 @@
 import type { CartDraft } from '~/features/cart/types'
 import { useCartStore } from '~/features/cart/stores/cart'
 import type { CatalogPayload, Product, StoreSection } from '~/features/storefront/types'
+import BannerCarousel from '~/features/banners/components/BannerCarousel.vue'
+import { bestDiscount, cartGoal, describeGoal } from '~/features/coupons/coupons'
+import CouponStrip from '~/features/coupons/CouponStrip.vue'
+import SectionIcons from '~/features/sections/components/SectionIcons.vue'
 import CartBar from '~/features/cart/components/CartBar.vue'
 import CategoryRail from '~/features/categories/components/CategoryRail.vue'
 import ProductCard from '~/features/products/components/ProductCard.vue'
@@ -16,8 +20,12 @@ definePageMeta({ layout: 'storefront' })
 const route = useRoute()
 const slug = computed(() => String(route.params.storeSlug))
 const cart = useCartStore()
-const search = ref('')
-const debouncedSearch = ref('')
+// O banner de busca abre a loja com `?busca=`; o que a pessoa digita não vai para o endereço.
+const linkedSearch = computed(() =>
+  typeof route.query.busca === 'string' ? route.query.busca.trim().slice(0, 100) : '',
+)
+const search = ref(linkedSearch.value)
+const debouncedSearch = ref(linkedSearch.value)
 // No endereço, para o "voltar" do navegador sair da categoria e não da loja.
 const selectedCategoryId = computed(() => Number(route.query.categoria) || undefined)
 const selectedSectionId = computed(() =>
@@ -36,6 +44,15 @@ watchDebounced(
   },
   { debounce: 350, maxWait: 700 },
 )
+watch(linkedSearch, (value) => {
+  search.value = value
+  debouncedSearch.value = value
+})
+watch(debouncedSearch, (value) => {
+  // A pessoa trocou a busca do banner: o endereço antigo não vale mais.
+  if (linkedSearch.value && linkedSearch.value !== value)
+    void navigateTo({ query: value ? { busca: value } : {} }, { replace: true })
+})
 
 const query = computed(() => ({
   busca: debouncedSearch.value || undefined,
@@ -107,6 +124,13 @@ async function loadMore() {
   }
 }
 
+const icons = computed(() => (data.value?.sections ?? []).filter((section) => section.icone))
+const coupons = computed(() => data.value?.store.cupons ?? [])
+const goal = computed(() => {
+  const next = cartGoal(coupons.value, data.value?.store.empresa.pedidoMinimo ?? 0, cart.subtotal)
+  return next && describeGoal(next)
+})
+
 onMounted(() => cart.setTenant(slug.value))
 useHead(() => ({ title: `${data.value?.store.empresa.nomeFantasia ?? 'Cardápio'} — Mesa` }))
 
@@ -130,14 +154,14 @@ useEventListener('popstate', () => {
   goingBack = true
 })
 watch(
-  () => !selectedCategoryId.value && !selectedSectionId.value,
+  () => !selectedCategoryId.value && !selectedSectionId.value && !linkedSearch.value,
   (isHome) => {
     if (!isHome) homeScroll = window.scrollY
   },
   { flush: 'sync' },
 )
-watch([selectedCategoryId, selectedSectionId], async ([categoryId, sectionId]) => {
-  const restoring = goingBack && !categoryId && !sectionId
+watch([selectedCategoryId, selectedSectionId, linkedSearch], async (opened) => {
+  const restoring = goingBack && !opened.some(Boolean)
   goingBack = false
   if (restoring) {
     await until(status).not.toBe('pending')
@@ -195,7 +219,7 @@ function addToCart(draft: CartDraft) {
     description="Confira o endereço ou tente novamente."
     @retry="refresh"
   />
-  <div v-else-if="data" class="pb-[calc(6.5rem+var(--safe-bottom))]">
+  <div v-else-if="data" class="pb-[calc(8.5rem+var(--safe-bottom))]">
     <p class="sr-only" aria-live="polite">{{ cartAnnouncement }}</p>
     <StoreHeader
       :store="data.store.empresa"
@@ -216,16 +240,26 @@ function addToCart(draft: CartDraft) {
       }}
       Você pode ver o cardápio, mas os pedidos só são aceitos com a loja aberta.
     </p>
+    <CouponStrip v-if="coupons.length" :coupons="coupons" />
     <div
       class="catalog-toolbar sticky top-0 z-[var(--z-sticky)] -mx-[var(--gutter-mobile)] px-[var(--gutter-mobile)] pb-1 pt-3 backdrop-blur-xl sm:-mx-[var(--gutter-desktop)] sm:px-[var(--gutter-desktop)]"
     >
       <SearchInput v-model="search" placeholder="O que você procura hoje?" />
       <CategoryRail
+        v-if="!icons.length"
         :categories="data.categories"
         :active-id="selectedSectionId ? null : selectedCategoryId"
         @select="selectCategory"
       />
     </div>
+    <SectionIcons v-if="icons.length" class="pt-4" :sections="icons" :link="sectionLink" />
+    <BannerCarousel
+      v-if="data.banners.length"
+      class="mt-5"
+      :banners="data.banners"
+      :slug="slug"
+      priority
+    />
     <section class="pt-6">
       <div class="mb-5 flex items-end justify-between gap-3">
         <div>
@@ -255,17 +289,23 @@ function addToCart(draft: CartDraft) {
         >
       </div>
       <div v-if="data.sections.length" class="grid gap-6">
-        <ProductShelf
-          v-for="(section, index) in data.sections"
-          :key="section.id"
-          :section="section"
-          :to="sectionLink(section)"
-          :priority="index === 0"
-          :price-hint="publicStore"
-          @price-hint="priceHint?.toggle($event)"
-          @select="openProduct"
-          @quick-add="quickAdd"
-        />
+        <template v-for="(section, index) in data.sections" :key="section.id">
+          <BannerCarousel
+            v-if="section.carrossel?.length"
+            :banners="section.carrossel"
+            :slug="slug"
+          />
+          <ProductShelf
+            :section="section"
+            :slug="slug"
+            :to="sectionLink(section)"
+            :priority="index === 0"
+            :price-hint="publicStore"
+            @price-hint="priceHint?.toggle($event)"
+            @select="openProduct"
+            @quick-add="quickAdd"
+          />
+        </template>
       </div>
       <div v-else-if="products.length" ref="productList" class="grid gap-3 sm:grid-cols-2">
         <ProductCard
@@ -309,7 +349,8 @@ function addToCart(draft: CartDraft) {
     <CartBar
       v-if="cart.itemCount"
       :count="cart.itemCount"
-      :total="cart.subtotal"
+      :total="cart.subtotal - bestDiscount(coupons, cart.subtotal)"
+      :goal="goal"
       :to="`/${slug}/carrinho`"
       :pulse="cartPulse"
     />

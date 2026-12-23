@@ -213,7 +213,13 @@ async function shareLink() {
           <strong class="text-[var(--color-foreground)]">#{{ orderNumber }}</strong
           >.
         </p>
-        <a v-if="whatsappUrl" :href="whatsappUrl" target="_blank" rel="noopener noreferrer">
+        <a
+          v-if="whatsappUrl"
+          :href="whatsappUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block"
+        >
           <UiButton class="w-full"><MessageCircleIcon :size="18" />Enviar pelo WhatsApp</UiButton>
         </a>
         <div v-if="canEdit" class="grid gap-2 min-[380px]:grid-cols-2">
@@ -317,6 +323,17 @@ async function shareLink() {
         </div>
         <div v-if="order.ajustes" class="flex justify-between text-sm">
           <span>Ajustes</span><MoneyDisplay :value="order.ajustes" />
+        </div>
+        <div
+          v-if="order.desconto"
+          class="flex justify-between gap-3 text-sm text-[var(--color-primary)]"
+          data-testid="desconto-cupom"
+        >
+          <span
+            >Cupom<span class="block text-xs text-[var(--color-muted)]">{{
+              order.cupom
+            }}</span></span
+          ><span class="shrink-0">− <MoneyDisplay :value="order.desconto" /></span>
         </div>
         <div v-if="order.tipo !== 'retirada'" class="flex justify-between text-sm">
           <span>Entrega</span><MoneyDisplay :value="order.frete ?? 0" />

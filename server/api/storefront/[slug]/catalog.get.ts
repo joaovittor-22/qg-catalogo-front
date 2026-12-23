@@ -62,6 +62,7 @@ export default defineEventHandler(async (event) => {
     categories,
     payments,
     sections,
+    banners: home ? (showcase?.carrossel ?? []) : [],
     ...page,
     search: filter.search,
     sectionTitle: showcase?.secoes?.find((section) => section.id === filter.sectionId)?.titulo,

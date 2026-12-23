@@ -55,3 +55,11 @@ export function formatTime(value: string | Date | number): string {
   const date = value instanceof Date ? value : new Date(value)
   return Number.isNaN(date.getTime()) ? '' : timeFormatter.format(date)
 }
+
+/** Período de um banner ou cupom, com os dois dias incluídos; sem datas, vale sempre. */
+export function describePeriod(start?: string, end?: string): string {
+  if (start && end) return `De ${formatDate(start)} a ${formatDate(end)}`
+  if (start) return `A partir de ${formatDate(start)}`
+  if (end) return `Até ${formatDate(end)}`
+  return 'Sem prazo'
+}

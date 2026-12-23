@@ -2,11 +2,16 @@
 import { ArrowLeftIcon, StoreIcon } from '@lucide/vue'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
+import { errorMessage } from '~/features/billing/utils/errors'
 import type { components } from '../../../../shared/api/generated/schema'
+import { useSuggestedSections } from '~/features/sections/composables/useSuggestedSections'
+import SuggestedSections from '~/features/sections/components/SuggestedSections.vue'
+import { sectionsProblem, toRequest } from '~/features/sections/sections'
 import { tenantSchema, type TenantForm } from '~/features/platform/schemas'
 definePageMeta({ layout: 'platform', middleware: 'platform' })
 const message = ref('')
 const saving = ref(false)
+const sections = await useSuggestedSections()
 const { errors, defineField, handleSubmit } = useForm<TenantForm>({
   validationSchema: toTypedSchema(tenantSchema),
   initialValues: { slug: '', nome: '', adminNome: '', adminEmail: '', adminSenha: '' },
@@ -17,16 +22,20 @@ const [adminNome] = defineField('adminNome')
 const [adminEmail] = defineField('adminEmail')
 const [adminSenha] = defineField('adminSenha')
 const save = handleSubmit(async (values) => {
+  message.value = sectionsProblem(sections.value ?? [])
+  if (message.value) return
   saving.value = true
-  message.value = ''
   try {
     await $fetch<components['schemas']['TenantResponse']>('/api/platform/tenants', {
       method: 'POST',
-      body: values,
+      body: { ...values, secoes: sections.value && toRequest(sections.value) },
     })
     await navigateTo('/plataforma/tenants')
-  } catch {
-    message.value = 'Não foi possível cadastrar a loja. Revise os dados e tente novamente.'
+  } catch (error) {
+    message.value = errorMessage(
+      error,
+      'Não foi possível cadastrar a loja. Revise os dados e tente novamente.',
+    )
   } finally {
     saving.value = false
   }
@@ -44,7 +53,7 @@ const save = handleSubmit(async (values) => {
         ></template
       ></PageHeader
     >
-    <form class="mx-auto max-w-2xl" @submit.prevent="save">
+    <form class="mx-auto max-w-2xl space-y-4" @submit.prevent="save">
       <UiCard class="space-y-4"
         ><span
           class="grid size-12 place-items-center rounded-xl bg-[var(--color-secondary)] text-[var(--color-primary)]"
@@ -86,13 +95,12 @@ const save = handleSubmit(async (values) => {
             class="text-xs text-[var(--color-danger)]"
             >{{ errors.adminSenha }}</span
           ></label
-        ><PasswordRules :password="adminSenha ?? ''" /><UiButton
-          type="submit"
-          class="w-full"
-          :disabled="saving"
-          >{{ saving ? 'Cadastrando…' : 'Cadastrar loja' }}</UiButton
-        ></UiCard
-      >
+        ><PasswordRules :password="adminSenha ?? ''"
+      /></UiCard>
+      <SuggestedSections v-if="sections" v-model="sections" />
+      <UiButton type="submit" class="w-full" size="lg" :disabled="saving">{{
+        saving ? 'Cadastrando…' : 'Cadastrar loja'
+      }}</UiButton>
     </form>
   </div>
 </template>

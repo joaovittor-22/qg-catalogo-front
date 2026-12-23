@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import {
+  BadgePercentIcon,
   BikeIcon,
   Building2Icon,
   ClipboardListIcon,
   CreditCardIcon,
+  ImagesIcon,
   LayoutGridIcon,
+  LayoutListIcon,
   LogOutIcon,
   PackageIcon,
   TruckIcon,
@@ -19,15 +22,23 @@ const allItems = [
   { label: 'Pedidos', icon: ClipboardListIcon, to: '/admin/pedidos' },
   { label: 'Produtos', icon: PackageIcon, to: '/admin/produtos' },
   { label: 'Categorias', icon: LayoutGridIcon, to: '/admin/categorias' },
+  { label: 'Página inicial', icon: LayoutListIcon, to: '/admin/secoes', secondary: true },
+  { label: 'Banners', icon: ImagesIcon, to: '/admin/banners', secondary: true },
+  { label: 'Cupons', icon: BadgePercentIcon, to: '/admin/cupons', secondary: true, seller: true },
   { label: 'Entrega', icon: TruckIcon, to: '/admin/entrega', secondary: true },
   { label: 'Entregadores', icon: BikeIcon, to: '/admin/entregadores', secondary: true },
   { label: 'Empresa', icon: Building2Icon, to: '/admin/empresa' },
   { label: 'Atendentes', icon: UsersIcon, to: '/admin/atendentes', secondary: true, owner: true },
   { label: 'Pagamentos', icon: CreditCardIcon, to: '/admin/pagamentos', owner: true },
 ]
-// O atendente vê o painel todo, menos o plano e o cadastro de atendentes.
+// O atendente vê o painel todo, menos o plano e o cadastro de atendentes. Loja pública não vende:
+// não tem cupom.
 const items = computed(() =>
-  allItems.filter((item) => !('owner' in item && item.owner) || !isAttendant.value),
+  allItems.filter(
+    (item) =>
+      !('owner' in item && item.owner && isAttendant.value) &&
+      !('seller' in item && item.seller && user.value?.tipoLoja === 'PUBLICA'),
+  ),
 )
 const primaryItems = computed(() => items.value.filter((item) => !item.secondary))
 /** Casa a rota exata ou uma filha dela; "/admin/entrega" não acende em "/admin/entregadores". */

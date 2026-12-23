@@ -2,10 +2,12 @@
 import type { RouteLocationRaw } from 'vue-router'
 import { ChevronRightIcon } from '@lucide/vue'
 import type { Product, StoreSection } from '../../storefront/types'
+import BannerImage from '../../banners/components/BannerImage.vue'
 import ProductCard from './ProductCard.vue'
 
 defineProps<{
   section: StoreSection
+  slug: string
   to: RouteLocationRaw
   priority?: boolean
   priceHint?: boolean
@@ -38,6 +40,15 @@ const titleId = useId()
       </NuxtLink>
     </div>
     <ul class="shelf-row">
+      <li v-if="section.capa" class="shelf-cover" data-testid="capa">
+        <BannerImage
+          :banner="section.capa"
+          :slug="slug"
+          :width="600"
+          :height="900"
+          :priority="priority"
+        />
+      </li>
       <li v-for="(product, index) in section.produtos" :key="product.id">
         <ProductCard
           compact
@@ -83,6 +94,9 @@ const titleId = useId()
   width: 10.25rem;
   flex: none;
   scroll-snap-align: start;
+}
+.shelf-row > .shelf-cover {
+  width: 9.75rem;
 }
 /* Com mouse não há como arrastar a fileira: a barra fica à vista. */
 @media (hover: hover) and (pointer: fine) {

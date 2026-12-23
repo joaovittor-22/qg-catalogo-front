@@ -2,6 +2,8 @@
 import { ChevronLeftIcon, ShoppingBagIcon } from '@lucide/vue'
 import { useCartStore } from '~/features/cart/stores/cart'
 import CartItem from '~/features/cart/components/CartItem.vue'
+import CartSummary from '~/features/coupons/CartSummary.vue'
+import { bestDiscount, cartGoal, describeGoal } from '~/features/coupons/coupons'
 import ReferenceStoreNotice from '~/features/storefront/components/ReferenceStoreNotice.vue'
 import { Motion } from 'motion-v'
 
@@ -11,6 +13,9 @@ const slug = String(route.params.storeSlug)
 const cart = useCartStore()
 const reducedMotion = usePreferredReducedMotion()
 const { data: storeType } = await useFetch(`/api/storefront/${encodeURIComponent(slug)}/type`)
+const coupons = computed(() => storeType.value?.coupons ?? [])
+const goal = computed(() => cartGoal(coupons.value, storeType.value?.minimum ?? 0, cart.subtotal))
+const total = computed(() => cart.subtotal - bestDiscount(coupons.value, cart.subtotal))
 onMounted(() => cart.setTenant(slug))
 useHead({ title: 'Seu pedido — Mesa' })
 </script>
@@ -58,9 +63,15 @@ useHead({ title: 'Seu pedido — Mesa' })
       v-if="cart.lines.length"
       class="mt-5 rounded-[var(--radius-lg)] bg-[var(--color-surface-muted)] p-4"
     >
-      <div class="flex justify-between text-sm">
-        <span>Subtotal estimado</span><MoneyDisplay class="font-bold" :value="cart.subtotal" />
-      </div>
+      <CartSummary :subtotal="cart.subtotal" :coupons="coupons" />
+      <p
+        v-if="goal && goal.kind !== 'reached'"
+        class="mt-2 text-sm font-bold text-[var(--color-primary)]"
+        role="status"
+        data-testid="meta-da-sacola"
+      >
+        {{ describeGoal(goal) }}.
+      </p>
       <p class="mt-2 text-xs text-[var(--color-muted)]">
         Frete e total serão confirmados pela loja.
       </p>
@@ -71,8 +82,7 @@ useHead({ title: 'Seu pedido — Mesa' })
       class="fixed inset-x-0 bottom-0 z-[var(--z-sticky)] border-t border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-surface),transparent_3%)] p-3 pb-[calc(var(--space-3)+var(--safe-bottom))] backdrop-blur-xl"
     >
       <NuxtLink :to="`/${slug}/checkout`" class="mx-auto block max-w-[var(--content-width)]"
-        ><UiButton size="lg" class="w-full"
-          >Continuar · <MoneyDisplay :value="cart.subtotal" /></UiButton
+        ><UiButton size="lg" class="w-full">Continuar · <MoneyDisplay :value="total" /></UiButton
       ></NuxtLink>
     </div>
   </div>

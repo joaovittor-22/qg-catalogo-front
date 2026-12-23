@@ -1,10 +1,20 @@
 <script setup lang="ts">
-import { ArrowUpRightIcon, ClipboardListIcon, PackageIcon, StoreIcon } from '@lucide/vue'
-import { Motion } from 'motion-v'
+import {
+  ArrowUpRightIcon,
+  BadgePercentIcon,
+  ClipboardListIcon,
+  ImagesIcon,
+  LayoutListIcon,
+  PackageIcon,
+  StoreIcon,
+} from '@lucide/vue'
+
+import { useAuth } from '~/features/auth/composables/useAuth'
 
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 useHead({ title: 'Painel da loja — Mesa' })
-const modules = [
+const { user } = useAuth()
+const allModules = [
   {
     title: 'Pedidos',
     copy: 'Acompanhe novos pedidos e a separação dos itens.',
@@ -23,8 +33,29 @@ const modules = [
     icon: StoreIcon,
     to: '/admin/empresa',
   },
+  {
+    title: 'Página inicial',
+    copy: 'Escolha as seções do cardápio, a ordem e os ícones.',
+    icon: LayoutListIcon,
+    to: '/admin/secoes',
+  },
+  {
+    title: 'Banners',
+    copy: 'Publique imagens de divulgação e capas de seção.',
+    icon: ImagesIcon,
+    to: '/admin/banners',
+  },
+  {
+    title: 'Cupons',
+    copy: 'Dê desconto a partir de um valor de pedido.',
+    icon: BadgePercentIcon,
+    to: '/admin/cupons',
+  },
 ]
-const reducedMotion = usePreferredReducedMotion()
+// Loja pública não vende: não tem cupom.
+const modules = computed(() =>
+  allModules.filter((item) => item.to !== '/admin/cupons' || user.value?.tipoLoja !== 'PUBLICA'),
+)
 </script>
 
 <template>
@@ -39,12 +70,11 @@ const reducedMotion = usePreferredReducedMotion()
       Gerencie a operação com clareza, sem planilhas espalhadas e sem complicação.
     </p>
     <div class="mt-8 grid gap-4 md:grid-cols-3">
-      <Motion
+      <div
         v-for="(item, index) in modules"
         :key="item.title"
-        :initial="reducedMotion === 'reduce' ? false : { opacity: 0, y: 16 }"
-        :animate="{ opacity: 1, y: 0 }"
-        :transition="reducedMotion === 'reduce' ? { duration: 0 } : { delay: index * 0.08 }"
+        class="module"
+        :style="{ animationDelay: `${index * 80}ms` }"
       >
         <NuxtLink :to="item.to" class="block h-full">
           <UiCard class="group h-full transition-transform hover:-translate-y-1">
@@ -65,7 +95,21 @@ const reducedMotion = usePreferredReducedMotion()
             <p class="mt-2 text-sm text-[var(--color-muted)]">{{ item.copy }}</p>
           </UiCard>
         </NuxtLink>
-      </Motion>
+      </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .module {
+    animation: module-in 0.35s ease-out backwards;
+  }
+}
+@keyframes module-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+</style>

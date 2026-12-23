@@ -1,10 +1,18 @@
 <script setup lang="ts">
 import { ShoppingBagIcon } from '@lucide/vue'
-defineProps<{ count: number; total: number; to: string; pulse?: boolean }>()
+defineProps<{
+  count: number
+  total: number
+  to: string
+  pulse?: boolean
+  /** Quanto falta para o pedido mínimo ou para o cupom. */
+  goal?: string
+}>()
 </script>
 
 <template>
   <div class="cart-dock" :data-pulse="pulse || undefined">
+    <p v-if="goal" class="cart-goal" role="status" data-testid="meta-da-sacola">{{ goal }}</p>
     <NuxtLink :to="to" class="cart-bar" :aria-label="`Ver carrinho com ${count} itens`">
       <span class="cart-count"><ShoppingBagIcon :size="18" aria-hidden="true" />{{ count }}</span>
       <span class="cart-label font-semibold">Ver carrinho</span>
@@ -39,6 +47,20 @@ defineProps<{ count: number; total: number; to: string; pulse?: boolean }>()
   box-shadow: var(--shadow-lg);
   pointer-events: auto;
   transition: transform var(--duration-fast) var(--ease-standard);
+}
+.cart-goal {
+  width: min(100%, calc(var(--content-width) - 2 * var(--gutter-mobile)));
+  margin: 0 auto calc(var(--space-2) * -1);
+  border-radius: 1rem 1rem 0 0;
+  color: var(--color-primary);
+  background: var(--color-secondary);
+  padding: var(--space-2) var(--space-3) calc(var(--space-2) * 2);
+  font-size: 0.8rem;
+  font-weight: 750;
+  text-align: center;
+}
+.cart-goal + .cart-bar {
+  position: relative;
 }
 .cart-count {
   display: inline-flex;

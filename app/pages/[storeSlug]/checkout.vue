@@ -29,6 +29,7 @@ import { usePendingOrder } from '~/features/orders/composables/usePendingOrder'
 import type { CatalogPayload, Substitute } from '~/features/storefront/types'
 import { formatPhone, onlyDigits, phoneToE164Digits } from '~/utils/phone'
 import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
+import CartSummary from '~/features/coupons/CartSummary.vue'
 import ReferenceStoreNotice from '~/features/storefront/components/ReferenceStoreNotice.vue'
 import CheckoutField from '~/features/checkout/components/CheckoutField.vue'
 import { describePreference } from '~/features/cart/utils/preference'
@@ -668,9 +669,7 @@ async function handleBack() {
           }}
         </p></UiCard
       ><UiCard
-        ><div class="flex justify-between text-lg font-bold">
-          <span>Subtotal estimado</span><MoneyDisplay :value="cart.subtotal" />
-        </div>
+        ><CartSummary large :subtotal="cart.subtotal" :coupons="catalog?.store.cupons ?? []" />
         <p class="mt-2 text-xs text-[var(--color-muted)]">
           A loja confirma o frete e o total final ao conferir o pedido.
         </p></UiCard
