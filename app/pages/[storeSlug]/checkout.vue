@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { describeItem } from '~/features/products/utils/measure'
+import { lineTotal } from '~/features/cart/utils/cart'
 import {
   ChevronLeftIcon,
   CreditCardIcon,
@@ -639,8 +641,8 @@ async function handleBack() {
           class="border-b border-[var(--color-border)] py-3 last:border-0"
         >
           <div class="flex justify-between gap-3">
-            <span>{{ line.quantity }}× {{ line.name }}</span
-            ><MoneyDisplay :value="line.unitPrice * line.quantity" />
+            <span>{{ describeItem(line.quantity, line.name, line.measure) }}</span
+            ><MoneyDisplay :value="lineTotal(line)" />
           </div>
           <p class="mt-1 text-xs text-[var(--color-muted)]">
             Se faltar:

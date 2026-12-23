@@ -1,4 +1,5 @@
 import type { components } from '../../../../shared/api/generated/schema'
+import { isFractional, measuredTotal, measureOf } from '../../products/utils/measure'
 
 export type ReviewItem = components['schemas']['ItemParaConferir']
 export type ReviewStatus = 'encontrado' | 'substituto' | 'similar' | 'nao_encontrado'
@@ -13,17 +14,26 @@ const STATUSES: ReviewStatus[] = ['encontrado', 'substituto', 'similar', 'nao_en
 export const isFound = (mark?: Mark) =>
   mark?.status !== undefined && mark.status !== 'nao_encontrado'
 
-/** O produto que vai para o cliente. Do similar não se sabe qual foi: o preço não é guardado. */
+/**
+ * O produto que vai para o cliente, para guardar o preço dele. Do similar não se sabe qual foi; e o
+ * substituto de um item por peso tem o preço na medida do item, que pode não ser a dele.
+ */
 export function foundProductId(item: ReviewItem, mark?: Mark): number | undefined {
   if (mark?.status === 'encontrado') return item.produtoId
-  return mark?.status === 'substituto' ? item.substitutoProdutoId : undefined
+  return mark?.status === 'substituto' && !isFractional(measureOf(item))
+    ? item.substitutoProdutoId
+    : undefined
 }
 
 export function reviewTotal(items: ReviewItem[], marks: Marks) {
   const found = items.filter((item) => isFound(marks[item.id ?? 0]))
   const priced = found.filter((item) => marks[item.id ?? 0]?.price)
   const cents = priced.reduce(
-    (sum, item) => sum + Math.round((marks[item.id ?? 0]?.price ?? 0) * 100) * (item.qtd ?? 1),
+    (sum, item) =>
+      sum +
+      Math.round(
+        measuredTotal(marks[item.id ?? 0]?.price ?? 0, item.qtd ?? 1, measureOf(item)) * 100,
+      ),
     0,
   )
   return { total: cents / 100, priced: priced.length, complete: priced.length === found.length }

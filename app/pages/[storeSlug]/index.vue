@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { measureOf } from '~/features/products/utils/measure'
 import type { CartDraft } from '~/features/cart/types'
 import { useCartStore } from '~/features/cart/stores/cart'
 import type { CatalogPayload, Product, StoreSection } from '~/features/storefront/types'
@@ -186,6 +187,7 @@ function quickAdd(product: Product) {
     name: product.nome ?? 'Produto',
     imageUrl: product.fotoUrl,
     unitPrice: product.precoEfetivo ?? product.preco ?? 0,
+    measure: measureOf(product),
     quantity: 1,
     additions: [],
     note: '',
@@ -284,9 +286,6 @@ function addToCart(draft: CartDraft) {
             Não achamos “{{ debouncedSearch }}”. Mostrando o mais parecido.
           </p>
         </div>
-        <span class="flex-none text-xs text-[var(--color-muted)]"
-          >{{ data.total.toLocaleString('pt-BR') }} {{ data.total === 1 ? 'item' : 'itens' }}</span
-        >
       </div>
       <div v-if="data.sections.length" class="grid gap-6">
         <template v-for="(section, index) in data.sections" :key="section.id">
@@ -339,10 +338,6 @@ function addToCart(draft: CartDraft) {
         >
           {{ loadingMore ? 'Carregando…' : 'Ver mais produtos' }}
         </UiButton>
-        <p class="text-xs text-[var(--color-muted)]" aria-live="polite">
-          Mostrando {{ products.length.toLocaleString('pt-BR') }} de
-          {{ data.total.toLocaleString('pt-BR') }}
-        </p>
       </div>
     </section>
     <PriceHintPopover v-if="publicStore" ref="priceHint" />

@@ -1,4 +1,5 @@
 import type { CartDraft, CartLine } from '../types'
+import { measuredTotal } from '../../products/utils/measure'
 
 export function cartStorageKey(storeSlug: string): string {
   return `cart:${storeSlug.trim().toLowerCase()}`
@@ -12,12 +13,12 @@ export function createLineId(item: CartDraft): string {
   return `${item.productId}:${additions}:${item.note.trim().toLowerCase()}`
 }
 
-export function lineUnitTotal(line: Pick<CartLine, 'unitPrice' | 'additions'>): number {
-  return line.unitPrice + line.additions.reduce((total, addition) => total + addition.price, 0)
-}
-
-export function lineTotal(line: CartLine): number {
-  return lineUnitTotal(line) * line.quantity
+/** O adicional é cobrado a cada toque; o produto, pela quantidade no preço cadastrado. */
+export function lineTotal(
+  line: Pick<CartLine, 'unitPrice' | 'quantity' | 'measure' | 'additions'>,
+): number {
+  const additions = line.additions.reduce((total, addition) => total + addition.price, 0)
+  return measuredTotal(line.unitPrice, line.quantity, line.measure) + additions * line.quantity
 }
 
 export function cartTotal(lines: CartLine[]): number {

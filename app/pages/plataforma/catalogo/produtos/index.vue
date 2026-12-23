@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { measureOf, priceSuffix } from '~/features/products/utils/measure'
 import { PackageIcon, PencilIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
 import type { components } from '../../../../../shared/api/generated/schema'
 
@@ -81,7 +82,8 @@ async function remove() {
         <div class="min-w-0 flex-1">
           <strong class="block truncate">{{ product.nome }}</strong>
           <p class="text-sm text-[var(--color-muted)]">
-            {{ product.categoriaNome }} · {{ formatCurrency(product.precoSugerido ?? 0) }}
+            {{ product.categoriaNome }} · {{ formatCurrency(product.precoSugerido ?? 0)
+            }}{{ priceSuffix(measureOf(product)) }}
           </p>
         </div>
         <UiBadge :tone="product.ativo ? 'success' : 'neutral'">{{

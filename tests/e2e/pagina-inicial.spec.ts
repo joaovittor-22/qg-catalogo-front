@@ -28,8 +28,9 @@ test('a página inicial tem seções e as listas carregam por partes', async ({ 
 
   await abrir(page, `/${loja.slug}`)
   const secao = (nome: string) => page.getByRole('region', { name: nome, exact: true })
-  await expect(page.getByText('31 itens')).toBeVisible()
   await expect(secao('Feira').getByRole('listitem')).toHaveCount(1)
+  // O cliente não vê quantos produtos a loja tem.
+  await expect(page.getByText(/^\d+ ite(m|ns)$|Mostrando \d+ de/)).toHaveCount(0)
   await expect(secao('Bebidas').getByRole('listitem')).toHaveCount(10)
   // Sem preço promocional não há oferta: a loja não anuncia desconto que não existe.
   await expect(secao('Oferta do dia')).toHaveCount(0)
@@ -60,18 +61,17 @@ test('a página inicial tem seções e as listas carregam por partes', async ({ 
   await expect(page.getByRole('link', { name: /Ver carrinho com/ })).toBeVisible()
 
   // Seção que não é categoria também abre inteira.
-  await page.getByRole('link', { name: 'Ver todos: Oferta do dia, 1 item' }).click()
+  await page.getByRole('link', { name: 'Ver todos: Oferta do dia' }).click()
   await expect(page).toHaveURL(/secao=oferta-do-dia/)
-  await expect(page.getByText('1 item', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Ver detalhes de / })).toHaveCount(1)
   await page.goBack()
 
   // "Ver todos" cabe na tela, abre a categoria e traz o resto aos poucos.
-  await page.getByRole('link', { name: 'Ver todos: Bebidas, 30 itens' }).click()
+  await page.getByRole('link', { name: 'Ver todos: Bebidas' }).click()
   await expect(page).toHaveURL(new RegExp(`categoria=${bebidas.id}`))
   const produtos = page.getByRole('button', { name: /^Ver detalhes de / })
-  await expect(page.getByText('30 itens')).toBeVisible()
   await expect(produtos).toHaveCount(24)
-  await expect(page.getByText('Mostrando 24 de 30')).toBeVisible()
+  await expect(page.getByText(/^\d+ ite(m|ns)$|Mostrando \d+ de/)).toHaveCount(0)
   await page.getByRole('button', { name: 'Ver mais produtos' }).click()
   await expect(produtos).toHaveCount(30)
   await expect(page.getByRole('button', { name: 'Ver detalhes de Suco 25' })).toBeFocused()
@@ -89,5 +89,5 @@ test('a página inicial tem seções e as listas carregam por partes', async ({ 
 
   // A busca também vem por partes e vale na loja inteira.
   await page.getByPlaceholder('O que você procura hoje?').fill('suco')
-  await expect(page.getByText('Mostrando 24 de 30')).toBeVisible()
+  await expect(produtos).toHaveCount(24)
 })

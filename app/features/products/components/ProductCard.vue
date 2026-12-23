@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { InfoIcon, PlusIcon, UtensilsIcon } from '@lucide/vue'
 import type { Product } from '../../storefront/types'
+import { formatAmount, isFractional, measureOf, priceSuffix } from '../utils/measure'
 import { animateToCart } from '../../cart/utils/animate-to-cart'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     product: Product
     priority?: boolean
@@ -19,6 +20,7 @@ const emit = defineEmits<{
   priceHint: [button: HTMLElement]
 }>()
 const imageFailed = ref(false)
+const measure = computed(() => measureOf(props.product))
 
 function handleQuickAdd(product: Product, event: MouseEvent) {
   if (product.adicionais?.length) {
@@ -65,7 +67,12 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
             class="block text-xs text-[var(--color-muted)] line-through"
             ><MoneyDisplay :value="product.preco ?? 0" /></span
           ><span class="flex items-center"
-            ><strong><MoneyDisplay :value="product.precoEfetivo ?? product.preco ?? 0" /></strong
+            ><strong
+              ><MoneyDisplay :value="product.precoEfetivo ?? product.preco ?? 0" /><span
+                v-if="isFractional(measure)"
+                class="text-xs font-semibold"
+                >{{ priceSuffix(measure) }}</span
+              ></strong
             ><button
               v-if="priceHint"
               type="button"
@@ -74,8 +81,13 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
               :aria-label="`Sobre o preço de ${product.nome}`"
               @click.stop="$emit('priceHint', $event.currentTarget as HTMLElement)"
             >
-              <InfoIcon :size="18" aria-hidden="true" /></button
-          ></span>
+              <InfoIcon :size="18" aria-hidden="true" /></button></span
+          ><span
+            v-if="isFractional(measure)"
+            class="block text-xs text-[var(--color-muted)]"
+            data-testid="por-vez"
+            >{{ formatAmount(1, measure) }} por vez</span
+          >
         </div>
         <button
           class="add-button"

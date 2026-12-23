@@ -2,6 +2,8 @@
 import { Trash2Icon, UtensilsIcon } from '@lucide/vue'
 import type { CartLine } from '../types'
 import { lineTotal } from '../utils/cart'
+import { formatCurrency } from '~/utils/currency'
+import { isFractional, priceSuffix } from '../../products/utils/measure'
 import QuantityStepper from '../../products/components/QuantityStepper.vue'
 
 defineProps<{ line: CartLine }>()
@@ -35,6 +37,9 @@ defineEmits<{ quantity: [value: number]; remove: [] }>()
         <p v-if="line.note" class="mt-1 break-words text-xs text-[var(--color-muted)]">
           “{{ line.note }}”
         </p>
+        <p v-if="isFractional(line.measure)" class="mt-1 text-xs text-[var(--color-muted)]">
+          {{ formatCurrency(line.unitPrice) }}{{ priceSuffix(line.measure) }}
+        </p>
         <p class="mt-2 font-bold"><MoneyDisplay :value="lineTotal(line)" /></p>
       </div>
       <button
@@ -48,6 +53,7 @@ defineEmits<{ quantity: [value: number]; remove: [] }>()
     <div class="mt-3 flex justify-end">
       <QuantityStepper
         :model-value="line.quantity"
+        :measure="line.measure"
         @update:model-value="$emit('quantity', $event)"
       />
     </div>

@@ -2360,6 +2360,10 @@ export interface components {
             substitutoNome?: string;
             situacao?: string;
             valorFinal?: number;
+            /** @enum {string} */
+            unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
+            /** Format: int32 */
+            passo?: number;
         };
         PedidoResponse: {
             /** Format: int64 */
@@ -2401,6 +2405,10 @@ export interface components {
             precoSugerido: number;
             fotoUrl?: string;
             ativo?: boolean;
+            /** @enum {string} */
+            unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
+            /** Format: int32 */
+            passo?: number;
         };
         CatalogoProdutoResponse: {
             /** Format: int64 */
@@ -2414,6 +2422,10 @@ export interface components {
             fotoUrl?: string;
             ativo?: boolean;
             jaEstaNaSuaLoja?: boolean;
+            /** @enum {string} */
+            unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
+            /** Format: int32 */
+            passo?: number;
         };
         CatalogoCategoriaRequest: {
             nome: string;
@@ -2515,6 +2527,10 @@ export interface components {
             destaque?: boolean;
             adicionais?: components["schemas"]["AdicionalRequest"][];
             soReembolso?: boolean;
+            /** @enum {string} */
+            unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
+            /** Format: int32 */
+            passo?: number;
         };
         AdicionalResponse: {
             /** Format: int64 */
@@ -2543,6 +2559,10 @@ export interface components {
             destaque?: boolean;
             adicionais?: components["schemas"]["AdicionalResponse"][];
             soReembolso?: boolean;
+            /** @enum {string} */
+            unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
+            /** Format: int32 */
+            passo?: number;
         };
         PreferenciasRequest: {
             email: boolean;
@@ -3289,6 +3309,10 @@ export interface components {
             /** Format: int64 */
             substitutoProdutoId?: number;
             substitutoNome?: string;
+            /** @enum {string} */
+            unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
+            /** Format: int32 */
+            passo?: number;
         };
         AcompanhamentoResponse: {
             numero?: string;

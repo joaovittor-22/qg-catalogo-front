@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { describeItem, measureOf } from '~/features/products/utils/measure'
 import { CheckIcon, ChevronRightIcon, ClipboardListIcon, MapPinIcon, SearchIcon } from '@lucide/vue'
 import { FetchError } from 'ofetch'
 import type { components } from '../../../../shared/api/generated/schema'
@@ -142,7 +143,7 @@ async function confirmPending() {
         <p class="mt-1 font-bold">#{{ pendingOrder.numero }} · {{ pendingOrder.clienteNome }}</p>
         <ul class="mt-2 space-y-1 text-sm">
           <li v-for="item in pendingOrder.itens" :key="item.id">
-            {{ item.qtd }}× {{ item.nomeProduto }}
+            {{ describeItem(item.qtd ?? 1, item.nomeProduto ?? '', measureOf(item)) }}
           </li>
         </ul>
         <p class="mt-2 text-sm">

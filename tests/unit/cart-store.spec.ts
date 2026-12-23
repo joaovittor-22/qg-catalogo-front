@@ -58,3 +58,36 @@ describe('carrinho: produto só com reembolso', () => {
     expect(cart.lines[0]!.substituteProductId).toBeUndefined()
   })
 })
+
+describe('carrinho: produto por quilo', () => {
+  const banana: CartDraft = {
+    ...arroz,
+    productId: 3,
+    name: 'Banana Prata',
+    unitPrice: 8.99,
+    measure: { unit: 'KG', step: 500 },
+  }
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+  })
+
+  it('soma pelo peso, e o peso conta como um item só', () => {
+    const cart = useCartStore()
+    cart.setTenant('loja')
+    for (let i = 0; i < 3; i++) cart.addItem(banana)
+    cart.addItem(arroz)
+    expect(cart.lines[0]?.quantity).toBe(3)
+    expect(cart.itemCount).toBe(2)
+    expect(cart.subtotal).toBeCloseTo(38.49)
+  })
+
+  it('se a loja mudou o jeito de vender, recomeça a quantidade', () => {
+    const cart = useCartStore()
+    cart.setTenant('loja')
+    cart.addItem({ ...banana, unitPrice: 4.5, measure: undefined, quantity: 4 })
+    cart.addItem(banana)
+    expect(cart.lines).toHaveLength(1)
+    expect(cart.lines[0]).toMatchObject({ quantity: 1, unitPrice: 8.99, measure: banana.measure })
+  })
+})

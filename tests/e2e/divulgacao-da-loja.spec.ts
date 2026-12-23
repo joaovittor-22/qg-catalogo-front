@@ -159,7 +159,7 @@ test('a loja cadastra seção, capa, carrossel e cupom, e o cliente vê e usa', 
       .getByRole('link', { name: 'Panetones em oferta' })
     await faixa.click()
     await expect(cliente.getByRole('heading', { name: 'Busca por “panetone”' })).toBeVisible()
-    await expect(cliente.getByText('3 itens')).toBeVisible()
+    await expect(cliente.getByRole('button', { name: /^Ver detalhes de / })).toHaveCount(3)
     await cliente.getByRole('button', { name: 'Limpar busca' }).click()
     await expect(secao).toBeVisible()
     await faixa.click()

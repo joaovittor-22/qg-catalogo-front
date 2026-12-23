@@ -74,12 +74,13 @@ test('quem recebeu a lista confere sem login, responde no WhatsApp e reaproveita
   await abrir(page, `/${loja.slug}`)
   // A busca não liga para acento.
   const busca = page.getByPlaceholder('O que você procura hoje?')
+  const cartoes = page.getByRole('button', { name: /^Ver detalhes de/ })
   await busca.fill('sabao liquido')
   await expect(page.getByRole('heading', { name: 'Busca por “sabao liquido”' })).toBeVisible()
-  await expect(page.getByText('1 item', { exact: true })).toBeVisible()
+  await expect(cartoes).toHaveCount(1)
   await expect(page.getByText('Sabão Líquido 1L').first()).toBeVisible()
   await busca.fill('')
-  await expect(page.getByText('4 itens')).toBeVisible()
+  await expect(cartoes).toHaveCount(4)
   for (const nome of ['Arroz Tipo', 'Café', 'Sabão'])
     await page
       .locator(`button[aria-label^="Adicionar ${nome}"] >> visible=true`)

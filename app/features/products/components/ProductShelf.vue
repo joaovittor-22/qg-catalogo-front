@@ -33,7 +33,7 @@ const titleId = useId()
         :to="to"
         class="shelf-link"
         aria-current-value="false"
-        :aria-label="`Ver todos: ${section.titulo}, ${section.total} ${section.total === 1 ? 'item' : 'itens'}`"
+        :aria-label="`Ver todos: ${section.titulo}`"
       >
         Ver todos
         <ChevronRightIcon :size="16" aria-hidden="true" />

@@ -2,6 +2,8 @@
 import { SaveIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 import { catalogProductSchema } from '~/features/platform/schemas'
+import SaleUnitFields from '~/features/products/components/SaleUnitFields.vue'
+import { measureOf } from '~/features/products/utils/measure'
 
 type Category = components['schemas']['CatalogoCategoriaResponse']
 type ProductRequest = components['schemas']['CatalogoProdutoRequest']
@@ -20,6 +22,8 @@ const form = reactive({
   precoSugerido: props.initial?.precoSugerido ?? 0,
   fotoUrl: props.initial?.fotoUrl ?? '',
   ativo: props.initial?.ativo ?? true,
+  unidadeVenda: props.initial?.unidadeVenda ?? 'UNIDADE',
+  passo: measureOf(props.initial ?? {}).step,
 })
 const errors = ref<Record<string, string>>({})
 const categoryOptions = computed(() =>
@@ -73,6 +77,12 @@ function submit() {
           </p>
         </div>
       </div>
+      <SaleUnitFields
+        v-model:unit="form.unidadeVenda"
+        v-model:step="form.passo"
+        :price="form.precoSugerido"
+        :error="errors.passo"
+      />
       <div>
         <label class="text-sm font-bold" for="catalog-photo">URL da foto</label>
         <UiInput id="catalog-photo" v-model="form.fotoUrl" class="mt-1" placeholder="https://..." />

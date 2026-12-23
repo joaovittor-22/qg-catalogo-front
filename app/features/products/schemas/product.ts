@@ -1,4 +1,5 @@
 import { z } from '~/utils/zod'
+import { requireStep, saleUnitFields } from './sale-unit'
 
 export const productSchema = z
   .object({
@@ -11,6 +12,7 @@ export const productSchema = z
     ativo: z.boolean(),
     destaque: z.boolean(),
     soReembolso: z.boolean(),
+    ...saleUnitFields,
     adicionais: z.array(
       z.object({
         nome: z.string().trim().min(1),
@@ -20,6 +22,7 @@ export const productSchema = z
     ),
   })
   .superRefine((value, context) => {
+    requireStep(value, context)
     if (value.precoPromocional !== undefined && value.precoPromocional >= value.preco)
       context.addIssue({
         code: 'custom',

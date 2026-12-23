@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ImageIcon, PlusIcon, SaveIcon, Trash2Icon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
+import { measureOf } from '../utils/measure'
+import SaleUnitFields from './SaleUnitFields.vue'
 import { productSchema, type ProductFormValue } from '../schemas/product'
 
 type Category = components['schemas']['CategoriaResponse']
@@ -18,6 +20,8 @@ const form = reactive<ProductFormValue>({
   ativo: props.product?.ativo ?? true,
   destaque: props.product?.destaque ?? false,
   soReembolso: props.product?.soReembolso ?? false,
+  unidadeVenda: props.product?.unidadeVenda ?? 'UNIDADE',
+  passo: measureOf(props.product ?? {}).step,
   adicionais:
     props.product?.adicionais?.map((item, index) => ({
       nome: item.nome ?? '',
@@ -134,6 +138,12 @@ function addExtra() {
             >Promocional<UiInput v-model="form.precoPromocional" mask="currency" class="mt-1"
           /></label>
         </div>
+        <SaleUnitFields
+          v-model:unit="form.unidadeVenda"
+          v-model:step="form.passo"
+          :price="form.precoPromocional || form.preco"
+          :error="issues.passo"
+        />
         <label
           class="flex items-center justify-between rounded-xl bg-[var(--color-surface-muted)] p-3 font-bold"
           >Produto ativo<UiSwitch v-model="form.ativo"

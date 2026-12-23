@@ -25,7 +25,7 @@ test('catálogo global: cria, edita e remove um produto; renomeia uma categoria 
 
   await abrir(page, '/plataforma/catalogo/produtos/novo')
   await page.getByLabel('Nome *').fill(nome)
-  await page.getByRole('combobox').click()
+  await page.getByRole('combobox').first().click()
   await page.getByRole('option').first().click()
   await page.getByLabel('Preço sugerido *').fill('1290')
   await apertar(page.getByRole('button', { name: 'Salvar produto' }))

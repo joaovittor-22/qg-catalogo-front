@@ -2,6 +2,8 @@
 import { CheckIcon, UtensilsIcon } from '@lucide/vue'
 import type { CartDraft } from '../../cart/types'
 import type { Product } from '../../storefront/types'
+import { lineTotal } from '../../cart/utils/cart'
+import { formatAmount, isFractional, measureOf, priceSuffix } from '../utils/measure'
 import QuantityStepper from './QuantityStepper.vue'
 import { animateToCart } from '../../cart/utils/animate-to-cart'
 
@@ -16,12 +18,23 @@ const selectedAdditions = computed(() =>
     (item) => item.id !== undefined && selectedIds.value.includes(item.id),
   ),
 )
-const unitPrice = computed(
-  () =>
-    (props.product.precoEfetivo ?? props.product.preco ?? 0) +
-    selectedAdditions.value.reduce((total, item) => total + (item.preco ?? 0), 0),
+const measure = computed(() => measureOf(props.product))
+const price = computed(() => props.product.precoEfetivo ?? props.product.preco ?? 0)
+const additions = computed(() =>
+  selectedAdditions.value.map((item) => ({
+    id: item.id,
+    name: item.nome ?? 'Adicional',
+    price: item.preco ?? 0,
+  })),
 )
-const total = computed(() => unitPrice.value * quantity.value)
+const total = computed(() =>
+  lineTotal({
+    unitPrice: price.value,
+    quantity: quantity.value,
+    measure: measure.value,
+    additions: additions.value,
+  }),
+)
 
 function toggle(id?: number) {
   if (id === undefined) return
@@ -40,13 +53,10 @@ function add(event?: MouseEvent) {
     productId: props.product.id,
     name: props.product.nome ?? 'Produto',
     imageUrl: props.product.fotoUrl,
-    unitPrice: props.product.precoEfetivo ?? props.product.preco ?? 0,
+    unitPrice: price.value,
+    measure: measure.value,
     quantity: quantity.value,
-    additions: selectedAdditions.value.map((item) => ({
-      id: item.id,
-      name: item.nome ?? 'Adicional',
-      price: item.preco ?? 0,
-    })),
+    additions: additions.value,
     note: note.value.trim(),
     missingPreference: 'reembolsar',
     refundOnly: props.product.soReembolso,
@@ -79,7 +89,10 @@ function add(event?: MouseEvent) {
         {{ product.descricao }}
       </p>
       <p class="mt-4 text-xl font-bold">
-        <MoneyDisplay :value="product.precoEfetivo ?? product.preco ?? 0" />
+        <MoneyDisplay :value="price" />{{ priceSuffix(measure) }}
+      </p>
+      <p v-if="isFractional(measure)" class="mt-1 text-sm text-[var(--color-muted)]">
+        Você escolhe de {{ formatAmount(1, measure) }} em {{ formatAmount(1, measure) }}.
       </p>
       <p
         v-if="product.soReembolso"
@@ -127,7 +140,10 @@ function add(event?: MouseEvent) {
       ></label
     >
     <div class="product-action">
-      <QuantityStepper v-model="quantity" /><UiButton class="flex-1" size="lg" @click="add($event)"
+      <QuantityStepper v-model="quantity" :measure="measure" /><UiButton
+        class="flex-1"
+        size="lg"
+        @click="add($event)"
         >Adicionar · <MoneyDisplay :value="total"
       /></UiButton>
     </div>

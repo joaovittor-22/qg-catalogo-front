@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { measureOf, priceSuffix } from '~/features/products/utils/measure'
 import { ArrowLeftIcon, CheckCircle2Icon, PackageOpenIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 type Item = components['schemas']['CatalogoProdutoResponse']
@@ -89,7 +90,9 @@ async function importItems() {
         <div class="min-w-0 flex-1">
           <strong>{{ item.nome }}</strong>
           <p class="text-sm text-[var(--color-muted)]">
-            {{ item.categoriaNome }} · <MoneyDisplay :value="item.precoSugerido ?? 0" />
+            {{ item.categoriaNome }} · <MoneyDisplay :value="item.precoSugerido ?? 0" />{{
+              priceSuffix(measureOf(item))
+            }}
           </p>
         </div>
         <UiBadge :tone="item.jaEstaNaSuaLoja ? 'success' : 'neutral'">{{

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { measureOf, priceSuffix } from '~/features/products/utils/measure'
 import { DownloadIcon, PackageOpenIcon, PlusIcon, PowerIcon, Trash2Icon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 type Product = components['schemas']['ProdutoResponse']
@@ -128,7 +129,8 @@ async function remove() {
           type="checkbox"
           :value="product.id"
           :aria-label="`Selecionar ${product.nome}`"
-          class="size-5 accent-[var(--color-primary)]" />
+          class="size-5 accent-[var(--color-primary)]"
+        />
         <div
           class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-[var(--color-secondary)]"
         >
@@ -159,8 +161,12 @@ async function remove() {
             }}</UiBadge>
           </div>
         </div>
-        <MoneyDisplay :value="product.precoEfetivo ?? product.preco ?? 0"
-      /></UiCard>
+        <span class="whitespace-nowrap"
+          ><MoneyDisplay :value="product.precoEfetivo ?? product.preco ?? 0" />{{
+            priceSuffix(measureOf(product))
+          }}</span
+        ></UiCard
+      >
     </div>
     <BulkActionBar :count="selected.length" @clear="selected = []"
       ><UiButton size="sm" variant="secondary" :disabled="busy" @click="activate(true)"

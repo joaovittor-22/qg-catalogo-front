@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { MinusIcon, PlusIcon } from '@lucide/vue'
+import { formatAmount, isFractional, type Measure } from '../utils/measure'
+
 const value = defineModel<number>({ required: true })
-withDefaults(defineProps<{ min?: number; max?: number }>(), { min: 1, max: 99 })
+withDefaults(defineProps<{ min?: number; max?: number; measure?: Measure }>(), {
+  min: 1,
+  max: 99,
+  measure: undefined,
+})
 </script>
 
 <template>
@@ -16,7 +22,12 @@ withDefaults(defineProps<{ min?: number; max?: number }>(), { min: 1, max: 99 })
     >
       <MinusIcon :size="18" />
     </button>
-    <output class="min-w-8 text-center font-semibold" aria-live="polite">{{ value }}</output>
+    <output
+      class="whitespace-nowrap text-center font-semibold"
+      :class="isFractional(measure) ? 'min-w-14' : 'min-w-8'"
+      aria-live="polite"
+      >{{ formatAmount(value, measure) }}</output
+    >
     <button
       class="grid size-11 place-items-center"
       aria-label="Aumentar quantidade"

@@ -133,7 +133,7 @@ test('jornada completa: super admin, lojista, atendente, cliente e entregador', 
 
     await abrir(page, '/admin/produtos/novo')
     await page.getByLabel('Nome *').fill(PRODUTO)
-    await page.getByRole('combobox').click()
+    await page.getByRole('combobox').first().click()
     await page.getByRole('option', { name: CATEGORIA }).click()
     await page.getByLabel('Preço *').fill('2490')
     await apertar(page.getByRole('button', { name: 'Salvar produto' }))

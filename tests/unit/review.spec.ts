@@ -69,6 +69,13 @@ describe('conferência', () => {
     expect(readReviewDraft('loja', 'K7M2P9', [cafe])).toEqual({})
   })
 
+  it('item por quilo: o total sai do preço do kg, e o do substituto não é guardado', () => {
+    const banana: ReviewItem = { ...arroz, unidadeVenda: 'KG', passo: 500 }
+    expect(reviewTotal([banana], { 1: { status: 'encontrado', price: 7.99 } }).total).toBe(11.99)
+    expect(foundProductId(banana, { status: 'encontrado' })).toBe(10)
+    expect(foundProductId(banana, { status: 'substituto' })).toBeUndefined()
+  })
+
   it('o preço é do produto encontrado: o pedido ou o substituto', () => {
     expect(foundProductId(arroz, { status: 'encontrado' })).toBe(10)
     expect(foundProductId(arroz, { status: 'substituto' })).toBe(11)

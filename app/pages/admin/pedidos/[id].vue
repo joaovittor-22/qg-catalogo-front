@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { describeItem, measuredTotal, measureOf } from '~/features/products/utils/measure'
 import { ArrowLeftIcon, CheckIcon, MessageCircleIcon, PhoneIcon, XCircleIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 import OrderNotifications from '~/features/notifications/components/OrderNotifications.vue'
@@ -224,12 +225,19 @@ function openWhatsApp() {
         <UiCard v-for="item in order.itens" :key="item.id" class="space-y-3"
           ><div class="flex justify-between gap-4">
             <div>
-              <strong>{{ item.qtd }}× {{ item.nomeProduto }}</strong>
+              <strong>{{
+                describeItem(item.qtd ?? 1, item.nomeProduto ?? '', measureOf(item))
+              }}</strong>
               <p class="text-sm text-[var(--color-muted)]">
                 {{ item.observacao || 'Sem observações' }}
               </p>
             </div>
-            <MoneyDisplay :value="item.valorFinal ?? (item.precoUnit ?? 0) * (item.qtd ?? 1)" />
+            <MoneyDisplay
+              :value="
+                item.valorFinal ??
+                measuredTotal(item.precoUnit ?? 0, item.qtd ?? 1, measureOf(item))
+              "
+            />
           </div>
           <p
             v-if="item.preferenciaFalta"

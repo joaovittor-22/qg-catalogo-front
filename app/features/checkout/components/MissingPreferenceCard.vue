@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { CartLine, MissingPreference } from '../../cart/types'
 import type { Substitute } from '../../storefront/types'
+import { lineTotal } from '../../cart/utils/cart'
+import { describeItem } from '../../products/utils/measure'
 import SubstitutePicker from './SubstitutePicker.vue'
 
 defineProps<{ line: CartLine; substitutes: Substitute[] }>()
@@ -27,10 +29,12 @@ function chooseSubstitute(substitute: Substitute) {
   >
     <div class="flex justify-between gap-3">
       <div class="min-w-0">
-        <h3 class="break-words font-semibold">{{ line.quantity }}× {{ line.name }}</h3>
+        <h3 class="break-words font-semibold">
+          {{ describeItem(line.quantity, line.name, line.measure) }}
+        </h3>
         <p class="mt-1 text-xs text-[var(--color-muted)]">Se este item não estiver disponível:</p>
       </div>
-      <MoneyDisplay class="shrink-0 text-sm font-bold" :value="line.unitPrice * line.quantity" />
+      <MoneyDisplay class="shrink-0 text-sm font-bold" :value="lineTotal(line)" />
     </div>
     <label
       v-if="!line.refundOnly && substitutes.length"

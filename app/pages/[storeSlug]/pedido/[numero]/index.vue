@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { describeItem, measureOf } from '~/features/products/utils/measure'
 import {
   CheckIcon,
   CopyIcon,
@@ -271,7 +272,7 @@ async function shareLink() {
           class="border-b border-[var(--color-border)] py-3 last:border-0"
         >
           <div class="flex justify-between gap-3">
-            <span>{{ item.qtd }}× {{ item.nomeProduto }}</span>
+            <span>{{ describeItem(item.qtd ?? 1, item.nomeProduto ?? '', measureOf(item)) }}</span>
             <MoneyDisplay v-if="hasPrices" :value="item.valorFinal ?? 0" />
           </div>
           <p

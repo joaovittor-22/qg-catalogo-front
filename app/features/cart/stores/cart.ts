@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import type { CartDraft, CartLine, MissingPreference } from '../types'
+import { isFractional } from '../../products/utils/measure'
 import { cartStorageKey, cartTotal, createLineId } from '../utils/cart'
 
 function isCartLine(value: unknown): value is CartLine {
@@ -16,7 +17,13 @@ export const useCartStore = defineStore('cart', () => {
   const storeSlug = ref('')
   const lines = ref<CartLine[]>([])
   const hydrated = ref(false)
-  const itemCount = computed(() => lines.value.reduce((total, line) => total + line.quantity, 0))
+  // 1,5 kg de banana é um item, não três.
+  const itemCount = computed(() =>
+    lines.value.reduce(
+      (total, line) => total + (isFractional(line.measure) ? 1 : line.quantity),
+      0,
+    ),
+  )
   const subtotal = computed(() => cartTotal(lines.value))
 
   function persist() {
@@ -50,7 +57,13 @@ export const useCartStore = defineStore('cart', () => {
     const lineId = createLineId(draft)
     const existing = lines.value.find((line) => line.lineId === lineId)
     if (existing) {
-      existing.quantity += draft.quantity
+      // A loja mudou o jeito de vender: a quantidade antiga contava outra coisa.
+      const sameMeasure =
+        existing.measure?.unit === draft.measure?.unit &&
+        existing.measure?.step === draft.measure?.step
+      existing.quantity = (sameMeasure ? existing.quantity : 0) + draft.quantity
+      existing.measure = draft.measure
+      existing.unitPrice = draft.unitPrice
       existing.refundOnly = draft.refundOnly
       if (draft.refundOnly) clearSubstitute(existing, 'reembolsar')
     } else lines.value.push({ ...draft, lineId })

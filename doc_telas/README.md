@@ -4,16 +4,16 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
-- [Cliente (cardápio e pedido)](#cliente) — 47 prints
-- [Site e admin da loja (lojista)](#admin) — 104 prints
-- [Super admin (plataforma)](#superadmin) — 27 prints
+- [Cliente (cardápio e pedido)](#cliente) — 51 prints
+- [Site e admin da loja (lojista)](#admin) — 106 prints
+- [Super admin (plataforma)](#superadmin) — 28 prints
 - [App do entregador (Android)](#entregador) — 31 prints
 
 <a id="cliente"></a>
 
 ## Cliente (cardápio e pedido)
 
-Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional, endereço já usado no aparelho, aviso de privacidade e quem recebe o pedido: a própria loja, ou o WhatsApp digitado na loja pública), acompanhamento e rastreio do pedido no mapa, a conferência sem login de quem recebeu a lista a loja fechada dizendo quando abre, e a página inicial com ícones, carrossel, capa de seção e cupom por valor mínimo. Prints de celular, com um do cardápio no desktop.
+Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional, endereço já usado no aparelho, aviso de privacidade e quem recebe o pedido: a própria loja, ou o WhatsApp digitado na loja pública), acompanhamento e rastreio do pedido no mapa, a conferência sem login de quem recebeu a lista a loja fechada dizendo quando abre, e a página inicial com ícones, carrossel, capa de seção e cupom por valor mínimo, e produto com preço por quilo. Prints de celular, com um do cardápio no desktop.
 
 ### Cardapio
 
@@ -202,6 +202,22 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 ### Pedido com cupom
 
 ![Pedido com cupom](cliente/47-pedido-com-cupom.png)
+
+### Cardapio preco por quilo
+
+![Cardapio preco por quilo](cliente/48-cardapio-preco-por-quilo.png)
+
+### Produto por quilo
+
+![Produto por quilo](cliente/49-produto-por-quilo.png)
+
+### Carrinho por peso
+
+![Carrinho por peso](cliente/50-carrinho-por-peso.png)
+
+### Conferencia preco do quilo
+
+![Conferencia preco do quilo](cliente/51-conferencia-preco-do-quilo.png)
 
 <a id="admin"></a>
 
@@ -625,6 +641,14 @@ Página inicial com os planos, entrada em dois passos (senha e código por e-mai
 
 ![Cadastro secoes sugeridas](admin/104-cadastro-secoes-sugeridas.png)
 
+### Produto preco por quilo
+
+![Produto preco por quilo](admin/105-produto-preco-por-quilo.png)
+
+### Produto unidades de venda
+
+![Produto unidades de venda](admin/106-produto-unidades-de-venda.png)
+
 <a id="superadmin"></a>
 
 ## Super admin (plataforma)
@@ -738,6 +762,10 @@ Administração da plataforma: números, lojas, catálogo global, termos e priva
 ### Loja nova secoes sugeridas
 
 ![Loja nova secoes sugeridas](superadmin/27-loja-nova-secoes-sugeridas.png)
+
+### Produto global por quilo
+
+![Produto global por quilo](superadmin/28-produto-global-por-quilo.png)
 
 <a id="entregador"></a>
 

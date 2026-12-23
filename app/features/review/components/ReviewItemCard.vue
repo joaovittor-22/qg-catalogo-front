@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatCurrency } from '~/utils/currency'
+import { describeItem, measureOf, priceLabel } from '../../products/utils/measure'
 import { describePreference } from '../../cart/utils/preference'
 import { isFound, type Mark, type ReviewItem, type ReviewStatus } from '../utils/review'
 
@@ -13,6 +14,7 @@ const props = defineProps<{
 const emit = defineEmits<{ change: [mark: Mark] }>()
 
 const name = `item-${props.item.id}`
+const measure = computed(() => measureOf(props.item))
 const options = computed(() => {
   const list: Array<{ value: ReviewStatus; label: string; hint?: string }> = [
     { value: 'encontrado', label: 'Encontrado' },
@@ -46,7 +48,9 @@ function choose(status: ReviewStatus) {
 <template>
   <UiCard :data-item="item.id" :class="invalid ? 'border-[var(--color-danger)]' : ''">
     <fieldset>
-      <legend class="break-words text-base font-bold">{{ item.qtd }}× {{ item.nome }}</legend>
+      <legend class="break-words text-base font-bold">
+        {{ describeItem(item.qtd ?? 1, item.nome ?? '', measure) }}
+      </legend>
       <p v-if="item.adicionais?.length" class="mt-1 text-sm text-[var(--color-muted)]">
         Com {{ item.adicionais.join(', ') }}
       </p>
@@ -76,7 +80,9 @@ function choose(status: ReviewStatus) {
       >
     </fieldset>
     <div v-if="isFound(mark)" class="mt-3">
-      <label class="text-sm font-bold" :for="`${name}-price`">Preço de cada (opcional)</label>
+      <label class="text-sm font-bold" :for="`${name}-price`"
+        >{{ priceLabel(measure) }} (opcional)</label
+      >
       <div class="mt-1 flex flex-wrap items-center gap-2">
         <UiInput
           :id="`${name}-price`"
