@@ -75,7 +75,7 @@ test('entrega, entregadores e atendentes: faixa, editar, desativar, reativar e e
     request,
     'POST',
     '/api/admin/entregadores',
-    { nome: 'Caio Moto', username: 'caiomoto', senha: 'segredo123', ativo: true },
+    { nome: 'Caio Moto', username: 'caiomoto', senha: 'Segredo-123', ativo: true },
     loja.token,
   )
   await chamar(
@@ -117,7 +117,7 @@ test('entrega, entregadores e atendentes: faixa, editar, desativar, reativar e e
   const bia = page.getByTestId('atendente-bia')
   await bia.getByRole('button', { name: 'Editar' }).click()
   await page.getByLabel('Nome').fill('Beatriz Caixa')
-  await page.getByLabel('Nova senha (opcional)').fill('outrasenha1')
+  await page.getByLabel('Nova senha (opcional)').fill('Outra-senha1')
   await apertar(page.getByRole('button', { name: 'Salvar' }))
   await expect(page.getByText('Beatriz Caixa atualizado.')).toBeVisible()
   await bia.getByRole('button', { name: 'Desativar' }).click()

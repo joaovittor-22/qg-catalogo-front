@@ -1,5 +1,5 @@
-import { z } from 'zod'
-import { onlyDigits } from '~/utils/phone'
+import { z } from '~/utils/zod'
+import { onlyDigits, phoneToE164Digits } from '~/utils/phone'
 
 export const checkoutSchema = z
   .object({
@@ -29,6 +29,11 @@ export const checkoutSchema = z
     state: z.string().max(2).optional(),
     reference: z.string().max(200).optional(),
     orderNote: z.string().max(1000).optional(),
+    /**
+     * WhatsApp da loja que recebe a lista. Fica no rascunho, mas é conferido só na revisão
+     * (passo 3), onde o campo aparece: veja `storeWhatsappError`.
+     */
+    storeWhatsapp: z.string().max(25).optional(),
   })
   .superRefine((value, context) => {
     if (value.type !== 'entrega') return
@@ -45,3 +50,14 @@ export const checkoutSchema = z
   })
 
 export type CheckoutValues = z.infer<typeof checkoutSchema>
+
+/**
+ * Confere o WhatsApp da loja digitado na revisão: DDD + número (com ou sem o +55).
+ * Devolve a mensagem de erro, ou undefined quando o número serve para o wa.me.
+ */
+export function storeWhatsappError(value: string | undefined): string | undefined {
+  if (!value || !onlyDigits(value)) return 'Informe o WhatsApp da loja para enviar o pedido.'
+  // phoneToE164Digits devolve 55 + DDD + número: 12 dígitos (fixo) ou 13 (celular).
+  if (phoneToE164Digits(value).length < 12) return 'Informe o WhatsApp da loja com DDD.'
+  return undefined
+}

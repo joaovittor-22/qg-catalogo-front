@@ -4,8 +4,8 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
-- [Cliente (cardápio e pedido)](#cliente) — 25 prints
-- [Site e admin da loja (lojista)](#admin) — 92 prints
+- [Cliente (cardápio e pedido)](#cliente) — 31 prints
+- [Site e admin da loja (lojista)](#admin) — 96 prints
 - [Super admin (plataforma)](#superadmin) — 25 prints
 - [App do entregador (Android)](#entregador) — 31 prints
 
@@ -13,7 +13,7 @@ Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` s
 
 ## Cliente (cardápio e pedido)
 
-Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional e aviso de privacidade), acompanhamento e rastreio do pedido no mapa, e a loja fechada dizendo quando abre. Prints de celular, com um do cardápio no desktop.
+Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional, endereço já usado no aparelho, aviso de privacidade e o WhatsApp da loja que recebe o pedido), acompanhamento e rastreio do pedido no mapa, a conferência sem login de quem recebeu a lista e a loja fechada dizendo quando abre. Prints de celular, com um do cardápio no desktop.
 
 ### Cardapio
 
@@ -115,11 +115,35 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 
 ![Checkout loja fechada](cliente/25-checkout-loja-fechada.png)
 
+### Checkout whatsapp da loja obrigatorio
+
+![Checkout whatsapp da loja obrigatorio](cliente/26-checkout-whatsapp-da-loja-obrigatorio.png)
+
+### Checkout whatsapp da loja digitado
+
+![Checkout whatsapp da loja digitado](cliente/27-checkout-whatsapp-da-loja-digitado.png)
+
+### Checkout endereco salvo
+
+![Checkout endereco salvo](cliente/28-checkout-endereco-salvo.png)
+
+### Conferencia aberta
+
+![Conferencia aberta](cliente/29-conferencia-aberta.png)
+
+### Conferencia preenchida
+
+![Conferencia preenchida](cliente/30-conferencia-preenchida.png)
+
+### Conferencia preco sugerido
+
+![Conferencia preco sugerido](cliente/31-conferencia-preco-sugerido.png)
+
 <a id="admin"></a>
 
 ## Site e admin da loja (lojista)
 
-Página inicial com os planos, entrada (com limite de tentativas), recuperação de senha, cadastro do lojista, termos e privacidade, pedidos (com os avisos enviados ao cliente), produtos, categorias, importação do catálogo, empresa (com os avisos ao cliente por e-mail e WhatsApp), entrega, entregadores, pagamentos do plano, painel do atendente (entrada com o código da empresa, sem plano e sem cadastro de atendentes), cadastro de atendentes, rastreio da entrega no pedido, o aviso do limite do plano grátis (25 pedidos confirmados por mês), a entrega no detalhe do pedido (devolução com motivo, marcar como entregue e liberar para outro entregador, com quem fez), o substituto também em falta, a confirmação pelo link da mensagem e o fuso horário da loja.
+Página inicial com os planos, entrada em dois passos (senha e código por e-mail, com limite de tentativas), recuperação de senha, cadastro do lojista (confirmado por código), termos e privacidade, pedidos (com os avisos enviados ao cliente), produtos, categorias, importação do catálogo, empresa (com os avisos ao cliente por e-mail e WhatsApp), entrega, entregadores, pagamentos do plano, painel do atendente (entrada com o código da empresa, sem plano e sem cadastro de atendentes), cadastro de atendentes, rastreio da entrega no pedido, o aviso do limite do plano grátis (25 pedidos confirmados por mês), a entrega no detalhe do pedido (devolução com motivo, marcar como entregue e liberar para outro entregador, com quem fez), o substituto também em falta, a confirmação pelo link da mensagem e o fuso horário da loja.
 
 ### Site pagina inicial
 
@@ -488,6 +512,22 @@ Página inicial com os planos, entrada (com limite de tentativas), recuperação
 ### Cadastro fuso horario
 
 ![Cadastro fuso horario](admin/92-cadastro-fuso-horario.png)
+
+### Login informar email
+
+![Login informar email](admin/93-login-informar-email.png)
+
+### Login codigo
+
+![Login codigo](admin/94-login-codigo.png)
+
+### Login codigo errado
+
+![Login codigo errado](admin/95-login-codigo-errado.png)
+
+### Cadastro codigo
+
+![Cadastro codigo](admin/96-cadastro-codigo.png)
 
 <a id="superadmin"></a>
 

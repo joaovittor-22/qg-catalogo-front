@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { concluirCodigo, tokenDe } from './support'
 
 /**
  * Billing de ponta a ponta, pela interface, contra o back de verdade com o
@@ -18,7 +19,7 @@ test.describe.configure({ mode: 'serial' })
 const id = Date.now().toString(36)
 const NOME_DO_PLANO = `Plano E2E ${id}`
 const CPF = '529.982.247-25'
-const SENHA = 'senha12345'
+const SENHA = 'Senha-12345'
 
 async function chamar<T>(
   api: APIRequestContext,
@@ -41,10 +42,7 @@ async function chamar<T>(
 }
 
 async function tokenDaPlataforma(api: APIRequestContext) {
-  const { token } = await chamar<{ token: string }>(api, 'POST', '/api/auth/login', {
-    email: PLATAFORMA_EMAIL,
-    senha: PLATAFORMA_SENHA,
-  })
+  const token = await tokenDe(api, PLATAFORMA_EMAIL, PLATAFORMA_SENHA)
   return token
 }
 
@@ -76,6 +74,7 @@ async function entrar(page: Page, email: string, senha: string, destino = '') {
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(senha)
   await page.getByRole('button', { name: 'Entrar' }).click()
+  await concluirCodigo(page)
 }
 
 /** O link visivel: no celular e o da barra de baixo; no desktop, o do menu lateral. */

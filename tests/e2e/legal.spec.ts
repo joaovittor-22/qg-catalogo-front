@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { concluirCodigo, tokenDe } from './support'
 
 /**
  * Termos e política de privacidade pela interface, contra o back de verdade:
@@ -17,15 +18,12 @@ test.skip(!API || !PLATAFORMA_EMAIL || !PLATAFORMA_SENHA, 'precisa do back local
 test.describe.configure({ mode: 'serial' })
 
 const id = Date.now().toString(36)
-const SENHA = 'senha12345'
+const SENHA = 'Senha-12345'
 
 type Documento = { versao: number; titulo: string; conteudo: string }
 
 async function tokenDaPlataforma(request: APIRequestContext) {
-  const login = await request.post(`${API}/api/auth/login`, {
-    data: { email: PLATAFORMA_EMAIL, senha: PLATAFORMA_SENHA },
-  })
-  return ((await login.json()) as { token: string }).token
+  return tokenDe(request, PLATAFORMA_EMAIL!, PLATAFORMA_SENHA!)
 }
 
 async function atual(request: APIRequestContext, tipo: 'termos' | 'privacidade') {
@@ -40,6 +38,7 @@ async function entrarComoPlataforma(page: Page) {
   await page.getByLabel('E-mail').fill(PLATAFORMA_EMAIL!)
   await page.getByLabel('Senha').fill(PLATAFORMA_SENHA!)
   await page.getByRole('button', { name: 'Entrar' }).click()
+  await concluirCodigo(page)
   await page.waitForURL(/\/plataforma/)
   await expect(page.getByRole('heading', { name: 'A plataforma em números' })).toBeVisible()
 }
@@ -219,6 +218,7 @@ test('se os termos mudam enquanto a pessoa preenche, ela precisa ler e aceitar d
   await page.getByTestId('termos').click()
   await page.getByTestId('criar-loja').focus()
   await page.keyboard.press('Enter')
+  await concluirCodigo(page)
   await page.waitForURL(/\/admin/)
 
   // O aceite ficou gravado com a versão nova, no rastro.

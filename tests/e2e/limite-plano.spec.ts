@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
+import { concluirCodigo, tokenDe } from './support'
 
 /**
  * Plano grátis (25 pedidos por mês) contra o back de verdade: o pedido só aparece para a loja
@@ -12,7 +13,7 @@ const PLATAFORMA_SENHA = process.env.E2E_PLATAFORMA_SENHA
 
 test.skip(!API || !PLATAFORMA_EMAIL || !PLATAFORMA_SENHA, 'precisa do back local (E2E_API_URL)')
 
-const SENHA = 'senha12345'
+const SENHA = 'Senha-12345'
 
 async function chamar<T>(
   api: APIRequestContext,
@@ -35,10 +36,7 @@ async function chamar<T>(
 async function lojaComProduto(api: APIRequestContext, apelido: string) {
   const id = `${Date.now().toString(36)}${test.info().project.name.slice(0, 3)}`
   const slug = `e2e-${apelido}-${id}`
-  const { token: plataforma } = await chamar<{ token: string }>(api, 'POST', '/api/auth/login', {
-    email: PLATAFORMA_EMAIL,
-    senha: PLATAFORMA_SENHA,
-  })
+  const plataforma = await tokenDe(api, PLATAFORMA_EMAIL, PLATAFORMA_SENHA)
   await chamar(
     api,
     'POST',
@@ -52,10 +50,7 @@ async function lojaComProduto(api: APIRequestContext, apelido: string) {
     },
     plataforma,
   )
-  const { token } = await chamar<{ token: string }>(api, 'POST', '/api/auth/login', {
-    email: `${slug}@teste.local`,
-    senha: SENHA,
-  })
+  const token = await tokenDe(api, `${slug}@teste.local`, SENHA)
   await chamar(
     api,
     'PUT',
@@ -140,6 +135,7 @@ test('plano grátis: o 26º pedido do mês não é confirmado e a tela explica o
   await page.getByLabel('E-mail').fill(loja.email)
   await page.getByLabel('Senha').fill(SENHA)
   await page.getByLabel('Senha').press('Enter')
+  await concluirCodigo(page)
   await expect(page).toHaveURL(/\/admin/)
   await page.goto('/admin/pedidos')
   await page.waitForLoadState('networkidle')

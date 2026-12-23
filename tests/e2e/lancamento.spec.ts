@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { concluirCodigo, tokenDe } from './support'
 
 /**
  * O que entrou para o lançamento: F5 no painel, limite de tentativas no login, recuperação de
@@ -17,7 +18,7 @@ test.skip(!API || !PLATAFORMA_EMAIL || !PLATAFORMA_SENHA, 'precisa do back local
 test.describe.configure({ mode: 'serial' })
 
 const id = Date.now().toString(36)
-const SENHA = 'senha12345'
+const SENHA = 'Senha-12345'
 
 async function chamar<T = Record<string, unknown>>(
   request: APIRequestContext,
@@ -38,10 +39,7 @@ async function chamar<T = Record<string, unknown>>(
 
 /** Loja nova, aberta, com um produto; devolve o e-mail do admin e o slug. */
 async function lojaComProduto(request: APIRequestContext, apelido: string) {
-  const { token } = await chamar<{ token: string }>(request, 'POST', '/api/auth/login', {
-    email: PLATAFORMA_EMAIL,
-    senha: PLATAFORMA_SENHA,
-  })
+  const token = await tokenDe(request, PLATAFORMA_EMAIL, PLATAFORMA_SENHA)
   const slug = `e2e-lan-${apelido}-${id}`
   await chamar(
     request,
@@ -56,21 +54,21 @@ async function lojaComProduto(request: APIRequestContext, apelido: string) {
     },
     token,
   )
-  const admin = (
-    await chamar<{ token: string }>(request, 'POST', '/api/auth/login', {
-      email: `${slug}@teste.local`,
-      senha: SENHA,
-    })
-  ).token
+  const admin = { token: await tokenDe(request, `${slug}@teste.local`, SENHA) }.token
   return { slug, email: `${slug}@teste.local`, admin }
 }
 
-async function entrar(page: Page, email: string, senha = SENHA) {
+async function enviarSenha(page: Page, email: string, senha = SENHA) {
   await page.goto('/login', { waitUntil: 'domcontentloaded' })
   await page.waitForLoadState('networkidle')
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(senha)
   await page.getByRole('button', { name: 'Entrar' }).click()
+}
+
+async function entrar(page: Page, email: string, senha = SENHA) {
+  await enviarSenha(page, email, senha)
+  await concluirCodigo(page)
 }
 
 test('F5 e link direto no painel mantêm a página (não voltam para o login)', async ({
@@ -95,18 +93,23 @@ test('F5 e link direto no painel mantêm a página (não voltam para o login)', 
   await expect(page).toHaveURL(/\/login\?redirect=\/admin\/empresa/)
 })
 
-test('login do painel: depois de 5 senhas erradas, avisa que precisa esperar', async ({
+test('login do painel: depois de 5 senhas erradas, quem errou espera; o dono entra de outra rede', async ({
   page,
   request,
 }) => {
   const loja = await lojaComProduto(request, 'bloqueio')
   for (let i = 0; i < 5; i++) {
-    await entrar(page, loja.email, 'senha-errada')
+    await enviarSenha(page, loja.email, 'senha-errada')
     await expect(page.locator('form p[role=alert]')).toContainText('Confira suas credenciais')
   }
-  await entrar(page, loja.email)
+  await enviarSenha(page, loja.email)
   await expect(page.locator('form p[role=alert]')).toContainText('Muitas tentativas de entrada')
   await expect(page).toHaveURL(/\/login/)
+  const outraRede = await request.post(`${API}/api/auth/login`, {
+    headers: { 'X-Cliente-Ip': '203.0.113.77' },
+    data: { email: loja.email, senha: SENHA },
+  })
+  expect(outraRede.status()).toBe(200)
 })
 
 test('esqueci a senha: pede o link sem revelar se o e-mail existe; link inválido avisa', async ({

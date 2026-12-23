@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { tokenDe } from './support'
 
 /**
  * Rastreio em tempo real, de ponta a ponta, contra o back de verdade.
@@ -101,10 +102,7 @@ test('a moto no mapa do cliente acompanha as posições enviadas pelo app', asyn
   const slug = `e2e-rastreio-${id}`
 
   // Loja aberta, com um produto e um entregador.
-  const plataforma = await chamar<{ token: string }>(request, 'POST', '/api/auth/login', {
-    email: PLATAFORMA_EMAIL,
-    senha: PLATAFORMA_SENHA,
-  })
+  const plataforma = { token: await tokenDe(request, PLATAFORMA_EMAIL, PLATAFORMA_SENHA) }
   await chamar(
     request,
     'POST',
@@ -114,14 +112,11 @@ test('a moto no mapa do cliente acompanha as posições enviadas pelo app', asyn
       nome: `Rastreio ${id}`,
       adminNome: 'Admin E2E',
       adminEmail: `${slug}@teste.local`,
-      adminSenha: 'senha12345',
+      adminSenha: 'Senha-12345',
     },
     plataforma.token,
   )
-  const admin = await chamar<{ token: string }>(request, 'POST', '/api/auth/login', {
-    email: `${slug}@teste.local`,
-    senha: 'senha12345',
-  })
+  const admin = { token: await tokenDe(request, `${slug}@teste.local`, 'Senha-12345') }
   await chamar(
     request,
     'PUT',
@@ -154,7 +149,7 @@ test('a moto no mapa do cliente acompanha as posições enviadas pelo app', asyn
     request,
     'POST',
     '/api/admin/entregadores',
-    { nome: 'Carla Moto', username: `carla${id}`, senha: 'segredo123', ativo: true },
+    { nome: 'Carla Moto', username: `carla${id}`, senha: 'Segredo-123', ativo: true },
     admin.token,
   )
 
@@ -206,7 +201,7 @@ test('a moto no mapa do cliente acompanha as posições enviadas pelo app', asyn
     {
       empresa: slug,
       identificador: `carla${id}`,
-      senha: 'segredo123',
+      senha: 'Segredo-123',
       termosVersao: termos.versao,
     },
   )

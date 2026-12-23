@@ -8,7 +8,7 @@ import { expect, test, type APIRequestContext, type Locator, type Page } from '@
 export const API = process.env.E2E_API_URL
 export const PLATAFORMA_EMAIL = process.env.E2E_PLATAFORMA_EMAIL ?? ''
 export const PLATAFORMA_SENHA = process.env.E2E_PLATAFORMA_SENHA ?? ''
-export const SENHA = 'senha12345'
+export const SENHA = 'Senha-12345'
 export const semBack = !API || !PLATAFORMA_EMAIL || !PLATAFORMA_SENHA
 
 export async function chamar<T>(
@@ -28,6 +28,44 @@ export async function chamar<T>(
   return (texto ? JSON.parse(texto) : undefined) as T
 }
 
+/** Código fixo do segundo fator (LOGIN_CODIGO_DE_TESTE da API; só existe com e-mail simulado). */
+export const CODIGO = process.env.E2E_CODIGO ?? '246810'
+
+/** Entra como admin pela API: senha, e-mail dos códigos (no primeiro acesso) e código. */
+export async function tokenDe(
+  api: APIRequestContext,
+  email: string,
+  senha = SENHA,
+): Promise<string> {
+  const { etapa, desafio } = await chamar<{ etapa: string; desafio: string }>(
+    api,
+    'POST',
+    '/api/auth/login',
+    { email, senha },
+  )
+  if (etapa === 'INFORMAR_EMAIL')
+    await chamar(api, 'POST', '/api/auth/codigo/email', { desafio, email })
+  const { token } = await chamar<{ token: string }>(api, 'POST', '/api/auth/codigo', {
+    desafio,
+    codigo: CODIGO,
+  })
+  return token
+}
+
+/** Na tela, depois da senha certa: informa o e-mail (no primeiro acesso) e digita o código. */
+export async function concluirCodigo(page: Page, email = 'dono@e2e.local') {
+  const etapaEmail = page.getByTestId('etapa-email')
+  const etapaCodigo = page.getByTestId('etapa-codigo')
+  await expect(etapaEmail.or(etapaCodigo)).toBeVisible()
+  if (await etapaEmail.isVisible()) {
+    await page.getByTestId('email-codigo').fill(email)
+    await page.getByTestId('email-codigo').press('Enter')
+    await expect(etapaCodigo).toBeVisible()
+  }
+  await page.getByTestId('codigo').fill(CODIGO)
+  await page.getByTestId('codigo').press('Enter')
+}
+
 export interface LojaPronta {
   slug: string
   email: string
@@ -44,10 +82,7 @@ export function idUnico() {
 export async function lojaPronta(api: APIRequestContext, apelido: string): Promise<LojaPronta> {
   const slug = `e2e-${apelido}-${idUnico()}`
   const email = `${slug}@teste.local`
-  const { token: plataforma } = await chamar<{ token: string }>(api, 'POST', '/api/auth/login', {
-    email: PLATAFORMA_EMAIL,
-    senha: PLATAFORMA_SENHA,
-  })
+  const plataforma = await tokenDe(api, PLATAFORMA_EMAIL, PLATAFORMA_SENHA)
   await chamar(
     api,
     'POST',
@@ -55,10 +90,7 @@ export async function lojaPronta(api: APIRequestContext, apelido: string): Promi
     { slug, nome: `Loja ${apelido}`, adminNome: 'Lia', adminEmail: email, adminSenha: SENHA },
     plataforma,
   )
-  const { token } = await chamar<{ token: string }>(api, 'POST', '/api/auth/login', {
-    email,
-    senha: SENHA,
-  })
+  const token = await tokenDe(api, email)
   await chamar(
     api,
     'PUT',
@@ -114,11 +146,14 @@ export async function entrar(page: Page, email: string, senha = SENHA) {
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(senha)
   await page.getByLabel('Senha').press('Enter')
+  await concluirCodigo(page)
   await expect(page).not.toHaveURL(/\/login/)
 }
 
 /** Envia pelo teclado: no celular a barra de navegação fixa cobre o botão. */
 export async function apertar(botao: Locator) {
+  // Enquanto a ação anterior salva, o botão fica desligado e ignoraria a tecla.
+  await expect(botao).toBeEnabled()
   await botao.focus()
   await botao.press('Enter')
 }
@@ -137,4 +172,13 @@ export async function semAbrirJanelas(page: Page) {
 
 export function janelasAbertas(page: Page) {
   return page.evaluate(() => (window as unknown as { __abertas: string[] }).__abertas)
+}
+
+/** Salva a conferência no painel e espera a resposta: até lá os outros botões ficam desligados. */
+export async function salvarConferencia(painel: Page) {
+  const salva = painel.waitForResponse(
+    (r) => r.url().endsWith('/conferencia') && r.request().method() === 'POST',
+  )
+  await apertar(painel.getByRole('button', { name: 'Salvar conferência' }))
+  expect((await salva).ok()).toBe(true)
 }

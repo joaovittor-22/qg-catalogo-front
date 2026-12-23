@@ -29,7 +29,7 @@
     "clsx": "^2.1.1",
     "maplibre-gl": "^6.13.0",
     "motion-v": "^2.6.0",
-    "nuxt": "^4.2.1",
+    "nuxt": "^4.7.1",
     "ofetch": "^1.5.1",
     "pinia": "^4.0.3",
     "qrcode": "^1.5.4",
@@ -37,8 +37,8 @@
     "tailwind-merge": "^3.7.0",
     "vee-validate": "^4.15.1",
     "vue": "3.5.43",
-    "vue-router": "^4.6.3",
-    "zod": "^4.6.5"
+    "vue-router": "^5.7.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
@@ -66,10 +66,5 @@
     ],
     "*.{css,json,md,yml,yaml}": "prettier --write"
   },
-  "packageManager": "pnpm@11.16.0",
-  "pnpm": {
-    "overrides": {
-      "vue": "3.5.43"
-    }
-  }
+  "packageManager": "pnpm@11.16.0"
 }

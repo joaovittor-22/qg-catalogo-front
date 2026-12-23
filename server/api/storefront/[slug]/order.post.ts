@@ -7,27 +7,19 @@ export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'slug')
   if (!slug) throw createError({ statusCode: 400, statusMessage: 'Loja inválida' })
   const body = await readBody<components['schemas']['CriarPedidoRequest']>(event)
-  // A API registra de qual aparelho e rede o pedido saiu; sem repassar, ela
-  // veria só este servidor.
-  const headers: Record<string, string> = {}
-  const userAgent = getHeader(event, 'user-agent')
-  if (userAgent) headers['User-Agent'] = userAgent
-  const clientIp = getRequestIP(event, { xForwardedFor: true })
-  if (clientIp) headers['X-Cliente-Ip'] = clientIp
-
   let order: components['schemas']['PedidoResponse']
   try {
     order = await publicFetch<components['schemas']['PedidoResponse']>(event, slug, '/pedidos', {
       method: 'POST',
       body,
-      headers,
     })
   } catch (error) {
-    // Regra de negócio (pedido mínimo da loja, fora da área, limite do plano): o cliente lê o
-    // motivo em vez do erro genérico.
-    if (error instanceof FetchError && error.statusCode === 422) {
+    // Regra de negócio (pedido mínimo da loja, fora da área, limite do plano) ou pedidos demais em
+    // pouco tempo (429): o cliente lê o motivo em vez do erro genérico.
+    if (error instanceof FetchError && [422, 429].includes(error.statusCode ?? 0)) {
       const data = businessMessage(error)
-      if (data) throw createError({ statusCode: 422, statusMessage: 'Pedido recusado', data })
+      if (data)
+        throw createError({ statusCode: error.statusCode, statusMessage: 'Pedido recusado', data })
     }
     throw error
   }

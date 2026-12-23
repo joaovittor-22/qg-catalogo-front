@@ -12,11 +12,21 @@ import { FetchError } from 'ofetch'
 import { useForm } from 'vee-validate'
 import type { components } from '../../../shared/api/generated/schema'
 import { useCartStore } from '~/features/cart/stores/cart'
-import { checkoutSchema, type CheckoutValues } from '~/features/checkout/schemas/checkout'
+import {
+  checkoutSchema,
+  storeWhatsappError,
+  type CheckoutValues,
+} from '~/features/checkout/schemas/checkout'
 import { readCheckoutDraft, saveCheckoutDraft } from '~/features/checkout/utils/draft'
+import {
+  forgetAddresses,
+  readSavedAddresses,
+  saveAddress,
+  type SavedAddress,
+} from '~/features/checkout/utils/saved-addresses'
 import { usePendingOrder } from '~/features/orders/composables/usePendingOrder'
 import type { CatalogPayload, Substitute } from '~/features/storefront/types'
-import { formatPhone, onlyDigits } from '~/utils/phone'
+import { formatPhone, onlyDigits, phoneToE164Digits } from '~/utils/phone'
 import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
 import CheckoutField from '~/features/checkout/components/CheckoutField.vue'
 import MissingPreferenceCard from '~/features/checkout/components/MissingPreferenceCard.vue'
@@ -40,11 +50,9 @@ type Order = components['schemas']['PedidoResponse']
 const pendingOrder = usePendingOrder(slug)
 /** Número do pedido pendente deste aparelho: o checkout edita em vez de criar. */
 const editingNumber = ref<string>()
-type Address = components['schemas']['Endereco']
-const savedAddresses = ref<Address[]>([])
-const loadingAddresses = ref(false)
-const addressLookupDone = ref(false)
-const selectedAddressId = ref<number>()
+/** Endereços usados antes neste aparelho com o telefone digitado. */
+const savedAddresses = ref<SavedAddress[]>([])
+const selectedAddress = ref<SavedAddress>()
 
 const {
   data: catalog,
@@ -101,6 +109,9 @@ const [city] = defineField('city')
 const [state] = defineField('state')
 const [reference] = defineField('reference')
 const [orderNote] = defineField('orderNote')
+/** WhatsApp da loja que recebe a lista: aparece e é conferido na revisão (passo 3). */
+const [storeWhatsapp] = defineField('storeWhatsapp')
+const storeWhatsappMessage = ref('')
 
 const store = computed(() => catalog.value?.store.empresa)
 const minimumReached = computed(() => cart.subtotal >= (store.value?.pedidoMinimo ?? 0))
@@ -108,22 +119,15 @@ const canOrder = computed(() =>
   Boolean(catalog.value?.store.abertaAgora && cart.lines.length && minimumReached.value),
 )
 
-async function lookupAddresses() {
+function lookupAddresses() {
   phone.value = formatPhone(phone.value)
-  const digits = onlyDigits(phone.value)
-  if (digits.length < 10) return
-  loadingAddresses.value = true
-  addressLookupDone.value = false
-  try {
-    savedAddresses.value = await $fetch<Address[]>(
-      `/api/storefront/${encodeURIComponent(slug)}/customers/${digits}/addresses`,
-    )
-  } catch {
-    savedAddresses.value = []
-  } finally {
-    loadingAddresses.value = false
-    addressLookupDone.value = true
-  }
+  savedAddresses.value = readSavedAddresses(slug, phone.value)
+}
+
+function forgetSavedAddresses() {
+  forgetAddresses(slug)
+  savedAddresses.value = []
+  selectedAddress.value = undefined
 }
 
 /**
@@ -136,6 +140,8 @@ const {
   erro: erroCep,
   observar: observarCep,
 } = useCepLookup((endereco) => {
+  // Endereço salvo já está completo: a rua dele vale mais que a do CEP.
+  if (selectedAddress.value && selectedAddress.value.cep === cep.value) return
   if (endereco.rua) setFieldValue('street', endereco.rua)
   if (endereco.bairro) setFieldValue('district', endereco.bairro)
   if (endereco.cidade) setFieldValue('city', endereco.cidade)
@@ -143,16 +149,16 @@ const {
 })
 observarCep(cep as Ref<string>)
 
-function selectAddress(address: Address) {
-  selectedAddressId.value = address.id
+function selectAddress(address: SavedAddress) {
+  selectedAddress.value = address
   setFieldValue('cep', address.cep ?? '')
-  setFieldValue('street', address.rua ?? '')
-  setFieldValue('number', address.numero ?? '')
-  setFieldValue('complement', address.complemento ?? '')
-  setFieldValue('district', address.bairro ?? '')
-  setFieldValue('city', address.cidade ?? '')
-  setFieldValue('state', address.uf ?? '')
-  setFieldValue('reference', address.referencia ?? '')
+  setFieldValue('street', address.street ?? '')
+  setFieldValue('number', address.number ?? '')
+  setFieldValue('complement', address.complement ?? '')
+  setFieldValue('district', address.district ?? '')
+  setFieldValue('city', address.city ?? '')
+  setFieldValue('state', address.state ?? '')
+  setFieldValue('reference', address.reference ?? '')
 }
 
 const continueCheckout = handleSubmit(
@@ -197,6 +203,10 @@ function goToReview() {
     return
   }
   orderError.value = ''
+  // Já vem com o WhatsApp cadastrado pela loja; o cliente confere ou troca.
+  if (!storeWhatsapp.value && store.value?.whatsapp)
+    storeWhatsapp.value = formatPhone(store.value.whatsapp)
+  storeWhatsappMessage.value = ''
   step.value = 3
   window.history.pushState({ ...window.history.state, checkoutStep: 3 }, '')
   window.scrollTo({ top: 0, behavior: 'auto' })
@@ -235,6 +245,7 @@ function requestBody(): components['schemas']['CriarPedidoRequest'] {
     formaPagamento: form.payment,
     trocoPara: form.payment === 'dinheiro' && form.changeFor ? Number(form.changeFor) : undefined,
     observacao: form.orderNote?.trim() || undefined,
+    whatsappDestino: phoneToE164Digits(storeWhatsapp.value ?? ''),
     itens: cart.lines.map((line) => ({
       produtoId: line.productId,
       qtd: line.quantity,
@@ -278,6 +289,14 @@ async function saveOrder(): Promise<Order | undefined> {
 
 async function createOrder() {
   if (submitting.value || !canOrder.value) return
+  storeWhatsappMessage.value = storeWhatsappError(storeWhatsapp.value) ?? ''
+  if (storeWhatsappMessage.value) {
+    document.getElementById('store-whatsapp')?.focus()
+    return
+  }
+  // Voltando para editar, o número digitado reaparece.
+  if (checkoutValues.value)
+    saveCheckoutDraft(slug, { ...checkoutValues.value, storeWhatsapp: storeWhatsapp.value })
   submitting.value = true
   orderError.value = ''
   try {
@@ -285,6 +304,7 @@ async function createOrder() {
     // A loja confirmou nesse meio-tempo: o resumo do pedido já foi aberto.
     if (!order) return
     if (!order.numero || !order.acompanhamentoToken) throw new Error('Pedido sem número.')
+    if (checkoutValues.value) saveAddress(slug, checkoutValues.value)
     // A sacola fica: enquanto a loja não confirmar, dá para voltar e editar.
     pendingOrder.save({ numero: order.numero, token: order.acompanhamentoToken })
     if (order.whatsappUrl && isSafeWhatsAppUrl(order.whatsappUrl))
@@ -426,29 +446,30 @@ async function handleBack() {
       ></UiCard>
       <UiCard v-if="type === 'entrega'" class="space-y-4"
         ><h2 class="font-[var(--font-display)] text-lg font-bold">Endereço de entrega</h2>
-        <div v-if="loadingAddresses" role="status" class="text-sm text-[var(--color-muted)]">
-          Buscando seus endereços…
-        </div>
-        <fieldset v-else-if="savedAddresses.length" class="space-y-2">
-          <legend class="text-sm font-bold">Endereços encontrados</legend>
+        <fieldset
+          v-if="savedAddresses.length"
+          class="space-y-2"
+          data-testid="checkout-enderecos-salvos"
+        >
+          <legend class="text-sm font-bold">Usados neste aparelho</legend>
           <button
             v-for="address in savedAddresses"
-            :key="address.id"
+            :key="`${address.cep}-${address.street}-${address.number}-${address.complement}`"
             type="button"
             class="w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-left transition hover:border-[var(--color-primary)]"
-            :aria-pressed="selectedAddressId === address.id"
-            :data-selected="selectedAddressId === address.id || undefined"
+            :aria-pressed="selectedAddress === address"
+            :data-selected="selectedAddress === address || undefined"
             @click="selectAddress(address)"
           >
-            <strong>{{ address.apelido || 'Endereço salvo' }}</strong>
+            <strong>{{ address.street }}, {{ address.number }}</strong>
             <span class="mt-1 block text-sm text-[var(--color-muted)]">
-              {{ address.rua }}, {{ address.numero }} · {{ address.bairro }}
+              {{ [address.complement, address.district, address.city].filter(Boolean).join(' · ') }}
             </span>
           </button>
+          <UiButton variant="ghost" type="button" @click="forgetSavedAddresses"
+            >Apagar deste aparelho</UiButton
+          >
         </fieldset>
-        <p v-else-if="addressLookupDone" class="text-sm text-[var(--color-muted)]">
-          Nenhum endereço salvo para este telefone. Preencha abaixo.
-        </p>
         <CheckoutField id="cep" label="CEP" :error="errors.cep || erroCep || undefined">
           <UiInput id="cep" v-model="cep" mask="cep" class="mt-2" autocomplete="postal-code" />
           <p v-if="buscandoCep" class="mt-1 text-sm text-[var(--color-muted)]" role="status">
@@ -631,6 +652,33 @@ async function handleBack() {
         </div>
         <p class="mt-2 text-xs text-[var(--color-muted)]">
           A loja confirma o frete e o total final ao conferir o pedido.
+        </p></UiCard
+      ><UiCard class="space-y-3"
+        ><h2 class="font-[var(--font-display)] text-lg font-bold">Enviar o pedido para</h2>
+        <CheckoutField
+          id="store-whatsapp"
+          label="WhatsApp da loja"
+          :error="storeWhatsappMessage || undefined"
+          :hint="
+            store?.whatsapp
+              ? 'Já preenchido com o número da loja. Confira ou digite outro, se a loja pediu.'
+              : 'Digite o WhatsApp da loja, com DDD, para enviar a lista do pedido.'
+          "
+          ><UiInput
+            id="store-whatsapp"
+            v-model="storeWhatsapp"
+            mask="phone"
+            class="mt-2"
+            inputmode="tel"
+            autocomplete="off"
+            placeholder="(00) 00000-0000"
+            data-testid="checkout-whatsapp-loja"
+            :aria-invalid="storeWhatsappMessage ? 'true' : undefined"
+            :aria-describedby="storeWhatsappMessage ? 'store-whatsapp-error' : undefined"
+            @input="storeWhatsappMessage = ''"
+        /></CheckoutField>
+        <p class="text-xs text-[var(--color-muted)]">
+          O WhatsApp abre com a lista pronta para esse número; é só enviar.
         </p></UiCard
       >
       <p

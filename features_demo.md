@@ -30,7 +30,7 @@ Como entrar com cada perfil e testar cada feature pela interface, usando a loja 
 | Web (`cardapio-web/`)                 | `NUXT_API_BASE=http://localhost:8080 pnpm dev`                                                                                    | `http://localhost:3000`                                 |
 | App do entregador (`entregador-app/`) | `flutter run --dart-define=MOCK=false` (emulador Android: a API local é `http://10.0.2.2:8080`)                                   | —                                                       |
 
-Para testar a contratação de planos sem cobrar ninguém, suba a API com `BILLING_PROVEDOR=simulado`. Com `EMAIL_PROVEDOR=log` (padrão) os e-mails, inclusive o link de redefinição de senha, aparecem no log da API.
+Para testar a contratação de planos sem cobrar ninguém, suba a API com `BILLING_PROVEDOR=simulado`. Com `EMAIL_PROVEDOR=log` (padrão) os e-mails, inclusive o link de redefinição de senha e o código de entrada dos admins, aparecem no log da API. Para não procurar o código a cada entrada, suba a API com `LOGIN_CODIGO_DE_TESTE=246810` (ela não sobe com isso se o e-mail for de verdade).
 
 ### Criar a loja de demonstração
 
@@ -38,7 +38,7 @@ Com a API no ar, rode uma vez:
 
 ```bash
 cd back
-PLATAFORMA_EMAIL=<BOOTSTRAP_ADMIN_EMAIL> PLATAFORMA_SENHA=<BOOTSTRAP_ADMIN_SENHA> \
+PLATAFORMA_EMAIL=<BOOTSTRAP_ADMIN_EMAIL> PLATAFORMA_SENHA=<BOOTSTRAP_ADMIN_SENHA> CODIGO_LOGIN=246810 \
   python3 ops/demo/criar-demo.py
 ```
 
@@ -55,15 +55,23 @@ Fora de `localhost` o script pede `--confirmar`, porque a loja demo fica públic
 
 ## 2. Acessos da demonstração
 
-| Perfil                 | Onde entra                                       | Credenciais                                                                                                     |
-| ---------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| **Super admin**        | `/login`, aba **Lojista** → cai em `/plataforma` | `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_SENHA` da API                                                        |
-| **Admin da loja demo** | `/login`, aba **Lojista** → `/admin`             | `loja@local.dev` / `senha12345`                                                                                 |
-| **Atendente**          | `/login`, aba **Atendente**                      | Código da empresa (impresso pelo script e em _Admin → Atendentes_) · usuário `carla.caixa` · senha `senha12345` |
-| **Entregador**         | App do entregador                                | Empresa: o mesmo código (ou `mercado-demo`) · acesso: `carlos` · senha `segredo123`                             |
-| **Cliente**            | `/mercado-demo`                                  | Não faz login: informa nome e telefone no checkout                                                              |
+| Perfil                 | Onde entra                                       | Credenciais                                                                                                      |
+| ---------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| **Super admin**        | `/login`, aba **Lojista** → cai em `/plataforma` | `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_SENHA` da API                                                         |
+| **Admin da loja demo** | `/login`, aba **Lojista** → `/admin`             | `loja@local.dev` / `Senha-12345`                                                                                 |
+| **Atendente**          | `/login`, aba **Atendente**                      | Código da empresa (impresso pelo script e em _Admin → Atendentes_) · usuário `carla.caixa` · senha `Senha-12345` |
+| **Entregador**         | App do entregador                                | Empresa: o mesmo código (ou `mercado-demo`) · acesso: `carlos` · senha `Segredo-123`                             |
+| **Cliente**            | `/mercado-demo`                                  | Não faz login: informa nome e telefone no checkout                                                               |
 
-A senha do admin e da atendente muda com `DEMO_SENHA`. O login do painel bloqueia por 15 minutos depois de 5 senhas erradas para o mesmo e-mail (ou usuário da empresa).
+A senha do admin e da atendente muda com `DEMO_SENHA`. Depois de 5 senhas erradas, **a rede que errou** espera 15 minutos; o dono da conta, em outra rede, continua entrando ([print](doc_telas/admin/04-login-bloqueado-tentativas.png)).
+
+**Super admin e admin da loja entram em dois passos:**
+
+1. E-mail e senha. A senha sozinha não abre o painel.
+2. **Só no primeiro acesso:** informe um e-mail que você abre; os códigos e o link de senha nova vão para ele ([print](doc_telas/admin/93-login-informar-email.png)). O login continua o mesmo.
+3. Digite o código de 6 números do e-mail ([print](doc_telas/admin/94-login-codigo.png)). Ele vale 15 minutos, 5 tentativas e uma vez; a tela não mostra para onde foi. Teste um código errado ([print](doc_telas/admin/95-login-codigo-errado.png)) e **Enviar outro código**.
+
+O atendente e o entregador não têm e-mail cadastrado: entram só com a senha.
 
 ![Login](doc_telas/admin/02-login.png)
 
@@ -73,19 +81,36 @@ A senha do admin e da atendente muda com `DEMO_SENHA`. O login do painel bloquei
 
 1. Abra `http://localhost:3000/mercado-demo`. Busque um produto, abra os detalhes e adicione à sacola ([cardápio](doc_telas/cliente/01-cardapio.png), [busca](doc_telas/cliente/02-cardapio-busca.png), [detalhe](doc_telas/cliente/04-produto-detalhe-dialogo.png)).
 2. Abra a **sacola** e siga para o checkout ([sacola](doc_telas/cliente/07-carrinho.png)).
-3. **Passo 1:** nome, telefone, e-mail (opcional, para receber os avisos) e endereço (o CEP preenche a rua) ou **retirada no local**. Escolha a forma de pagamento ([preenchido](doc_telas/cliente/10-checkout-preenchido.png), [erros](doc_telas/cliente/09-checkout-erros.png)).
+3. **Passo 1:** nome, telefone, e-mail (opcional, para receber os avisos) e endereço (o CEP preenche a rua) ou **retirada no local**. Quem já pediu nesse aparelho com o mesmo telefone vê **Usados neste aparelho** e preenche com um toque ([print](doc_telas/cliente/28-checkout-endereco-salvo.png)). Escolha a forma de pagamento ([preenchido](doc_telas/cliente/10-checkout-preenchido.png), [erros](doc_telas/cliente/09-checkout-erros.png)).
 4. **Passo 2:** para cada item, o que fazer se faltar: **Substituir por** um produto sugerido ou **Reembolsar este item** ([passo 2](doc_telas/cliente/11-checkout-passo-2.png)).
-5. **Passo 3:** revise e toque em **Criar pedido e abrir WhatsApp** ([revisão](doc_telas/cliente/12-checkout-revisao.png)). O pedido é gravado como **pendente** e o WhatsApp abre com a mensagem e o número do pedido.
+5. **Passo 3:** revise o pedido e confira o **WhatsApp da loja**, que já vem preenchido com o número cadastrado em _Admin → Empresa_ (na demo, +55 (62) 99999-0000). Se a loja passou outro número, apague e digite o novo. Toque em **Criar pedido e abrir WhatsApp** ([revisão](doc_telas/cliente/12-checkout-revisao.png), [número digitado](doc_telas/cliente/27-checkout-whatsapp-da-loja-digitado.png)). O pedido é gravado como **pendente** e o WhatsApp abre com a lista, o número do pedido e o destino digitado. A lista vai **sem preços**: o valor do cardápio é só uma estimativa.
 6. A página do pedido mostra _Aguardando a loja confirmar_ ([print](doc_telas/cliente/14-pedido-aguardando-confirmacao.png)). Enquanto a loja não confirma, dá para voltar e editar o pedido: mesmo número, mesmo link.
 
 O que conferir:
 
 - O pedido pendente **não aparece** para a loja nem para o entregador até alguém digitar o número no painel (seção 4).
+- **Endereço salvo fica só no aparelho:** faça um pedido com entrega, abra o checkout em outra aba e digite o mesmo telefone: o endereço é oferecido. Numa janela anônima, com o mesmo telefone, nada aparece: o telefone sozinho não revela onde a pessoa mora. **Apagar deste aparelho** remove os endereços guardados. O teste automático é `tests/e2e/seguranca.spec.ts`.
 - O **pedido mínimo é o que a loja definiu** em _Admin → Empresa_ (na demo, R$ 20). Abaixo dele, o checkout mostra o valor e não deixa seguir ([print](doc_telas/cliente/22-checkout-pedido-minimo.png)); se a loja subir o mínimo com o cardápio aberto, a API recusa e o checkout mostra o motivo.
 - Com a loja sem franquia de pedidos no mês, o checkout avisa que a loja não está recebendo pedidos ([print](doc_telas/cliente/21-checkout-limite-do-plano.png)). Ver a seção 9.
 - **Fora do horário de funcionamento** (_Admin → Empresa → Horários_), o cardápio continua no ar com _Fechado · abre amanhã às 08:00_ no topo e o aviso de que os pedidos só são aceitos com a loja aberta; o checkout não deixa criar o pedido e a API também recusa. O horário é a hora local da loja, no fuso escolhido em _Empresa_ (padrão: Brasília). O teste automático é `tests/e2e/horario-loja.spec.ts` ([cardápio](doc_telas/cliente/24-cardapio-loja-fechada.png), [checkout](doc_telas/cliente/25-checkout-loja-fechada.png)).
+- **WhatsApp da loja na revisão:** campo vazio ou sem DDD não envia nada e mostra _Informe o WhatsApp da loja para enviar o pedido._ ou _Informe o WhatsApp da loja com DDD._ ([print](doc_telas/cliente/26-checkout-whatsapp-da-loja-obrigatorio.png)). A lista vai para o número que ficou no campo, e o botão **Enviar pelo WhatsApp** da página do pedido reabre a mensagem para o mesmo número. Na demo, o pedido _pendente_ da Fernanda Costa foi enviado para +55 (62) 98888-7777 (`whatsappDoPedidoParaConfirmar` na saída do `criar-demo.py`): abra o `linkDoClientePendente` e confira o número no link do botão. Loja sem WhatsApp cadastrado: o campo vem vazio e o cliente digita o número. Ao editar o pedido pendente, o número digitado volta preenchido. O teste automático é `tests/e2e/whatsapp-loja.spec.ts`.
 - A mensagem do WhatsApp traz o número sozinho numa linha, em fonte monoespaçada (` Numero do pedido: ```K7M2P9``` `), e o link _Confirmar no painel_.
 - O link do pedido também abre a política de privacidade de quem compra ([print](doc_telas/cliente/16-privacidade-para-quem-compra.png)).
+
+### Quem recebeu a lista: conferir sem login
+
+1. Na mensagem, abra o link **Conferir os itens e responder**. Não pede conta nem senha ([página](doc_telas/cliente/29-conferencia-aberta.png)).
+2. Em cada item, marque **Encontrado**, **Encontrado o substituto** (só quando o cliente escolheu um) ou **Não encontrado**. Se a segunda opção do cliente é o reembolso, só há encontrado e não encontrado.
+3. Se quiser, informe o **preço de cada** produto encontrado ([preenchida](doc_telas/cliente/30-conferencia-preenchida.png)).
+4. Toque em **Responder no WhatsApp**: abre a conversa com o cliente, com o que foi encontrado, trocado e não encontrado, e o total quando todos os itens têm preço.
+5. Confira outro pedido no mesmo dia e aparelho: o preço já informado aparece como **Usar R$ …** ([sugestão](doc_telas/cliente/31-conferencia-preco-sugerido.png)).
+
+O que conferir:
+
+- As marcações e os preços ficam só no aparelho de quem confere: sair e voltar não perde nada, e outro aparelho não vê. A sugestão de preço fica num cookie que vence à meia-noite.
+- O link não muda o pedido no painel (itens, preço, status). O cliente também vê o link na mensagem que enviou; se gravasse, ele poderia mudar o próprio preço. A conferência oficial continua no painel (seção 4).
+- Sem a chave do link, ou com a do acompanhamento, o pedido não abre. Pedido enviado, concluído, cancelado ou expirado também não.
+- O teste automático é `tests/e2e/conferencia-publica.spec.ts`.
 
 ## 4. Loja: confirmar e gerenciar o pedido
 
@@ -124,7 +149,7 @@ As abas da lista (Novos, Em separação, Saiu para entrega, Concluídos, Cancela
 
 ## 5. Entregador: app de entregas
 
-1. **Login:** empresa (código numérico ou `mercado-demo`), acesso (`carlos`; também valem o ID gerado, celular, CPF ou e-mail) e senha `segredo123`.
+1. **Login:** empresa (código numérico ou `mercado-demo`), acesso (`carlos`; também valem o ID gerado, celular, CPF ou e-mail) e senha `Segredo-123`.
 2. **Primeiro acesso:** marque **Li e aceito os termos** (o link abre os termos e volta). Sem marcar, o login não acontece. Depois do primeiro acesso a caixa some; volta se trocar a empresa ou se os termos mudarem ([print](doc_telas/entregador/01-login-primeiro-acesso.png), [termos atualizados](doc_telas/entregador/21-login-termos-atualizados.png)).
 3. **Fila:** pedidos em separação, com distância e o selo _Mais próximo_. O pedido pronto do script já aparece aqui ([print](doc_telas/entregador/07-fila.png)).
 4. **Iniciar rota:** abre a corrida com endereço, itens, pagamento e troco, e botões de mapa, ligar e WhatsApp. O app passa a enviar a posição ([print](doc_telas/entregador/10-corrida-em-andamento.png)).
@@ -196,8 +221,11 @@ Entre com o `BOOTSTRAP_ADMIN_*` na aba **Lojista**; o painel é `/plataforma`.
 
 ## 11. Conta: cadastro do lojista, senha e termos
 
-- **Cadastro do lojista:** `/cadastro` (link _Criar minha conta_ no login). CNPJ válido, dados da loja, endereço do cardápio (mostra se está livre), **fuso horário** (Brasília por padrão; o estado do endereço sugere outro, como Manaus para AM, até a pessoa escolher), responsável e aceite dos termos. A loja nasce no plano Grátis ([print](doc_telas/admin/16-cadastro-preenchido.png)).
-- **Esqueci minha senha:** `/esqueci-senha`. Com `EMAIL_PROVEDOR=log`, o link aparece no log da API. O link vale uma vez e derruba as sessões antigas ([print](doc_telas/admin/07-redefinir-senha.png)).
+- **Cadastro do lojista:** `/cadastro` (link _Criar minha conta_ no login). CNPJ válido, dados da loja, endereço do cardápio (mostra se está livre), **fuso horário** (Brasília por padrão; o estado do endereço sugere outro, como Manaus para AM, até a pessoa escolher), responsável e aceite dos termos ([print](doc_telas/admin/16-cadastro-preenchido.png)). **Continuar** manda um código para o e-mail do responsável, e a loja só nasce, no plano Grátis, quando ele é confirmado ([print](doc_telas/admin/96-cadastro-codigo.png)).
+- **O cadastro não revela quem é cliente:** repita com um CNPJ ou e-mail que já existe. A tela é a mesma; em vez do código, o e-mail (no log da API) explica o que fazer, e nenhum código serve.
+- **Regra da senha nova:** 8 caracteres ou mais, com maiúscula, minúscula, número e símbolo; a lista abaixo do campo marca cada item ao digitar. Vale no cadastro, na redefinição, na loja criada pelo super admin, nos atendentes e nos entregadores. Quem já tem conta continua entrando com a senha atual ([print](doc_telas/admin/08-redefinir-senha-erro.png)).
+- **Esqueci minha senha:** `/esqueci-senha`. O link vai para o e-mail confirmado na entrada; conta que ainda não confirmou um não recebe. Com `EMAIL_PROVEDOR=log`, o link aparece no log da API. O link vale uma vez e derruba as sessões antigas ([print](doc_telas/admin/07-redefinir-senha.png)).
+- **Sair encerra a sessão de verdade:** depois de _Sair_, uma cópia do cookie da sessão responde 401. Entrar em outro aparelho continua valendo (`tests/e2e/seguranca.spec.ts`).
 - **Termos e privacidade públicos:** `/termos`, `/privacidade` e `/privacidade-clientes`.
 
 ## 12. Roteiro rápido de ponta a ponta
@@ -227,6 +255,9 @@ Os outros specs cobrem cada área a fundo:
 - `pedido-gestao.spec.ts`: retirada no local, cliente edita o pedido pendente (mesmo número), conferência com item em falta, enviar resumo, status até concluir e cancelamento com motivo;
 - `lojista-cadastros.spec.ts`: categorias (renomear, desativar, remover, importar), produtos (editar com promoção, desativar, remover), faixas de entrega, entregadores e atendentes (editar, desativar, reativar, excluir);
 - `superadmin-catalogo.spec.ts`: produto do catálogo global (criar, editar, abrir direto pelo endereço, remover), categoria global e planos;
+- `conferencia-publica.spec.ts`: quem recebeu a lista confere sem login, responde no WhatsApp e recebe a sugestão de preço no pedido seguinte;
+- `segundo-fator.spec.ts`: a senha sozinha não abre o painel, código errado e reenvio, e o e-mail informado no primeiro acesso;
+- `seguranca.spec.ts`: endereço só no aparelho de quem pediu, sair encerra a sessão, login sem desvio para outro site, política de conteúdo sem erro no console;
 - e ainda cadastro, login, termos, billing e renovação, limite do plano, pedido mínimo, loja ativa/inativa, atendente, rastreio em tempo real e cardápio.
 
 ```bash

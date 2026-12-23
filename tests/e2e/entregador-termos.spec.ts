@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { concluirCodigo, tokenDe } from './support'
 
 /**
  * Termos do app do entregador e remoção dos dados, de ponta a ponta: a loja cadastra, o
@@ -16,7 +17,7 @@ test.skip(!API || !PLATAFORMA_EMAIL || !PLATAFORMA_SENHA, 'precisa do back local
 test.describe.configure({ mode: 'serial' })
 
 const id = Date.now().toString(36)
-const SENHA = 'senha12345'
+const SENHA = 'Senha-12345'
 const CPF = '52998224725'
 
 type Json = Record<string, unknown>
@@ -40,9 +41,7 @@ async function chamar<T = Json>(
 }
 
 async function login(request: APIRequestContext, email: string, senha: string) {
-  const { token } = await chamar<{ token: string }>(request, 'POST', '/api/auth/login', {
-    corpo: { email, senha },
-  })
+  const token = await tokenDe(request, email, senha)
   return token
 }
 
@@ -111,6 +110,7 @@ async function entrarNoPainel(page: Page, email: string) {
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(SENHA)
   await page.getByRole('button', { name: 'Entrar' }).click()
+  await concluirCodigo(page)
   await expect(page).toHaveURL(/\/admin/)
 }
 
@@ -253,6 +253,7 @@ test('super admin: o texto dos termos do entregador aparece para editar', async 
   await page.getByLabel('E-mail').fill(PLATAFORMA_EMAIL!)
   await page.getByLabel('Senha').fill(PLATAFORMA_SENHA!)
   await page.getByRole('button', { name: 'Entrar' }).click()
+  await concluirCodigo(page)
   await expect(page.getByRole('heading', { name: 'A plataforma em números' })).toBeVisible()
   await link(page, 'Termos').click()
   await page.getByTestId('aba-entregador').click()

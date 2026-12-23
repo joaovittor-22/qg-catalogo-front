@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CheckCircle2Icon, KeyRoundIcon, LinkIcon } from '@lucide/vue'
 import { errorMessage } from '~/features/billing/utils/errors'
+import { PASSWORD_MESSAGE, isStrongPassword } from '~/utils/password'
 
 definePageMeta({ layout: 'auth', middleware: 'guest' })
 useHead({ title: 'Criar senha nova — Mesa' })
@@ -29,8 +30,8 @@ onMounted(async () => {
 
 async function salvar() {
   erro.value = ''
-  if (senha.value.length < 8) {
-    erro.value = 'Use pelo menos 8 caracteres.'
+  if (!isStrongPassword(senha.value)) {
+    erro.value = PASSWORD_MESSAGE
     return
   }
   if (senha.value !== confirmar.value) {
@@ -92,7 +93,7 @@ async function salvar() {
     <template v-else>
       <h1 class="mt-4 font-[var(--font-display)] text-3xl font-bold">Criar senha nova</h1>
       <p class="mt-2 text-sm text-[var(--color-muted)]">
-        Escolha uma senha com pelo menos 8 caracteres.
+        Depois de salvar, entre com a senha nova.
       </p>
       <form class="mt-6 space-y-4" novalidate @submit.prevent="salvar">
         <label class="block text-sm font-semibold" for="senha"
@@ -104,6 +105,7 @@ async function salvar() {
             autocomplete="new-password"
             data-testid="redefinir-senha"
         /></label>
+        <PasswordRules :password="senha" />
         <label class="block text-sm font-semibold" for="confirmar"
           >Repita a senha<UiInput
             id="confirmar"

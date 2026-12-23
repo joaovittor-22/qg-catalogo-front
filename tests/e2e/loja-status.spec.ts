@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { concluirCodigo, tokenDe } from './support'
 
 /**
  * O super admin desativa e reativa a loja pela tela. Desativada, o cardápio público fica
@@ -12,7 +13,7 @@ const PLATAFORMA_SENHA = process.env.E2E_PLATAFORMA_SENHA ?? ''
 
 test.skip(!API || !PLATAFORMA_EMAIL || !PLATAFORMA_SENHA, 'precisa do back local (E2E_API_URL)')
 
-const SENHA = 'senha12345'
+const SENHA = 'Senha-12345'
 
 async function chamar<T>(
   api: APIRequestContext,
@@ -37,6 +38,7 @@ async function entrar(page: Page, email: string, senha: string) {
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha').fill(senha)
   await page.getByLabel('Senha').press('Enter')
+  await concluirCodigo(page)
   await expect(page).not.toHaveURL(/\/login/)
 }
 
@@ -54,15 +56,7 @@ test('super admin desativa a loja: cardápio fora do ar, painel continua; reativ
   const id = `${Date.now().toString(36)}${test.info().project.name.slice(0, 3)}`
   const slug = `e2e-status-${id}`
   const nome = `Loja Status ${id}`
-  const { token: plataforma } = await chamar<{ token: string }>(
-    request,
-    'POST',
-    '/api/auth/login',
-    {
-      email: PLATAFORMA_EMAIL,
-      senha: PLATAFORMA_SENHA,
-    },
-  )
+  const plataforma = await tokenDe(request, PLATAFORMA_EMAIL, PLATAFORMA_SENHA)
   await chamar(
     request,
     'POST',

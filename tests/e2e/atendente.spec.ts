@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { concluirCodigo, tokenDe } from './support'
 
 /**
  * Painel do atendente contra o back de verdade: o admin cadastra pela tela, o atendente entra
@@ -12,7 +13,7 @@ const PLATAFORMA_SENHA = process.env.E2E_PLATAFORMA_SENHA
 
 test.skip(!API || !PLATAFORMA_EMAIL || !PLATAFORMA_SENHA, 'precisa do back local (E2E_API_URL)')
 
-const SENHA = 'senha12345'
+const SENHA = 'Senha-12345'
 
 async function chamar<T>(
   api: APIRequestContext,
@@ -43,15 +44,7 @@ test('admin cadastra o atendente, que entra pela empresa e não vê plano nem at
   test.setTimeout(90_000)
   const id = `${Date.now().toString(36)}${test.info().project.name.slice(0, 3)}`
   const slug = `e2e-atend-${id}`
-  const { token: plataforma } = await chamar<{ token: string }>(
-    request,
-    'POST',
-    '/api/auth/login',
-    {
-      email: PLATAFORMA_EMAIL,
-      senha: PLATAFORMA_SENHA,
-    },
-  )
+  const plataforma = await tokenDe(request, PLATAFORMA_EMAIL, PLATAFORMA_SENHA)
   await chamar(
     request,
     'POST',
@@ -72,6 +65,7 @@ test('admin cadastra o atendente, que entra pela empresa e não vê plano nem at
   await page.getByLabel('E-mail').fill(`${slug}@teste.local`)
   await page.getByLabel('Senha').fill(SENHA)
   await page.getByLabel('Senha').press('Enter')
+  await concluirCodigo(page)
   await expect(page).toHaveURL(/\/admin/)
   await page.goto('/admin/atendentes')
   await page.waitForLoadState('networkidle')

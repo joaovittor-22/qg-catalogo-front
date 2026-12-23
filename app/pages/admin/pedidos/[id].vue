@@ -326,18 +326,21 @@ function openWhatsApp() {
           v-if="currentStatus === 'NOVO'"
           class="w-full"
           variant="outline"
+          :disabled="busy"
           @click="changeStatus('EM_SEPARACAO')"
           >Iniciar separação</UiButton
         ><UiButton
           v-if="currentStatus === 'EM_SEPARACAO'"
           class="w-full"
           variant="outline"
+          :disabled="busy"
           @click="changeStatus('SAIU_PARA_ENTREGA')"
           >Saiu para entrega</UiButton
         ><UiButton
           v-if="currentStatus === 'SAIU_PARA_ENTREGA'"
           class="w-full"
           variant="outline"
+          :disabled="busy"
           @click="changeStatus('CONCLUIDO')"
           >Concluir pedido</UiButton
         >

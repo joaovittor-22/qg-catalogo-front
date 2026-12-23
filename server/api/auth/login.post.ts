@@ -1,39 +1,18 @@
-import { FetchError } from 'ofetch'
 import type { components } from '~~/shared/api/generated/schema'
-import { upstreamFetch } from '~~/server/utils/upstream'
+import { authUpstream, openAdminSession, saveChallenge } from '~~/server/utils/admin-session'
 
+/** Primeiro passo da entrada do admin: a senha certa só leva ao código, não abre a sessão. */
 export default defineEventHandler(async (event) => {
-  const body = await readBody<components['schemas']['LoginRequest']>(event)
-  let session: components['schemas']['LoginResponse']
-  try {
-    session = await upstreamFetch<components['schemas']['LoginResponse']>(
-      event,
-      '/api/auth/login',
-      undefined,
-      { method: 'POST', body },
-    )
-  } catch (error) {
-    if (error instanceof FetchError) {
-      // 429: tentativas demais (a API manda a mensagem pronta). 401: credencial errada.
-      const status = error.statusCode ?? 502
-      const message = (error.data as { message?: unknown } | undefined)?.message
-      throw createError({
-        statusCode: status,
-        statusMessage: 'Não foi possível entrar',
-        data: status === 429 && typeof message === 'string' ? { message } : undefined,
-      })
-    }
-    throw error
+  const step = await authUpstream<components['schemas']['EtapaLoginResponse']>(
+    event,
+    '/api/auth/login',
+    await readBody(event),
+    'Não foi possível entrar',
+  )
+  if (step.etapa === 'SESSAO')
+    return { step: 'SESSAO' as const, user: openAdminSession(event, step.sessao) }
+  saveChallenge(event, step.desafio, step.validadeMs)
+  return {
+    step: step.etapa === 'INFORMAR_EMAIL' ? ('INFORMAR_EMAIL' as const) : ('CODIGO' as const),
   }
-  if (!session.token)
-    throw createError({ statusCode: 502, statusMessage: 'Resposta de login inválida' })
-  setCookie(event, 'admin_session', session.token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: !import.meta.dev,
-    path: '/',
-    maxAge: session.expiraEmMs ? Math.floor(session.expiraEmMs / 1000) : undefined,
-  })
-  const { token: _token, ...user } = session
-  return user
 })

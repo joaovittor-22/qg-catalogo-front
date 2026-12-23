@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { StoreIcon } from '@lucide/vue'
+import { MailCheckIcon, StoreIcon } from '@lucide/vue'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import { errorMessage } from '~/features/billing/utils/errors'
+import EmailCodeForm from '~/features/auth/components/EmailCodeForm.vue'
 import { useAuth } from '~/features/auth/composables/useAuth'
 import {
   emptySignupForm,
@@ -17,7 +18,33 @@ import type { components } from '../../shared/api/generated/schema'
 definePageMeta({ layout: 'auth', middleware: 'guest', wide: true })
 useHead({ title: 'Criar minha loja — Mesa' })
 
-const { signup, pending } = useAuth()
+const { signup, confirmSignup, resendCode, pending } = useAuth()
+
+// Depois dos dados vem o código do e-mail: a loja só é criada com ele. A tela é a mesma quando
+// o e-mail ou o CNPJ já têm cadastro; quem explica é a mensagem que chega no e-mail.
+const waitingCode = ref(false)
+const codeError = ref('')
+const codeNotice = ref('')
+async function submitCode(code: string) {
+  codeError.value = ''
+  codeNotice.value = ''
+  try {
+    await confirmSignup(code)
+    await navigateTo('/admin')
+  } catch (error) {
+    codeError.value = errorMessage(error, 'Não foi possível conferir o código.')
+  }
+}
+async function resend() {
+  codeError.value = ''
+  try {
+    await resendCode()
+    codeNotice.value = 'Pedido feito. Se chegar um código novo, o anterior não vale mais.'
+  } catch (error) {
+    codeNotice.value = ''
+    codeError.value = errorMessage(error, 'Não foi possível enviar de novo.')
+  }
+}
 
 // As versões em vigor dos termos e da política: o aceite vale para o texto que a pessoa leu.
 const { data: legal, refresh: refreshLegal } = await useFetch<
@@ -151,7 +178,10 @@ const submit = handleSubmit(
           privacidadeVersao: privacyVersion.value,
         }),
       )
-      await navigateTo('/admin')
+      codeError.value = ''
+      codeNotice.value = ''
+      waitingCode.value = true
+      window.scrollTo({ top: 0 })
     } catch (error) {
       message.value = errorMessage(error, 'Não foi possível criar a loja agora. Tente de novo.')
       // Se os textos mudaram enquanto a pessoa preenchia, ela precisa ler e aceitar de novo.
@@ -174,7 +204,36 @@ const errorClass = 'mt-1 block text-xs font-normal text-[var(--color-danger)]'
 <template>
   <div class="contents">
     <AppLoadingOverlay :show="pending" label="Criando a sua loja…" />
-    <form novalidate class="space-y-4" data-testid="cadastro" @submit.prevent="submit">
+    <UiCard v-if="waitingCode">
+      <AppLogo />
+      <div
+        class="mt-6 grid size-12 place-items-center rounded-[var(--radius-lg)] bg-[var(--color-secondary)] text-[var(--color-primary)]"
+      >
+        <MailCheckIcon :size="22" />
+      </div>
+      <h1 class="mt-4 font-[var(--font-display)] text-3xl font-bold">Confira o seu e-mail</h1>
+      <p class="mt-2 text-sm text-[var(--color-muted)]" data-testid="etapa-codigo">
+        Enviamos uma mensagem para <strong>{{ email }}</strong
+        >. Digite o código de 6 números para criar a loja; ele vale por 15 minutos. Se a mensagem
+        não trouxer um código, ela explica o que fazer. Não chegou? Veja a caixa de spam.
+      </p>
+      <EmailCodeForm
+        :error="codeError"
+        :notice="codeNotice"
+        :pending="pending"
+        submit-label="Criar minha loja"
+        @confirm="submitCode"
+        @resend="resend"
+        @back="waitingCode = false"
+      />
+    </UiCard>
+    <form
+      v-show="!waitingCode"
+      novalidate
+      class="space-y-4"
+      data-testid="cadastro"
+      @submit.prevent="submit"
+    >
       <UiCard>
         <AppLogo />
         <div
@@ -453,10 +512,7 @@ const errorClass = 'mt-1 block text-xs font-normal text-[var(--color-danger)]'
               class="mt-1"
               autocomplete="new-password"
               data-testid="senha"
-            /><span v-if="errors.senha" :class="errorClass">{{ errors.senha }}</span
-            ><span v-else class="mt-1 block text-xs font-normal text-[var(--color-muted)]"
-              >Pelo menos 8 caracteres.</span
-            ></label
+            /><span v-if="errors.senha" :class="errorClass">{{ errors.senha }}</span></label
           >
           <label class="block text-sm font-semibold"
             >Repita a senha<UiInput
@@ -471,6 +527,7 @@ const errorClass = 'mt-1 block text-xs font-normal text-[var(--color-danger)]'
             }}</span></label
           >
         </div>
+        <PasswordRules :password="senha ?? ''" />
       </UiCard>
 
       <UiCard class="space-y-4">
@@ -508,7 +565,7 @@ const errorClass = 'mt-1 block text-xs font-normal text-[var(--color-danger)]'
           class="w-full"
           :disabled="pending"
           data-testid="criar-loja"
-          >{{ pending ? 'Criando a sua loja…' : 'Criar minha loja' }}</UiButton
+          >{{ pending ? 'Enviando…' : 'Continuar' }}</UiButton
         >
         <p class="text-center text-sm text-[var(--color-muted)]">
           Já tem uma conta?

@@ -86,9 +86,12 @@ const save = handleSubmit(async (values) => {
             class="text-xs text-[var(--color-danger)]"
             >{{ errors.adminSenha }}</span
           ></label
-        ><UiButton type="submit" class="w-full" :disabled="saving">{{
-          saving ? 'Cadastrando…' : 'Cadastrar loja'
-        }}</UiButton></UiCard
+        ><PasswordRules :password="adminSenha ?? ''" /><UiButton
+          type="submit"
+          class="w-full"
+          :disabled="saving"
+          >{{ saving ? 'Cadastrando…' : 'Cadastrar loja' }}</UiButton
+        ></UiCard
       >
     </form>
   </div>

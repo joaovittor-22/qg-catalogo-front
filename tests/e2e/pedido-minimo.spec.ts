@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { concluirCodigo, tokenDe } from './support'
 
 /**
  * O pedido mínimo é definido pela loja na tela Empresa e vale no checkout dela.
@@ -11,7 +12,7 @@ const PLATAFORMA_SENHA = process.env.E2E_PLATAFORMA_SENHA ?? ''
 
 test.skip(!API || !PLATAFORMA_EMAIL || !PLATAFORMA_SENHA, 'precisa do back local (E2E_API_URL)')
 
-const SENHA = 'senha12345'
+const SENHA = 'Senha-12345'
 
 async function chamar<T>(
   api: APIRequestContext,
@@ -43,15 +44,7 @@ test('lojista define o pedido mínimo na tela Empresa e o checkout respeita', as
   test.setTimeout(120_000)
   const id = `${Date.now().toString(36)}${test.info().project.name.slice(0, 3)}`
   const slug = `e2e-minimo-${id}`
-  const { token: plataforma } = await chamar<{ token: string }>(
-    request,
-    'POST',
-    '/api/auth/login',
-    {
-      email: PLATAFORMA_EMAIL,
-      senha: PLATAFORMA_SENHA,
-    },
-  )
+  const plataforma = await tokenDe(request, PLATAFORMA_EMAIL, PLATAFORMA_SENHA)
   await chamar(
     request,
     'POST',
@@ -65,10 +58,7 @@ test('lojista define o pedido mínimo na tela Empresa e o checkout respeita', as
     },
     plataforma,
   )
-  const { token } = await chamar<{ token: string }>(request, 'POST', '/api/auth/login', {
-    email: `${slug}@teste.local`,
-    senha: SENHA,
-  })
+  const token = await tokenDe(request, `${slug}@teste.local`, SENHA)
   await chamar(
     request,
     'PUT',
@@ -108,6 +98,7 @@ test('lojista define o pedido mínimo na tela Empresa e o checkout respeita', as
   await page.getByLabel('E-mail').fill(`${slug}@teste.local`)
   await page.getByLabel('Senha').fill(SENHA)
   await page.getByLabel('Senha').press('Enter')
+  await concluirCodigo(page)
   await expect(page).toHaveURL(/\/admin/)
   await abrir(page, '/admin/empresa')
   await page.getByRole('button', { name: 'Editar dados' }).click()

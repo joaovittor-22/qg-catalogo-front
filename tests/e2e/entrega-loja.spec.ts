@@ -58,14 +58,14 @@ async function entregador(api: APIRequestContext, loja: LojaPronta, usuario: str
     api,
     'POST',
     '/api/admin/entregadores',
-    { nome: `Moto ${usuario}`, username: usuario, senha: 'segredo123', ativo: true },
+    { nome: `Moto ${usuario}`, username: usuario, senha: 'Segredo-123', ativo: true },
     loja.token,
   )
   const termos = await chamar<{ versao: number }>(api, 'GET', '/api/legal/entregador')
   const { token } = await chamar<{ token: string }>(api, 'POST', '/api/entregador/auth/login', {
     empresa: loja.slug,
     identificador: usuario,
-    senha: 'segredo123',
+    senha: 'Segredo-123',
     termosVersao: termos.versao,
   })
   return token

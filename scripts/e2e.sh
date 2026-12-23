@@ -101,6 +101,7 @@ subir_ambiente_isolado() {
   export E2E_PLATAFORMA_EMAIL="plataforma@e2e.local"
   E2E_PLATAFORMA_SENHA="E2e-$(date +%s)-$RANDOM"
   export E2E_PLATAFORMA_SENHA
+  export E2E_CODIGO=246810 # segundo fator fixo: a API só aceita com e-mail simulado
   export E2E_API_URL="http://localhost:$api_porta"
   export E2E_BASE_URL="http://127.0.0.1:$web_porta"
 
@@ -112,7 +113,9 @@ subir_ambiente_isolado() {
       SPRING_PROFILES_ACTIVE=dev SERVER_PORT="$api_porta" \
       BOOTSTRAP_ADMIN_EMAIL="$E2E_PLATAFORMA_EMAIL" BOOTSTRAP_ADMIN_SENHA="$E2E_PLATAFORMA_SENHA" \
       BILLING_PROVEDOR=simulado GEOCODIFICACAO_ATIVA=false EMAIL_PROVEDOR=log \
-      LOGIN_LIMITE_POR_IP=1000 APP_CADASTRO_LIMITE_POR_IP=200 \
+      LOGIN_LIMITE_POR_IP=1000 PEDIDO_LIMITE_POR_IP=1000 APP_CADASTRO_LIMITE_POR_IP=200 \
+      APP_CADASTRO_LIMITE_POR_DIA=1000 LOGIN_CODIGO_DE_TESTE="$E2E_CODIGO" \
+      LOGIN_CODIGOS_POR_CONTA=100000 \
       IMAGENS_DIRETORIO="$TMP/imagens" COMPROVANTES_DIRETORIO="$TMP/comprovantes" \
       WEB_URL_BASE="$E2E_BASE_URL" CORS_ORIGENS="$E2E_BASE_URL" \
       exec java -jar "$jar"
@@ -140,8 +143,13 @@ def chamar(metodo, caminho, corpo=None, token=None):
     with urllib.request.urlopen(req) as r:
         texto = r.read().decode()
         return json.loads(texto) if texto else None
-token = chamar("POST", "/api/auth/login", {"email": os.environ["E2E_PLATAFORMA_EMAIL"],
-                                           "senha": os.environ["E2E_PLATAFORMA_SENHA"]})["token"]
+def entrar(email, senha):
+    r = chamar("POST", "/api/auth/login", {"email": email, "senha": senha})
+    if r["etapa"] == "INFORMAR_EMAIL":
+        chamar("POST", "/api/auth/codigo/email", {"desafio": r["desafio"], "email": email})
+    return chamar("POST", "/api/auth/codigo",
+                  {"desafio": r["desafio"], "codigo": os.environ["E2E_CODIGO"]})["token"]
+token = entrar(os.environ["E2E_PLATAFORMA_EMAIL"], os.environ["E2E_PLATAFORMA_SENHA"])
 catalogo = {"Mercearia": [("Arroz Tipo 1 5kg", 27.90), ("Feijão Carioca 1kg", 8.49)],
             "Bebidas": [("Água Mineral 1,5L", 3.50), ("Suco de Laranja 1L", 9.90)]}
 for ordem, (categoria, itens) in enumerate(catalogo.items()):
@@ -154,8 +162,8 @@ print("catálogo global: 4 produtos em 2 categorias")
 
 # A loja que tests/e2e/storefront.spec.ts abre em /loja (apelido NUXT_STOREFRONT_ALIAS).
 chamar("POST", "/api/plataforma/tenants", {"slug": "e2e-vitrine", "nome": "Mercado Vitrine",
-       "adminNome": "Vitrine", "adminEmail": "vitrine@e2e.local", "adminSenha": "senha12345"}, token)
-dono = chamar("POST", "/api/auth/login", {"email": "vitrine@e2e.local", "senha": "senha12345"})["token"]
+       "adminNome": "Vitrine", "adminEmail": "vitrine@e2e.local", "adminSenha": "Senha-12345"}, token)
+dono = entrar("vitrine@e2e.local", "Senha-12345")
 chamar("PUT", "/api/admin/empresa", {
     "nomeFantasia": "Mercado Vitrine", "whatsapp": "62999990000", "lojaAberta": True,
     "aceitaRetirada": True,

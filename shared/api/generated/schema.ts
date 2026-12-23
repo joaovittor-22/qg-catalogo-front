@@ -108,7 +108,7 @@ export interface paths {
             cookie?: never;
         };
         /** Canais usados para avisar o cliente (e-mail, WhatsApp ou os dois) */
-        get: operations["buscar_2"];
+        get: operations["buscar_1"];
         /**
          * Escolhe os canais
          * @description O cliente é avisado quando o pedido é confirmado, ajustado na conferência, sai para entrega, é concluído ou cancelado. O e-mail só vai a quem informou o endereço no pedido.
@@ -144,7 +144,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["buscar_3"];
+        get: operations["buscar_2"];
         put: operations["salvar_1"];
         post?: never;
         delete?: never;
@@ -276,6 +276,36 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/{slug}/pedidos/{numero}/conferencia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Itens para quem recebeu a lista conferir, sem login
+         * @description Aberta pelo link da mensagem do WhatsApp. Exige a chave de conferencia no
+         *     cabecalho `X-Conferencia-Token`; a do acompanhamento nao serve, nem o
+         *     contrario. Numero errado e chave errada respondem o mesmo **404**; pedido
+         *     ja enviado, concluido, cancelado ou expirado, **409**.
+         */
+        get: operations["conferencia"];
+        put?: never;
+        /**
+         * Devolve a conversa com o cliente, com o resultado da conferencia
+         * @description Nada e gravado no pedido: o cliente tambem ve o link na mensagem que
+         *     enviou, e nao pode mudar situacao, preco ou total da loja por ele. A
+         *     conferencia oficial continua no painel. Se o cliente mudou os itens
+         *     depois de a pagina abrir: **409**.
+         */
+        post: operations["concluirConferencia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plataforma/tenants": {
         parameters: {
             query?: never;
@@ -304,7 +334,7 @@ export interface paths {
          *         "nome": "Padaria do Bairro",
          *         "adminNome": "Admin Padaria",
          *         "adminEmail": "admin@padaria-do-bairro.com.br",
-         *         "adminSenha": "Exemplo@2026"
+         *         "adminSenha": "SUA_SENHA"
          *       }'
          *     ```
          */
@@ -633,6 +663,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/sair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Encerra a sessao deste token
+         * @description **204** sempre. As outras sessoes da pessoa continuam abertas.
+         */
+        post: operations["sair"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -643,23 +693,83 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Entra no painel e devolve o token
-         * @description Serve para os dois perfis de admin:
+         * Primeiro passo da entrada do admin: a senha
+         * @description Serve para o **admin da loja** (`ADMIN_LOJA`) e o **admin da plataforma**
+         *     (`ADMIN_PLATAFORMA`). A senha certa **nao abre a sessao**: devolve um
+         *     `desafio` e a `etapa` que falta.
          *
-         *     - **admin da loja** (`ADMIN_LOJA`): o token traz `tenantId` e
-         *       `tenantSlug`, e abre as rotas `/api/admin/**`. A loja sai do
-         *       proprio token, entao essas rotas nao levam o slug na URL.
-         *     - **admin da plataforma** (`ADMIN_PLATAFORMA`): abre as rotas
-         *       `/api/plataforma/**`, para manter o catalogo e criar lojas.
+         *     - `CODIGO`: um codigo de 6 numeros foi para o e-mail confirmado da conta.
+         *       Mande `desafio` e `codigo` em `/api/auth/codigo` para receber o token.
+         *     - `INFORMAR_EMAIL`: a conta ainda nao confirmou um e-mail. Informe um em
+         *       `/api/auth/codigo/email`; o codigo vai para ele.
+         *     - `SESSAO`: saida de emergencia ligada no servidor; o token vem em `sessao`.
          *
-         *     O token vale 8 horas. Para testar aqui, copie o campo `token`
-         *     da resposta, clique em **Authorize** e cole em `bearerAuth`.
-         *
-         *     ```bash
-         *     curl -X POST "$API/api/auth/login"   -H 'Content-Type: application/json'   -d '{"email":"admin@sualoja.com.br","senha":"SuaSenha"}'
-         *     ```
+         *     **401** senha errada; **429** tentativas demais desta rede; **503** envio de
+         *     e-mail fora do ar.
          */
         post: operations["login_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/codigo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Segundo passo: confere o codigo e devolve o token
+         * @description O codigo vale 15 minutos, 5 tentativas e uma vez so. O token vale 8 horas:
+         *     copie o campo `token`, clique em **Authorize** e cole em `bearerAuth`.
+         *     **422** para codigo errado, vencido ou ja usado (sem dizer qual).
+         */
+        post: operations["confirmarCodigo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/codigo/reenviar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Manda outro codigo
+         * @description **204** sempre. Ate 3 reenvios por entrada.
+         */
+        post: operations["reenviarCodigo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/codigo/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Primeiro acesso: informa o e-mail que recebe os codigos
+         * @description So na etapa `INFORMAR_EMAIL`. O e-mail fica valendo quando o codigo for confirmado.
+         */
+        post: operations["informarEmail"];
         delete?: never;
         options?: never;
         head?: never;
@@ -676,17 +786,41 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Cadastra a loja e o responsável, e já abre a sessão
-         * @description Cria a loja e o administrador dela a partir dos dados do próprio lojista.
-         *     Resposta igual à do login: o `token` abre as rotas `/api/admin/**`.
+         * Primeiro passo do cadastro: os dados da loja e do responsável
+         * @description Guarda os dados por 15 minutos e manda um código de 6 números para o e-mail
+         *     do responsável. **202** com o `desafio`; confirme em
+         *     `/api/auth/cadastro/confirmar`.
          *
-         *     A loja nasce no **plano grátis**, **fechada e sem produtos**.
+         *     A resposta é a mesma quando o e-mail ou o CNPJ já têm cadastro: nesse caso
+         *     quem recebe a explicação é só o dono do e-mail informado.
          *
          *     Erros: `422` para dado inválido (CNPJ, CPF, telefone, CEP, endereço do
-         *     cardápio), `409` para CNPJ ou e-mail que já têm cadastro e `429` quando a
-         *     mesma origem tenta demais em pouco tempo.
+         *     cardápio), `409` se os termos mudaram e `429` quando a mesma origem tenta
+         *     demais em pouco tempo.
          */
         post: operations["cadastrar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/cadastro/confirmar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Segundo passo: confirma o código, cria a loja e abre a sessão
+         * @description Resposta igual à do login confirmado: o `token` abre as rotas `/api/admin/**`.
+         *     A loja nasce no **plano grátis**, **fechada e sem produtos**.
+         *     **422** para código errado, vencido ou já usado.
+         */
+        post: operations["confirmar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -726,7 +860,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_1"];
+        get: operations["listar"];
         put?: never;
         post: operations["criar"];
         delete?: never;
@@ -898,7 +1032,7 @@ export interface paths {
          *
          *     A partir daqui o cliente ve o link de acompanhamento.
          */
-        post: operations["confirmar"];
+        post: operations["confirmar_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -912,7 +1046,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["produtos_1"];
+        get: operations["produtos"];
         put?: never;
         post: operations["importarProdutos"];
         delete?: never;
@@ -928,7 +1062,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["categorias_1"];
+        get: operations["categorias"];
         put?: never;
         post: operations["importarCategorias"];
         delete?: never;
@@ -944,7 +1078,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_3"];
+        get: operations["listar_1"];
         put?: never;
         post: operations["criar_1"];
         delete?: never;
@@ -1023,7 +1157,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_4"];
+        get: operations["listar_2"];
         put?: never;
         post: operations["criar_2"];
         delete?: never;
@@ -1115,7 +1249,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_5"];
+        get: operations["listar_3"];
         put?: never;
         post: operations["criar_3"];
         delete?: never;
@@ -1251,7 +1385,7 @@ export interface paths {
          *     curl -s "$API/api/public/{slug}/produtos?busca=arroz"   -H "Authorization: Bearer $TOKEN_SESSAO"
          *     ```
          */
-        get: operations["produtos"];
+        get: operations["produtos_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1395,22 +1529,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/public/{slug}/clientes/{telefone}/enderecos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["enderecos"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/public/{slug}/categorias": {
         parameters: {
             query?: never;
@@ -1418,7 +1536,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["categorias"];
+        get: operations["categorias_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1438,7 +1556,7 @@ export interface paths {
          * Lista o rastro de operações, do mais recente para o mais antigo
          * @description Filtre por loja, por usuário e/ou por ação (`CADASTRO_LOJISTA`, `LOJA_CRIADA`, `ASSINATURA_CONTRATADA`...). Cada linha traz o IP, o aparelho e a rota de onde a operação saiu.
          */
-        get: operations["listar"];
+        get: operations["listar_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1693,7 +1811,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_2"];
+        get: operations["listar_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1709,7 +1827,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["buscar_1"];
+        get: operations["buscar_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1968,6 +2086,7 @@ export interface components {
         ClienteRequest: {
             nome: string;
             telefone: string;
+            /** Format: email */
             email?: string;
         };
         CriarPedidoRequest: {
@@ -1978,6 +2097,7 @@ export interface components {
             trocoPara?: number;
             observacao?: string;
             itens: components["schemas"]["ItemRequest"][];
+            whatsappDestino?: string;
         };
         EnderecoRequest: {
             /** Format: int64 */
@@ -2196,6 +2316,7 @@ export interface components {
             nome: string;
             username?: string;
             cpf?: string;
+            /** Format: email */
             email?: string;
             telefone?: string;
             senha?: string;
@@ -2225,6 +2346,7 @@ export interface components {
             logoUrl?: string;
             whatsapp?: string;
             telefone?: string;
+            /** Format: email */
             email?: string;
             instagram?: string;
             cep?: string;
@@ -2351,6 +2473,7 @@ export interface components {
             method: string;
             payerName: string;
             payerDocument: string;
+            /** Format: email */
             email: string;
         };
         CobrancaResponse: {
@@ -2416,10 +2539,23 @@ export interface components {
             expiraEmMs?: number;
             sessaoId?: string;
         };
+        ConcluirConferenciaRequest: {
+            itens: components["schemas"]["ItemConferidoRequest"][];
+        };
+        ItemConferidoRequest: {
+            /** Format: int64 */
+            itemId: number;
+            situacao: string;
+            preco?: number;
+        };
+        ConcluirConferenciaResponse: {
+            whatsappUrl?: string;
+        };
         NovoTenantRequest: {
             slug: string;
             nome: string;
             adminNome: string;
+            /** Format: email */
             adminEmail: string;
             adminSenha: string;
         };
@@ -2557,8 +2693,16 @@ export interface components {
             email: string;
         };
         LoginRequest: {
+            /** Format: email */
             email: string;
             senha: string;
+        };
+        EtapaLoginResponse: {
+            etapa?: string;
+            desafio?: string;
+            /** Format: int64 */
+            validadeMs?: number;
+            sessao?: components["schemas"]["LoginResponse"];
         };
         LoginResponse: {
             token?: string;
@@ -2573,6 +2717,18 @@ export interface components {
             /** Format: int64 */
             tenantId?: number;
             tenantSlug?: string;
+        };
+        ConfirmarCodigoRequest: {
+            desafio: string;
+            codigo: string;
+        };
+        ReenviarCodigoRequest: {
+            desafio: string;
+        };
+        InformarEmailRequest: {
+            desafio: string;
+            /** Format: email */
+            email: string;
         };
         CadastroRequest: {
             nomeLoja: string;
@@ -2589,6 +2745,7 @@ export interface components {
             uf: string;
             nomeResponsavel: string;
             cpf: string;
+            /** Format: email */
             email: string;
             celular: string;
             senha: string;
@@ -2710,6 +2867,7 @@ export interface components {
         PagadorRequest: {
             nome: string;
             documento: string;
+            /** Format: email */
             email?: string;
         };
         StatusLojaRequest: {
@@ -2765,6 +2923,29 @@ export interface components {
             /** Format: date-time */
             rotaAtualizadaEm?: string;
         };
+        ConferenciaPublicaResponse: {
+            numero?: string;
+            loja?: string;
+            clienteNome?: string;
+            tipo?: string;
+            observacao?: string;
+            itens?: components["schemas"]["ItemParaConferir"][];
+        };
+        ItemParaConferir: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            produtoId?: number;
+            nome?: string;
+            /** Format: int32 */
+            qtd?: number;
+            adicionais?: string[];
+            observacao?: string;
+            preferenciaFalta?: string;
+            /** Format: int64 */
+            substitutoProdutoId?: number;
+            substitutoNome?: string;
+        };
         AcompanhamentoResponse: {
             numero?: string;
             status?: string;
@@ -2804,24 +2985,6 @@ export interface components {
             ativo?: boolean;
             chavePix?: string;
         };
-        Endereco: {
-            /** Format: int64 */
-            id?: number;
-            /** Format: int64 */
-            clienteId?: number;
-            apelido?: string;
-            cep?: string;
-            rua?: string;
-            numero?: string;
-            complemento?: string;
-            bairro?: string;
-            cidade?: string;
-            uf?: string;
-            referencia?: string;
-            latitude?: number;
-            longitude?: number;
-            padrao?: boolean;
-        };
         FootprintResponse: {
             /** Format: int64 */
             id?: number;
@@ -2838,7 +3001,7 @@ export interface components {
             metodoHttp?: string;
             caminho?: string;
             detalhes?: {
-                [key: string]: Record<string, never>;
+                [key: string]: unknown;
             };
         };
         ResumoResponse: {
@@ -3215,7 +3378,7 @@ export interface operations {
             };
         };
     };
-    buscar_2: {
+    buscar_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3285,7 +3448,7 @@ export interface operations {
             };
         };
     };
-    buscar_3: {
+    buscar_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -3489,6 +3652,60 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PedidoResponse"];
+                };
+            };
+        };
+    };
+    conferencia: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Conferencia-Token": string;
+            };
+            path: {
+                slug: string;
+                numero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConferenciaPublicaResponse"];
+                };
+            };
+        };
+    };
+    concluirConferencia: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Conferencia-Token": string;
+            };
+            path: {
+                slug: string;
+                numero: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConcluirConferenciaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ConcluirConferenciaResponse"];
                 };
             };
         };
@@ -4036,6 +4253,24 @@ export interface operations {
             };
         };
     };
+    sair: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     login_1: {
         parameters: {
             query?: never;
@@ -4055,8 +4290,76 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "*/*": components["schemas"]["EtapaLoginResponse"];
+                };
+            };
+        };
+    };
+    confirmarCodigo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmarCodigoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "*/*": components["schemas"]["LoginResponse"];
                 };
+            };
+        };
+    };
+    reenviarCodigo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReenviarCodigoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    informarEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InformarEmailRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -4070,6 +4373,30 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CadastroRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EtapaLoginResponse"];
+                };
+            };
+        };
+    };
+    confirmar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmarCodigoRequest"];
             };
         };
         responses: {
@@ -4108,7 +4435,7 @@ export interface operations {
             };
         };
     };
-    listar_1: {
+    listar: {
         parameters: {
             query?: {
                 filtro?: string;
@@ -4382,7 +4709,7 @@ export interface operations {
             };
         };
     };
-    confirmar: {
+    confirmar_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -4406,7 +4733,7 @@ export interface operations {
             };
         };
     };
-    produtos_1: {
+    produtos: {
         parameters: {
             query?: {
                 filtro?: string;
@@ -4452,7 +4779,7 @@ export interface operations {
             };
         };
     };
-    categorias_1: {
+    categorias: {
         parameters: {
             query?: {
                 filtro?: string;
@@ -4498,7 +4825,7 @@ export interface operations {
             };
         };
     };
-    listar_3: {
+    listar_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -4653,7 +4980,7 @@ export interface operations {
             };
         };
     };
-    listar_4: {
+    listar_2: {
         parameters: {
             query?: {
                 filtro?: string;
@@ -4793,7 +5120,7 @@ export interface operations {
             };
         };
     };
-    listar_5: {
+    listar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -4989,7 +5316,7 @@ export interface operations {
             };
         };
     };
-    produtos: {
+    produtos_1: {
         parameters: {
             query?: {
                 busca?: string;
@@ -5130,7 +5457,7 @@ export interface operations {
                 };
                 content: {
                     "*/*": {
-                        [key: string]: Record<string, never>;
+                        [key: string]: unknown;
                     };
                 };
             };
@@ -5180,30 +5507,7 @@ export interface operations {
             };
         };
     };
-    enderecos: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-                telefone: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Endereco"][];
-                };
-            };
-        };
-    };
-    categorias: {
+    categorias_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5225,12 +5529,12 @@ export interface operations {
             };
         };
     };
-    listar: {
+    listar_4: {
         parameters: {
             query?: {
                 tenantId?: number;
                 usuarioId?: number;
-                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO" | "LOJA_DESATIVADA" | "LOJA_ATIVADA" | "RENOVACAO_CONFIGURADA" | "RENOVACAO_GERADA";
+                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "SEGUNDO_FATOR_CONFIRMADO" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO" | "LOJA_DESATIVADA" | "LOJA_ATIVADA" | "RENOVACAO_CONFIGURADA" | "RENOVACAO_GERADA";
                 pagina?: number;
                 tamanho?: number;
             };
@@ -5522,7 +5826,7 @@ export interface operations {
             };
         };
     };
-    listar_2: {
+    listar_5: {
         parameters: {
             query?: {
                 status?: string;
@@ -5544,7 +5848,7 @@ export interface operations {
             };
         };
     };
-    buscar_1: {
+    buscar_3: {
         parameters: {
             query?: never;
             header?: never;
