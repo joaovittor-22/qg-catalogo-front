@@ -17,6 +17,7 @@ const form = reactive<ProductFormValue>({
   fotoUrl: props.product?.fotoUrl ?? '',
   ativo: props.product?.ativo ?? true,
   destaque: props.product?.destaque ?? false,
+  soReembolso: props.product?.soReembolso ?? false,
   adicionais:
     props.product?.adicionais?.map((item, index) => ({
       nome: item.nome ?? '',
@@ -140,6 +141,14 @@ function addExtra() {
         <label
           class="flex items-center justify-between rounded-xl bg-[var(--color-surface-muted)] p-3 font-bold"
           >Destacar no cardápio<UiSwitch v-model="form.destaque"
+        /></label>
+        <label
+          class="flex items-center justify-between gap-3 rounded-xl bg-[var(--color-surface-muted)] p-3 font-bold"
+          ><span
+            >Só reembolso se faltar<span class="block text-xs font-normal text-[var(--color-muted)]"
+              >O cliente não escolhe substituto nem similar</span
+            ></span
+          ><UiSwitch v-model="form.soReembolso"
         /></label>
       </UiCard>
       <UiButton type="submit" size="lg" class="w-full" :disabled="saving"

@@ -40,11 +40,20 @@ export const useCartStore = defineStore('cart', () => {
     hydrated.value = true
   }
 
+  function clearSubstitute(line: CartLine, preference: MissingPreference) {
+    line.missingPreference = preference
+    line.substituteProductId = undefined
+    line.substituteName = undefined
+  }
+
   function addItem(draft: CartDraft) {
     const lineId = createLineId(draft)
     const existing = lines.value.find((line) => line.lineId === lineId)
-    if (existing) existing.quantity += draft.quantity
-    else lines.value.push({ ...draft, lineId })
+    if (existing) {
+      existing.quantity += draft.quantity
+      existing.refundOnly = draft.refundOnly
+      if (draft.refundOnly) clearSubstitute(existing, 'reembolsar')
+    } else lines.value.push({ ...draft, lineId })
     persist()
   }
 
@@ -62,7 +71,7 @@ export const useCartStore = defineStore('cart', () => {
     substitute?: { id: number; name: string },
   ) {
     const line = lines.value.find((item) => item.lineId === lineId)
-    if (!line) return
+    if (!line || (line.refundOnly && preference !== 'reembolsar')) return
     line.missingPreference = preference
     line.substituteProductId = preference === 'substituir' ? substitute?.id : undefined
     line.substituteName = preference === 'substituir' ? substitute?.name : undefined
@@ -71,11 +80,9 @@ export const useCartStore = defineStore('cart', () => {
 
   function setAllPreferences(preference: MissingPreference) {
     for (const line of lines.value) {
-      line.missingPreference = preference
-      if (preference !== 'substituir') {
-        line.substituteProductId = undefined
-        line.substituteName = undefined
-      }
+      if (line.refundOnly) clearSubstitute(line, 'reembolsar')
+      else if (preference === 'substituir') line.missingPreference = preference
+      else clearSubstitute(line, preference)
     }
     persist()
   }

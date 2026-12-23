@@ -2297,6 +2297,7 @@ export interface components {
             ativo?: boolean;
             destaque?: boolean;
             adicionais?: components["schemas"]["AdicionalRequest"][];
+            soReembolso?: boolean;
         };
         AdicionalResponse: {
             /** Format: int64 */
@@ -2324,6 +2325,7 @@ export interface components {
             ativo?: boolean;
             destaque?: boolean;
             adicionais?: components["schemas"]["AdicionalResponse"][];
+            soReembolso?: boolean;
         };
         PreferenciasRequest: {
             email: boolean;

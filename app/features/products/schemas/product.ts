@@ -10,6 +10,7 @@ export const productSchema = z
     fotoUrl: z.union([z.url('Informe uma URL válida'), z.literal('')]).optional(),
     ativo: z.boolean(),
     destaque: z.boolean(),
+    soReembolso: z.boolean(),
     adicionais: z.array(
       z.object({
         nome: z.string().trim().min(1),

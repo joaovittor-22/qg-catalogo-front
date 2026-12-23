@@ -19,6 +19,8 @@ export interface CartLine {
   missingPreference: MissingPreference
   substituteProductId?: number
   substituteName?: string
+  /** A loja não troca este item: se faltar, só há reembolso. */
+  refundOnly?: boolean
 }
 
 export type CartDraft = Omit<CartLine, 'lineId'>

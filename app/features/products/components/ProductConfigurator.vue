@@ -49,6 +49,7 @@ function add(event?: MouseEvent) {
     })),
     note: note.value.trim(),
     missingPreference: 'reembolsar',
+    refundOnly: props.product.soReembolso,
   })
 }
 </script>
@@ -79,6 +80,13 @@ function add(event?: MouseEvent) {
       </p>
       <p class="mt-4 text-xl font-bold">
         <MoneyDisplay :value="product.precoEfetivo ?? product.preco ?? 0" />
+      </p>
+      <p
+        v-if="product.soReembolso"
+        class="mt-3 text-sm text-[var(--color-muted)]"
+        data-testid="so-reembolso"
+      >
+        Este item não tem substituto: se faltar, o valor é reembolsado.
       </p>
     </div>
     <fieldset v-if="product.adicionais?.length" class="border-t border-[var(--color-border)] py-5">

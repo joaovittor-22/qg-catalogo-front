@@ -33,7 +33,7 @@ function chooseSubstitute(substitute: Substitute) {
       <MoneyDisplay class="shrink-0 text-sm font-bold" :value="line.unitPrice * line.quantity" />
     </div>
     <label
-      v-if="substitutes.length"
+      v-if="!line.refundOnly && substitutes.length"
       class="choice-card"
       :data-selected="line.missingPreference === 'substituir'"
       ><input
@@ -50,14 +50,17 @@ function chooseSubstitute(substitute: Substitute) {
       ></label
     >
     <SubstitutePicker
-      v-if="substitutes.length && line.missingPreference === 'substituir'"
+      v-if="!line.refundOnly && substitutes.length && line.missingPreference === 'substituir'"
       :item-name="line.name"
       :options="substitutes"
       :selected-id="line.substituteProductId"
       @select="chooseSubstitute"
       @similar="choose('similar')"
     />
-    <label class="choice-card" :data-selected="line.missingPreference === 'similar'"
+    <label
+      v-if="!line.refundOnly"
+      class="choice-card"
+      :data-selected="line.missingPreference === 'similar'"
       ><input
         type="radio"
         :name="`missing-${line.lineId}`"
@@ -80,9 +83,11 @@ function chooseSubstitute(substitute: Substitute) {
         @change="choose('reembolsar')"
       /><span
         ><strong>Reembolsar este item</strong
-        ><span class="block text-xs text-[var(--color-muted)]"
-          >O valor será retirado do total final</span
-        ></span
+        ><span class="block text-xs text-[var(--color-muted)]">{{
+          line.refundOnly
+            ? 'Este item não tem substituto. O valor será retirado do total final'
+            : 'O valor será retirado do total final'
+        }}</span></span
       ></label
     >
   </article>

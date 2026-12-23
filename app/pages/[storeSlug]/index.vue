@@ -84,6 +84,7 @@ function quickAdd(product: Product) {
     additions: [],
     note: '',
     missingPreference: 'reembolsar',
+    refundOnly: product.soReembolso,
   })
 }
 function addToCart(draft: CartDraft) {
