@@ -5,6 +5,7 @@ import {
   DropletIcon,
   MilkIcon,
   PawPrintIcon,
+  PencilRulerIcon,
   ShapesIcon,
   ShoppingBasketIcon,
   SoupIcon,
@@ -22,6 +23,7 @@ describe('ícone da categoria', () => {
     ['PADARIA E MATINAIS', CroissantIcon],
     ['Mercearia', ShoppingBasketIcon],
     ['Pet Shop', PawPrintIcon],
+    ['Papelaria e Escritório', PencilRulerIcon],
   ])('%s, com ou sem acento e maiúscula', (name, icon) => {
     expect(categoryIcon(name).icon).toBe(icon)
   })
@@ -33,7 +35,7 @@ describe('ícone da categoria', () => {
 
   it('cada categoria do mercado tem um desenho só dela', () => {
     const names =
-      'Mercearia;Pizzas;Carnes e Peixes;Bebidas;Congelados;Doces e Sobremesas;Frios e Laticínios;Higiene e Perfumaria;Hortifrúti;Infantil;Limpeza;Massas e Molhos;Padaria e Matinais;Utilidades Domésticas;Óleos e Condimentos;Pet Shop'.split(
+      'Mercearia;Pizzas;Carnes e Peixes;Bebidas;Congelados;Doces e Sobremesas;Frios e Laticínios;Higiene e Perfumaria;Hortifrúti;Infantil;Limpeza;Massas e Molhos;Padaria e Matinais;Utilidades Domésticas;Óleos e Condimentos;Pet Shop;Papelaria e Escritório'.split(
         ';',
       )
     const icons = names.map((name) => categoryIcon(name).icon)

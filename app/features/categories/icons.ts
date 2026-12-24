@@ -17,6 +17,7 @@ import {
   IceCreamConeIcon,
   MilkIcon,
   PawPrintIcon,
+  PencilRulerIcon,
   PillIcon,
   PizzaIcon,
   SaladIcon,
@@ -44,6 +45,7 @@ const FALLBACK: CategoryIcon = { icon: ShapesIcon, color: '#155c3b' }
  */
 const ICONS: [RegExp, CategoryIcon][] = [
   [/\b(pet|racao|racoes|cachorros?|gatos?)\b/, { icon: PawPrintIcon, color: '#8a5a2b' }],
+  [/\b(papelaria|escritorio|escolar)\b/, { icon: PencilRulerIcon, color: '#4338ca' }],
   [/\b(infantil|bebes?|criancas?|kids)\b/, { icon: BabyIcon, color: '#2766a5' }],
   [/\b(ofertas?|promoc\w+|combos?)\b/, { icon: TagIcon, color: '#b42318' }],
   [/\b(pizzas?|esfihas?)\b/, { icon: PizzaIcon, color: '#c2410c' }],
