@@ -3,6 +3,7 @@ import { ChevronLeftIcon } from '@lucide/vue'
 import { measureOf } from '~/features/products/utils/measure'
 import type { CartDraft } from '~/features/cart/types'
 import { useCartStore } from '~/features/cart/stores/cart'
+import type { LocationQuery } from 'vue-router'
 import type { CatalogPayload, Product, StoreSection } from '~/features/storefront/types'
 import BannerCarousel from '~/features/banners/components/BannerCarousel.vue'
 import { bestDiscount, cartGoal, describeGoal } from '~/features/coupons/coupons'
@@ -20,6 +21,7 @@ import { formatNextOpening } from '~/utils/date'
 
 definePageMeta({ layout: 'storefront' })
 const route = useRoute()
+const router = useRouter()
 const slug = computed(() => String(route.params.storeSlug))
 const cart = useCartStore()
 // O banner de busca abre a loja com `?busca=`; o que a pessoa digita não vai para o endereço.
@@ -28,6 +30,8 @@ const linkedSearch = computed(() =>
 )
 const search = ref(linkedSearch.value)
 const debouncedSearch = ref(linkedSearch.value)
+/** A categoria ou seção de onde a pessoa começou a buscar. */
+const searchedFrom = ref<{ query: LocationQuery; title?: string }>()
 // No endereço, para o "voltar" do navegador sair da categoria e não da loja.
 const selectedCategoryId = computed(() => Number(route.query.categoria) || undefined)
 const selectedSectionId = computed(() =>
@@ -58,6 +62,20 @@ watch(debouncedSearch, (value) => {
   // A pessoa trocou a busca do banner: o endereço antigo não vale mais.
   if (linkedSearch.value && linkedSearch.value !== value)
     void navigateTo({ query: value ? { busca: value } : {} }, { replace: true })
+  // A busca é na loja inteira: a categoria ou seção aberta sai da seleção e volta quando a busca
+  // termina, apagando o texto ou pelo "voltar" do navegador.
+  else if (value && (selectedCategoryId.value || selectedSectionId.value)) {
+    searchedFrom.value = { query: route.query, title: listOrigin.value }
+    void navigateTo({ query: {} })
+  } else if (!value && searchedFrom.value) {
+    searchedFrom.value = undefined
+    router.back()
+  }
+})
+watch([selectedCategoryId, selectedSectionId], ([category, section]) => {
+  if (!category && !section) return
+  searchedFrom.value = undefined
+  clearSearch()
 })
 
 const query = computed(() => ({
@@ -87,12 +105,13 @@ const correctedSearch = computed(() =>
 const activeCategory = computed(() =>
   data.value?.categories.find((category) => category.id === selectedCategoryId.value),
 )
+const listOrigin = computed(() =>
+  selectedSectionId.value ? data.value?.sectionTitle : activeCategory.value?.nome,
+)
 const listTitle = computed(() => {
   if (debouncedSearch.value) return 'Resultados'
-  if (selectedSectionId.value) return data.value?.sectionTitle
-  return (
-    activeCategory.value?.nome ?? (data.value?.sections.length ? 'Início' : 'Todos os produtos')
-  )
+  if (selectedSectionId.value) return listOrigin.value
+  return listOrigin.value ?? (data.value?.sections.length ? 'Início' : 'Todos os produtos')
 })
 
 const heading = computed(() => {
@@ -152,8 +171,13 @@ function clearSearch() {
   debouncedSearch.value = ''
 }
 function selectCategory(id?: number) {
+  const from = searchedFrom.value?.query
+  // A mesma de onde a busca saiu: basta terminar a busca.
+  const same = from && !from.secao && !from.grupo && Number(from.categoria) === id
+  if (!same) searchedFrom.value = undefined
   clearSearch()
-  void navigateTo({ query: id === undefined ? {} : { categoria: id } })
+  if (!same)
+    void navigateTo({ query: id === undefined ? {} : { categoria: id } }, { replace: !!from })
 }
 function sectionLink(section: StoreSection) {
   return {
@@ -292,6 +316,15 @@ function addToCart(draft: CartDraft) {
           >
             <ChevronLeftIcon :size="16" aria-hidden="true" />{{ listTitle }}
           </NuxtLink>
+          <button
+            v-else-if="searchedFrom && debouncedSearch"
+            type="button"
+            class="group-back eyebrow"
+            @click="clearSearch"
+          >
+            <ChevronLeftIcon :size="16" aria-hidden="true" />Voltar para
+            {{ searchedFrom.title ?? 'a seção' }}
+          </button>
           <p v-else class="eyebrow">
             {{ listTitle }}
           </p>

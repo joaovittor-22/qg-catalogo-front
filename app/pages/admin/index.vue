@@ -2,6 +2,7 @@
 import {
   ArrowUpRightIcon,
   BadgePercentIcon,
+  CalendarDaysIcon,
   ClipboardListIcon,
   ImagesIcon,
   LayoutListIcon,
@@ -38,6 +39,12 @@ const allModules = [
     copy: 'Escolha as seções do cardápio, a ordem e os ícones.',
     icon: LayoutListIcon,
     to: '/admin/secoes',
+  },
+  {
+    title: 'Produtos sazonais',
+    copy: 'Defina quando panetones e ovos de Páscoa aparecem.',
+    icon: CalendarDaysIcon,
+    to: '/admin/sazonais',
   },
   {
     title: 'Banners',

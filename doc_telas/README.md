@@ -5,7 +5,7 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
 - [Cliente (cardápio e pedido)](#cliente) — 54 prints
-- [Site e admin da loja (lojista)](#admin) — 106 prints
+- [Site e admin da loja (lojista)](#admin) — 108 prints
 - [Super admin (plataforma)](#superadmin) — 28 prints
 - [App do entregador (Android)](#entregador) — 31 prints
 
@@ -235,7 +235,7 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 
 ## Site e admin da loja (lojista)
 
-Página inicial com os planos, entrada em dois passos (senha e código por e-mail, com limite de tentativas), recuperação de senha, cadastro do lojista (confirmado por código), termos e privacidade, pedidos (com os avisos enviados ao cliente), produtos, categorias, importação do catálogo, empresa (com os avisos ao cliente por e-mail e WhatsApp), entrega, entregadores, pagamentos do plano, painel do atendente (entrada com o código da empresa, sem plano e sem cadastro de atendentes), cadastro de atendentes, rastreio da entrega no pedido, o aviso do limite do plano grátis (25 pedidos confirmados por mês), a entrega no detalhe do pedido (devolução com motivo, marcar como entregue e liberar para outro entregador, com quem fez), o substituto também em falta, a confirmação pelo link da mensagem, o fuso horário da loja e a divulgação (página inicial, banners e cupons).
+Página inicial com os planos, entrada em dois passos (senha e código por e-mail, com limite de tentativas), recuperação de senha, cadastro do lojista (confirmado por código), termos e privacidade, pedidos (com os avisos enviados ao cliente), produtos, categorias, importação do catálogo, empresa (com os avisos ao cliente por e-mail e WhatsApp), entrega, entregadores, pagamentos do plano, painel do atendente (entrada com o código da empresa, sem plano e sem cadastro de atendentes), cadastro de atendentes, rastreio da entrega no pedido, o aviso do limite do plano grátis (25 pedidos confirmados por mês), a entrega no detalhe do pedido (devolução com motivo, marcar como entregue e liberar para outro entregador, com quem fez), o substituto também em falta, a confirmação pelo link da mensagem, o fuso horário da loja e a divulgação (página inicial, banners e cupons) e a época dos produtos sazonais.
 
 ### Site pagina inicial
 
@@ -660,6 +660,14 @@ Página inicial com os planos, entrada em dois passos (senha e código por e-mai
 ### Produto unidades de venda
 
 ![Produto unidades de venda](admin/106-produto-unidades-de-venda.png)
+
+### Produtos sazonais
+
+![Produtos sazonais](admin/107-produtos-sazonais.png)
+
+### Celular produtos sazonais
+
+![Celular produtos sazonais](admin/108-celular-produtos-sazonais.png)
 
 <a id="superadmin"></a>
 

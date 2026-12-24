@@ -161,10 +161,57 @@ test('a categoria abre separada por tipo; a lista inteira só no "Ver todos" ou 
   await expect(page.getByRole('heading', { level: 1, name: 'Todos os produtos' })).toBeVisible()
   await expect(produtos).toHaveCount(24)
 
-  // A busca é sempre uma lista, mesmo feita dentro da categoria.
+  // A busca é sempre uma lista, na loja inteira: a categoria aberta deixa de estar selecionada.
   await page.getByRole('link', { name: 'Voltar para Bebidas' }).click()
   await expect(tipo('Cervejas')).toBeVisible()
-  await page.getByPlaceholder('O que você procura hoje?').fill('refrigerante')
+  const chip = (nome: string) =>
+    page.getByRole('navigation', { name: 'Categorias' }).getByRole('button', { name: nome })
+  await expect(chip('Bebidas')).toHaveAttribute('aria-pressed', 'true')
+  const busca = page.getByPlaceholder('O que você procura hoje?')
+  await busca.fill('refrigerante')
   await expect(produtos).toHaveCount(12)
   await expect(tipo('Cervejas')).toHaveCount(0)
+  await expect(chip('Bebidas')).toHaveAttribute('aria-pressed', 'false')
+  await expect(chip('Todos')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).not.toHaveURL(/categoria=/)
+  await expect(busca).toBeFocused()
+
+  // Escolher uma categoria sai da busca.
+  await chip('Bebidas').click()
+  await expect(tipo('Cervejas')).toBeVisible()
+  await expect(busca).toHaveValue('')
+
+  // Apagar a busca, o "voltar" do navegador e o da tela devolvem a categoria.
+  const terminar = [
+    () => busca.fill(''),
+    () => page.goBack(),
+    () => page.getByRole('button', { name: 'Voltar para Bebidas' }).click(),
+  ]
+  for (const acao of terminar) {
+    await busca.fill('refrigerante')
+    await expect(chip('Todos')).toHaveAttribute('aria-pressed', 'true')
+    await expect(produtos).toHaveCount(12)
+    await acao()
+    await expect(chip('Bebidas')).toHaveAttribute('aria-pressed', 'true')
+    await expect(tipo('Cervejas')).toBeVisible()
+    await expect(busca).toHaveValue('')
+  }
+
+  // Outra categoria escolhida durante a busca vale no lugar dela.
+  await busca.fill('refrigerante')
+  await expect(chip('Todos')).toHaveAttribute('aria-pressed', 'true')
+  await chip('Mercearia').click()
+  await expect(chip('Mercearia')).toHaveAttribute('aria-pressed', 'true')
+  await expect(busca).toHaveValue('')
+  await page.goBack()
+  await expect(chip('Bebidas')).toHaveAttribute('aria-pressed', 'true')
+
+  // Dentro de um tipo, volta para o mesmo tipo.
+  await page.getByRole('link', { name: 'Ver todos: Cervejas' }).click()
+  await expect(page).toHaveURL(/grupo=cervejas/)
+  await busca.fill('refrigerante')
+  await expect(page).not.toHaveURL(/categoria=/)
+  await busca.fill('')
+  await expect(page.getByRole('heading', { level: 1, name: 'Cervejas' })).toBeVisible()
+  await expect(page).toHaveURL(/grupo=cervejas/)
 })

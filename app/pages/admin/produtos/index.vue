@@ -2,6 +2,7 @@
 import { measureOf, priceSuffix } from '~/features/products/utils/measure'
 import { DownloadIcon, PackageOpenIcon, PlusIcon, PowerIcon, Trash2Icon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
+import type { SeasonPeriod } from '~/features/seasonal/seasonal'
 type Product = components['schemas']['ProdutoResponse']
 type Preview = components['schemas']['PreviaRemocaoResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
@@ -28,6 +29,10 @@ const {
 } = await useFetch<Product[]>('/api/admin/produtos', {
   query: computed(() => (query.value ? { filtro: query.value } : {})),
 })
+const { data: seasons } = await useFetch<SeasonPeriod[]>('/api/admin/sazonais')
+/** Ativo, mas escondido do cliente até a época chegar. */
+const outOfSeason = (product: Product) =>
+  seasons.value?.some((season) => season.tipo === product.sazonal && !season.noAr) ?? false
 const visibleIds = computed(() =>
   (products.value ?? []).flatMap((item) => (item.id ? [item.id] : [])),
 )
@@ -158,7 +163,10 @@ async function remove() {
             }}</UiBadge
             ><UiBadge :tone="product.origem === 'PROPRIO' ? 'warning' : 'neutral'">{{
               product.origem === 'PROPRIO' ? 'Próprio' : 'Catálogo'
-            }}</UiBadge>
+            }}</UiBadge
+            ><UiBadge v-if="product.ativo && outOfSeason(product)" tone="warning"
+              >Fora de época</UiBadge
+            >
           </div>
         </div>
         <span class="whitespace-nowrap"

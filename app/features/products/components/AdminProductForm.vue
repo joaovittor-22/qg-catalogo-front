@@ -3,6 +3,7 @@ import { ImageIcon, PlusIcon, SaveIcon, Trash2Icon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 import { measureOf } from '../utils/measure'
 import SaleUnitFields from './SaleUnitFields.vue'
+import { SEASON_OPTIONS } from '../../seasonal/seasonal'
 import { productSchema, type ProductFormValue } from '../schemas/product'
 
 type Category = components['schemas']['CategoriaResponse']
@@ -20,6 +21,8 @@ const form = reactive<ProductFormValue>({
   ativo: props.product?.ativo ?? true,
   destaque: props.product?.destaque ?? false,
   soReembolso: props.product?.soReembolso ?? false,
+  // Produto novo sem escolha: a API marca pelo nome (panetone, ovo de Páscoa).
+  sazonal: props.product?.sazonal,
   unidadeVenda: props.product?.unidadeVenda ?? 'UNIDADE',
   passo: measureOf(props.product ?? {}).step,
   adicionais:
@@ -144,6 +147,20 @@ function addExtra() {
           :price="form.precoPromocional || form.preco"
           :error="issues.passo"
         />
+        <div>
+          <label class="block text-sm font-bold"
+            >Aparece no cardápio<UiSelect
+              v-model="form.sazonal"
+              class="mt-1"
+              :options="SEASON_OPTIONS"
+              placeholder="Decidir pelo nome do produto"
+          /></label>
+          <NuxtLink
+            to="/admin/sazonais"
+            class="mt-1 inline-block text-xs text-[var(--color-primary)] underline"
+            >Ver as datas de cada época</NuxtLink
+          >
+        </div>
         <label
           class="flex items-center justify-between rounded-xl bg-[var(--color-surface-muted)] p-3 font-bold"
           >Produto ativo<UiSwitch v-model="form.ativo"

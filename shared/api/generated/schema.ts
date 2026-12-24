@@ -109,6 +109,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/sazonais": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Em que epoca do ano a loja mostra panetone e ovo de Pascoa
+         * @description Loja que nunca mudou recebe o padrao: 01/12 a 15/01 e 01/03 a 15/04.
+         */
+        get: operations["listar_1"];
+        /**
+         * Troca o periodo dos tipos enviados
+         * @description Datas `MM-dd`, as duas incluidas, validas todo ano; `12-01` a `01-15` passa pela virada
+         *     do ano, e `01-01` a `12-31` mostra sempre. Fora do periodo o produto some do cardapio e
+         *     nao entra em pedido novo, mas continua ativo no painel.
+         */
+        put: operations["salvar_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/produtos/{id}": {
         parameters: {
             query?: never;
@@ -138,7 +164,7 @@ export interface paths {
          * Escolhe os canais
          * @description O cliente é avisado quando o pedido é confirmado, ajustado na conferência, sai para entrega, é concluído ou cancelado. O e-mail só vai a quem informou o endereço no pedido.
          */
-        put: operations["salvar_1"];
+        put: operations["salvar_2"];
         post?: never;
         delete?: never;
         options?: never;
@@ -170,7 +196,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["buscar_2"];
-        put: operations["salvar_2"];
+        put: operations["salvar_3"];
         post?: never;
         delete?: never;
         options?: never;
@@ -938,7 +964,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_1"];
+        get: operations["listar_2"];
         put?: never;
         post: operations["criar"];
         delete?: never;
@@ -1156,7 +1182,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_2"];
+        get: operations["listar_3"];
         put?: never;
         post: operations["criar_1"];
         delete?: never;
@@ -1235,7 +1261,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_3"];
+        get: operations["listar_4"];
         put?: never;
         /**
          * Cria um cupom
@@ -1256,7 +1282,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_4"];
+        get: operations["listar_5"];
         put?: never;
         post: operations["criar_3"];
         delete?: never;
@@ -1348,7 +1374,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_5"];
+        get: operations["listar_6"];
         put?: never;
         /**
          * Cria um banner, ainda sem imagem
@@ -1391,7 +1417,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_6"];
+        get: operations["listar_7"];
         put?: never;
         post: operations["criar_5"];
         delete?: never;
@@ -1537,7 +1563,7 @@ export interface paths {
          * Pagina inicial do cardapio em secoes
          * @description Oferta do dia (so com preco promocional cadastrado), epoca do ano (Natal,
          *     Pascoa, festa junina...) e uma secao por categoria, cada uma com ate 10
-         *     produtos, que mudam a cada dia. Traz tambem os banners da loja que estao no ar:
+         *     produtos: o mais vendido de cada tipo. Traz tambem os banners da loja que estao no ar:
          *     `carrossel` no topo ou antes de uma secao, e `capa` na propria secao. `icone` diz quais
          *     secoes entram nos atalhos do alto da pagina.
          *
@@ -1562,7 +1588,7 @@ export interface paths {
         /**
          * Lista os produtos do cardapio
          * @description Devolve apenas produtos **ativos** de categorias **ativas**,
-         *     agrupaveis por categoria no cliente.
+         *     agrupaveis por categoria no cliente. Em cada categoria, os mais vendidos vem primeiro.
          *
          *     Filtros opcionais:
          *     - `busca` — nome, marca, tipo ou categoria, do mais para o menos relevante.
@@ -1723,7 +1749,7 @@ export interface paths {
         /**
          * Os produtos de uma secao separados por tipo
          * @description "Bebidas" vem em cervejas, refrigerantes, sucos... Informe `categoriaId` ou `secao`, como
-         *     em `/produtos`. Cada grupo traz ate 10 produtos, que mudam a cada dia; a lista completa
+         *     em `/produtos`. Cada grupo traz os 10 mais vendidos; a lista completa
          *     vem de `/produtos?categoriaId=&grupo=`. O que nao tem tipo fica em `outros`, no fim.
          *
          *     Com menos de 25 produtos, ou todos do mesmo tipo, a resposta e uma lista vazia: use `/produtos`.
@@ -1780,7 +1806,7 @@ export interface paths {
          * Lista o rastro de operações, do mais recente para o mais antigo
          * @description Filtre por loja, por usuário e/ou por ação (`CADASTRO_LOJISTA`, `LOJA_CRIADA`, `ASSINATURA_CONTRATADA`...). Cada linha traz o IP, o aparelho e a rota de onde a operação saiu.
          */
-        get: operations["listar_7"];
+        get: operations["listar_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2055,7 +2081,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_8"];
+        get: operations["listar_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2535,6 +2561,26 @@ export interface components {
             icone?: boolean;
             iconeUrl?: string;
         };
+        PeriodoRequest: {
+            /** @enum {string} */
+            tipo: "ANO_TODO" | "PANETONE" | "OVO_DE_PASCOA";
+            inicio: string;
+            fim: string;
+        };
+        PeriodosRequest: {
+            periodos: components["schemas"]["PeriodoRequest"][];
+        };
+        PeriodoResponse: {
+            /** @enum {string} */
+            tipo?: "ANO_TODO" | "PANETONE" | "OVO_DE_PASCOA";
+            inicio?: string;
+            fim?: string;
+            inicioPadrao?: string;
+            fimPadrao?: string;
+            noAr?: boolean;
+            /** Format: int64 */
+            produtos?: number;
+        };
         AdicionalRequest: {
             nome: string;
             preco: number;
@@ -2557,6 +2603,8 @@ export interface components {
             unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
             /** Format: int32 */
             passo?: number;
+            /** @enum {string} */
+            sazonal?: "ANO_TODO" | "PANETONE" | "OVO_DE_PASCOA";
         };
         AdicionalResponse: {
             /** Format: int64 */
@@ -2589,6 +2637,8 @@ export interface components {
             unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
             /** Format: int32 */
             passo?: number;
+            /** @enum {string} */
+            sazonal?: "ANO_TODO" | "PANETONE" | "OVO_DE_PASCOA";
         };
         PreferenciasRequest: {
             email: boolean;
@@ -3779,6 +3829,50 @@ export interface operations {
             };
         };
     };
+    listar_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PeriodoResponse"][];
+                };
+            };
+        };
+    };
+    salvar_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodosRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PeriodoResponse"][];
+                };
+            };
+        };
+    };
     buscar: {
         parameters: {
             query?: never;
@@ -3847,7 +3941,7 @@ export interface operations {
             };
         };
     };
-    salvar_1: {
+    salvar_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -3917,7 +4011,7 @@ export interface operations {
             };
         };
     };
-    salvar_2: {
+    salvar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -5027,7 +5121,7 @@ export interface operations {
             };
         };
     };
-    listar_1: {
+    listar_2: {
         parameters: {
             query?: {
                 filtro?: string;
@@ -5417,7 +5511,7 @@ export interface operations {
             };
         };
     };
-    listar_2: {
+    listar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -5572,7 +5666,7 @@ export interface operations {
             };
         };
     };
-    listar_3: {
+    listar_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -5616,7 +5710,7 @@ export interface operations {
             };
         };
     };
-    listar_4: {
+    listar_5: {
         parameters: {
             query?: {
                 filtro?: string;
@@ -5756,7 +5850,7 @@ export interface operations {
             };
         };
     };
-    listar_5: {
+    listar_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -5829,7 +5923,7 @@ export interface operations {
             };
         };
     };
-    listar_6: {
+    listar_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -6315,7 +6409,7 @@ export interface operations {
             };
         };
     };
-    listar_7: {
+    listar_8: {
         parameters: {
             query?: {
                 tenantId?: number;
@@ -6632,7 +6726,7 @@ export interface operations {
             };
         };
     };
-    listar_8: {
+    listar_9: {
         parameters: {
             query?: {
                 status?: string;
