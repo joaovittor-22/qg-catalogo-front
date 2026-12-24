@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { LayoutGridIcon } from '@lucide/vue'
 import type { Category } from '../../storefront/types'
+import { categoryIcon } from '../icons'
 
 const props = defineProps<{
   categories: Category[]
@@ -8,6 +10,9 @@ const props = defineProps<{
 }>()
 defineEmits<{ select: [id?: number] }>()
 const rail = useTemplateRef<HTMLElement>('rail')
+const chips = computed(() =>
+  props.categories.map((category) => ({ category, ...categoryIcon(category.nome) })),
+)
 
 watch(
   () => props.activeId,
@@ -31,17 +36,19 @@ watch(
       :aria-pressed="activeId === undefined"
       @click="$emit('select', undefined)"
     >
-      Todos
+      <span class="pill-icon"><LayoutGridIcon :size="16" aria-hidden="true" /></span>Todos
     </button>
     <button
-      v-for="category in categories"
+      v-for="{ category, icon, color } in chips"
       :key="category.id"
       class="category-pill"
       :data-active="activeId === category.id"
       :aria-pressed="activeId === category.id"
       @click="$emit('select', category.id)"
     >
-      {{ category.nome }}
+      <span class="pill-icon" :style="{ '--pill-icon': color }"
+        ><component :is="icon" :size="16" aria-hidden="true" /></span
+      >{{ category.nome }}
     </button>
   </nav>
 </template>
@@ -61,13 +68,16 @@ watch(
   display: none;
 }
 .category-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   min-height: 2.75rem;
   flex: none;
   scroll-snap-align: start;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface);
-  padding-inline: var(--space-4);
+  padding-inline: 0.4rem var(--space-4);
   font-size: var(--text-sm);
   font-weight: 750;
   transition:
@@ -84,5 +94,19 @@ watch(
   background: var(--color-primary);
   box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
+}
+.pill-icon {
+  display: grid;
+  width: 2rem;
+  aspect-ratio: 1;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-full);
+  color: var(--pill-icon, var(--color-primary));
+  background: color-mix(in srgb, var(--pill-icon, var(--color-primary)), white 86%);
+}
+.category-pill[data-active='true'] .pill-icon {
+  color: var(--color-primary-foreground);
+  background: rgb(255 255 255 / 0.18);
 }
 </style>

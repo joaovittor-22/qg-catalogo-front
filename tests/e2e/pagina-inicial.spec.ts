@@ -84,6 +84,10 @@ test('a página inicial tem seções e as listas carregam por partes', async ({ 
     'aria-pressed',
     'true',
   )
+  // Cada chip de categoria tem o seu desenho, "Todos" também.
+  const chips = page.getByRole('navigation', { name: 'Categorias' }).getByRole('button')
+  await expect(chips.filter({ hasText: 'Hortifrúti' })).toBeVisible()
+  await expect(chips.filter({ has: page.locator('svg') })).toHaveCount(await chips.count())
   await page.goBack()
   await expect(secao('Feira')).toBeVisible()
 
