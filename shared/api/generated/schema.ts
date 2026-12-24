@@ -117,8 +117,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Em que epoca do ano a loja mostra panetone e ovo de Pascoa
-         * @description Loja que nunca mudou recebe o padrao: 01/12 a 15/01 e 01/03 a 15/04.
+         * Em que epoca do ano a loja mostra panetone, chester inteiro e ovo de Pascoa
+         * @description Loja que nunca mudou recebe o padrao: 01/12 a 15/01 e, no ovo, 01/03 a 15/04.
          */
         get: operations["listar_1"];
         /**
@@ -2563,7 +2563,7 @@ export interface components {
         };
         PeriodoRequest: {
             /** @enum {string} */
-            tipo: "ANO_TODO" | "PANETONE" | "OVO_DE_PASCOA";
+            tipo: "ANO_TODO" | "PANETONE" | "CHESTER" | "OVO_DE_PASCOA";
             inicio: string;
             fim: string;
         };
@@ -2572,7 +2572,7 @@ export interface components {
         };
         PeriodoResponse: {
             /** @enum {string} */
-            tipo?: "ANO_TODO" | "PANETONE" | "OVO_DE_PASCOA";
+            tipo?: "ANO_TODO" | "PANETONE" | "CHESTER" | "OVO_DE_PASCOA";
             inicio?: string;
             fim?: string;
             inicioPadrao?: string;
@@ -2604,7 +2604,7 @@ export interface components {
             /** Format: int32 */
             passo?: number;
             /** @enum {string} */
-            sazonal?: "ANO_TODO" | "PANETONE" | "OVO_DE_PASCOA";
+            sazonal?: "ANO_TODO" | "PANETONE" | "CHESTER" | "OVO_DE_PASCOA";
         };
         AdicionalResponse: {
             /** Format: int64 */
@@ -2638,7 +2638,7 @@ export interface components {
             /** Format: int32 */
             passo?: number;
             /** @enum {string} */
-            sazonal?: "ANO_TODO" | "PANETONE" | "OVO_DE_PASCOA";
+            sazonal?: "ANO_TODO" | "PANETONE" | "CHESTER" | "OVO_DE_PASCOA";
         };
         PreferenciasRequest: {
             email: boolean;

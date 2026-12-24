@@ -42,7 +42,7 @@ const allModules = [
   },
   {
     title: 'Produtos sazonais',
-    copy: 'Defina quando panetones e ovos de Páscoa aparecem.',
+    copy: 'Defina quando panetones, chester e ovos de Páscoa aparecem.',
     icon: CalendarDaysIcon,
     to: '/admin/sazonais',
   },

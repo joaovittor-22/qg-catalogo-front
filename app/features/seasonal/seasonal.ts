@@ -13,12 +13,14 @@ export interface EditablePeriod {
 export const SEASON_OPTIONS: Array<{ label: string; value: Season }> = [
   { label: 'O ano todo', value: 'ANO_TODO' },
   { label: 'Época de panetone', value: 'PANETONE' },
+  { label: 'Época de chester inteiro', value: 'CHESTER' },
   { label: 'Época de ovo de Páscoa', value: 'OVO_DE_PASCOA' },
 ]
 
 export const SEASON_TITLES: Record<Season, string> = {
   ANO_TODO: 'O ano todo',
   PANETONE: 'Panetones e chocotones',
+  CHESTER: 'Chester inteiro',
   OVO_DE_PASCOA: 'Ovos de Páscoa',
 }
 
