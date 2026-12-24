@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ChevronLeftIcon } from '@lucide/vue'
-import { measureOf } from '~/features/products/utils/measure'
 import type { CartDraft } from '~/features/cart/types'
 import { useCartStore } from '~/features/cart/stores/cart'
+import { draftOf } from '~/features/cart/utils/cart'
 import type { LocationQuery } from 'vue-router'
 import type { CatalogPayload, Product, StoreSection } from '~/features/storefront/types'
 import BannerCarousel from '~/features/banners/components/BannerCarousel.vue'
@@ -14,6 +14,7 @@ import CategoryRail from '~/features/categories/components/CategoryRail.vue'
 import ProductCard from '~/features/products/components/ProductCard.vue'
 import ProductShelf from '~/features/products/components/ProductShelf.vue'
 import ProductConfigurator from '~/features/products/components/ProductConfigurator.vue'
+import ListInvite from '~/features/shopping-list/components/ListInvite.vue'
 import PriceHintPopover from '~/features/storefront/components/PriceHintPopover.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import StoreHeader from '~/features/storefront/components/StoreHeader.vue'
@@ -225,18 +226,7 @@ function openProduct(product: Product) {
 }
 function quickAdd(product: Product) {
   if (product.id === undefined) return
-  addToCart({
-    productId: product.id,
-    name: product.nome ?? 'Produto',
-    imageUrl: product.fotoUrl,
-    unitPrice: product.precoEfetivo ?? product.preco ?? 0,
-    measure: measureOf(product),
-    quantity: 1,
-    additions: [],
-    note: '',
-    missingPreference: 'reembolsar',
-    refundOnly: product.soReembolso,
-  })
+  addToCart(draftOf(product))
 }
 function addToCart(draft: CartDraft) {
   cart.addItem(draft)
@@ -298,6 +288,7 @@ function addToCart(draft: CartDraft) {
       />
     </div>
     <SectionIcons v-if="icons.length" class="pt-4" :sections="icons" :link="sectionLink" />
+    <ListInvite v-if="data.buildsList" class="mt-5" :to="`/${slug}/lista`" />
     <BannerCarousel
       v-if="data.banners.length"
       class="mt-5"

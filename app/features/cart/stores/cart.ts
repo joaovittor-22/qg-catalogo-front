@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { CartDraft, CartLine, MissingPreference } from '../types'
+import type { CartDraft, CartLine, JoinMode, MissingPreference } from '../types'
 import { isFractional } from '../../products/utils/measure'
 import { cartStorageKey, cartTotal, createLineId } from '../utils/cart'
 
@@ -53,7 +53,7 @@ export const useCartStore = defineStore('cart', () => {
     line.substituteName = undefined
   }
 
-  function addItem(draft: CartDraft) {
+  function merge(draft: CartDraft) {
     const lineId = createLineId(draft)
     const existing = lines.value.find((line) => line.lineId === lineId)
     if (existing) {
@@ -67,6 +67,17 @@ export const useCartStore = defineStore('cart', () => {
       existing.refundOnly = draft.refundOnly
       if (draft.refundOnly) clearSubstitute(existing, 'reembolsar')
     } else lines.value.push({ ...draft, lineId })
+  }
+
+  function addItem(draft: CartDraft) {
+    merge(draft)
+    persist()
+  }
+
+  /** Uma lista inteira de uma vez: grava só no fim. */
+  function addItems(drafts: CartDraft[], mode: JoinMode = 'adicionar') {
+    if (mode === 'substituir') lines.value = []
+    drafts.forEach(merge)
     persist()
   }
 
@@ -117,6 +128,7 @@ export const useCartStore = defineStore('cart', () => {
     subtotal,
     setTenant,
     addItem,
+    addItems,
     setQuantity,
     setPreference,
     setAllPreferences,

@@ -4,6 +4,7 @@ import {
   orderUpstreamError,
   resolveOrderToken,
 } from '~~/server/utils/order-access'
+import { readOrderHistory, rememberOrder } from '~~/server/utils/order-history'
 import { publicFetch } from '~~/server/utils/upstream'
 
 /** Edita o pedido enquanto a loja não confirmou. Depois disso a API responde 409. */
@@ -14,12 +15,16 @@ export default defineEventHandler(async (event) => {
   const token = resolveOrderToken(event, slug, orderNumber)
   const body = await readBody<components['schemas']['CriarPedidoRequest']>(event)
   try {
-    return await publicFetch<components['schemas']['PedidoResponse']>(
+    const order = await publicFetch<components['schemas']['PedidoResponse']>(
       event,
       slug,
       `/pedidos/${encodeURIComponent(orderNumber)}`,
       { method: 'PUT', body, headers: { 'X-Pedido-Token': token } },
     )
+    // Quem edita pelo link, em outro aparelho, não ganha o pedido no histórico dele.
+    if (readOrderHistory(event).some((old) => old.number === orderNumber))
+      rememberOrder(event, slug, order)
+    return order
   } catch (error) {
     return orderUpstreamError(error)
   }

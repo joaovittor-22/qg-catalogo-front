@@ -1,8 +1,25 @@
 import type { CartDraft, CartLine } from '../types'
-import { measuredTotal } from '../../products/utils/measure'
+import type { Product } from '../../storefront/types'
+import { measuredTotal, measureOf } from '../../products/utils/measure'
 
 export function cartStorageKey(storeSlug: string): string {
   return `cart:${storeSlug.trim().toLowerCase()}`
+}
+
+/** O produto direto no carrinho, sem passar pela tela dele. */
+export function draftOf(product: Product, quantity = 1): CartDraft {
+  return {
+    productId: product.id ?? 0,
+    name: product.nome ?? 'Produto',
+    imageUrl: product.fotoUrl,
+    unitPrice: product.precoEfetivo ?? product.preco ?? 0,
+    measure: measureOf(product),
+    quantity,
+    additions: [],
+    note: '',
+    missingPreference: 'reembolsar',
+    refundOnly: product.soReembolso,
+  }
 }
 
 export function createLineId(item: CartDraft): string {

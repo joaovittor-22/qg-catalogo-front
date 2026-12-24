@@ -30,3 +30,6 @@ export interface CartLine {
 }
 
 export type CartDraft = Omit<CartLine, 'lineId'>
+
+/** Uma lista inteira chegando: soma ao que já está na sacola ou toma o lugar. */
+export type JoinMode = 'adicionar' | 'substituir'

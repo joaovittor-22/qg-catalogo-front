@@ -23,7 +23,9 @@ const open = defineModel<boolean>('open', { default: false })
       <DialogContent
         class="fixed left-1/2 top-1/2 z-[var(--z-modal)] w-[min(92vw,30rem)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-xl)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-lg)]"
       >
-        <DialogTitle class="font-[var(--font-display)] text-xl font-bold">{{ title }}</DialogTitle>
+        <DialogTitle class="pr-9 font-[var(--font-display)] text-xl font-bold">{{
+          title
+        }}</DialogTitle>
         <DialogDescription v-if="description" class="mt-2 text-sm text-[var(--color-muted)]">{{
           description
         }}</DialogDescription>

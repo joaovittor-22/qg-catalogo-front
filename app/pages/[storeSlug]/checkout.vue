@@ -30,6 +30,7 @@ import {
 import { usePendingOrder } from '~/features/orders/composables/usePendingOrder'
 import type { CatalogPayload, Substitute } from '~/features/storefront/types'
 import { formatPhone, onlyDigits, phoneToE164Digits } from '~/utils/phone'
+import { mapPool } from '~/utils/pool'
 import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
 import CartSummary from '~/features/coupons/CartSummary.vue'
 import ReferenceStoreNotice from '~/features/storefront/components/ReferenceStoreNotice.vue'
@@ -183,14 +184,18 @@ const continueCheckout = handleSubmit(
     loadingSubstitutes.value = true
     substituteLoadError.value = ''
     try {
-      const entries = await Promise.all(
-        cart.lines.map(async (line) => {
-          const options = await $fetch<Substitute[]>(
-            `/api/storefront/${encodeURIComponent(slug)}/products/${line.productId}/substitutes`,
-          )
-          return [line.productId, options] as const
-        }),
-      )
+      let failures = 0
+      const entries = await mapPool(cart.lines, 6, async (line) => {
+        const options = await $fetch<Substitute[]>(
+          `/api/storefront/${encodeURIComponent(slug)}/products/${line.productId}/substitutes`,
+        ).catch(() => {
+          failures += 1
+          return []
+        })
+        return [line.productId, options] as const
+      })
+      // Um item sem opções ainda aceita "similar" ou "retirar"; sem nenhum, é a loja que não respondeu.
+      if (failures && failures === cart.lines.length) throw new Error('Sem substitutos')
       substitutes.value = Object.fromEntries(entries)
       step.value = 2
       window.history.pushState({ ...window.history.state, checkoutStep: 2 }, '')

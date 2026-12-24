@@ -83,7 +83,8 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null \
             || { echo "::error::VPS_SSH_KEY nao e uma chave privada valida"; exit 1; }
-          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          # Só uma chave: sem -t são 5 conexões sem login, e o fail2ban da VPS bloqueia o runner na terceira.
+          ssh-keyscan -t ed25519 -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
       - name: Enviar o build para a VPS
         env:

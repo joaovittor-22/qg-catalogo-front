@@ -4,7 +4,7 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
-- [Cliente (cardápio e pedido)](#cliente) — 54 prints
+- [Cliente (cardápio e pedido)](#cliente) — 64 prints
 - [Site e admin da loja (lojista)](#admin) — 108 prints
 - [Super admin (plataforma)](#superadmin) — 28 prints
 - [App do entregador (Android)](#entregador) — 31 prints
@@ -230,6 +230,46 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 ### Cardapio tipo aberto
 
 ![Cardapio tipo aberto](cliente/54-cardapio-tipo-aberto.png)
+
+### Cardapio convite da lista
+
+![Cardapio convite da lista](cliente/55-cardapio-convite-da-lista.png)
+
+### Montar lista
+
+![Montar lista](cliente/56-montar-lista.png)
+
+### Lista no carrinho
+
+![Lista no carrinho](cliente/57-lista-no-carrinho.png)
+
+### Lista juntar ou trocar
+
+![Lista juntar ou trocar](cliente/58-lista-juntar-ou-trocar.png)
+
+### Salvar lista
+
+![Salvar lista](cliente/59-salvar-lista.png)
+
+### Listas salvas
+
+![Listas salvas](cliente/60-listas-salvas.png)
+
+### Importar lista
+
+![Importar lista](cliente/61-importar-lista.png)
+
+### Escolher marcas
+
+![Escolher marcas](cliente/62-escolher-marcas.png)
+
+### Marca digitada errado
+
+![Marca digitada errado](cliente/63-marca-digitada-errado.png)
+
+### Marcas no formulario
+
+![Marcas no formulario](cliente/64-marcas-no-formulario.png)
 
 <a id="admin"></a>
 

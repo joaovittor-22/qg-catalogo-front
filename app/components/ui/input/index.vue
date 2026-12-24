@@ -10,10 +10,19 @@ const props = withDefaults(
     type?: string
     placeholder?: string
     disabled?: boolean
+    maxlength?: number | string
     class?: string
     mask?: 'phone' | 'cep' | 'currency' | 'document' | 'cpf' | 'cnpj' | 'card' | 'expiry'
   }>(),
-  { id: undefined, type: 'text', placeholder: '', disabled: false, class: '', mask: undefined },
+  {
+    id: undefined,
+    type: 'text',
+    placeholder: '',
+    disabled: false,
+    maxlength: undefined,
+    class: '',
+    mask: undefined,
+  },
 )
 
 const inputType = computed(() => (props.mask ? 'text' : props.type))
@@ -71,6 +80,7 @@ function update(event: Event) {
     :inputmode="mask === 'currency' ? 'decimal' : mask ? 'numeric' : undefined"
     :placeholder="placeholder"
     :disabled="disabled"
+    :maxlength="maxlength"
     :class="
       cn(
         'min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-base leading-normal placeholder:text-[var(--color-muted)] disabled:opacity-50',

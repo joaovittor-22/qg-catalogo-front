@@ -1,5 +1,6 @@
 import type { components } from '~~/shared/api/generated/schema'
 import { rememberOrderAccess } from '~~/server/utils/order-access'
+import { rememberOrder } from '~~/server/utils/order-history'
 import { FetchError } from 'ofetch'
 import { businessMessage, publicFetch } from '~~/server/utils/upstream'
 
@@ -25,5 +26,6 @@ export default defineEventHandler(async (event) => {
   }
   if (order.numero && order.acompanhamentoToken)
     rememberOrderAccess(event, slug, order.numero, order.acompanhamentoToken)
+  rememberOrder(event, slug, order)
   return order
 })

@@ -68,6 +68,7 @@ export default defineEventHandler(async (event) => {
     sections,
     groups,
     groupTitle: allGroups.find((group) => group.id === filter.groupId)?.titulo,
+    buildsList: home && !!showcase?.montaLista,
     banners: home ? (showcase?.carrossel ?? []) : [],
     ...page,
     search: filter.search,

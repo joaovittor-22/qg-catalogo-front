@@ -389,6 +389,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/{slug}/lista": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Monta uma lista de compras com os produtos da loja
+         * @description Recebe quanto tempo a compra precisa durar, quantas pessoas, o foco, o que priorizar e
+         *     as categorias, e devolve produtos com quantidade para por no carrinho. Nada e gravado.
+         *
+         *     As regras ficam em `busca/lista-de-compras.txt`. Com `orcamento`, o total nunca passa dele:
+         *     troca pelos mais baratos e, se ainda nao couber, tira o que e menos essencial e conta
+         *     em `ficouDeFora`. So ofereca quando `/vitrine` disser `montaLista`.
+         */
+        post: operations["montarLista"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plataforma/tenants": {
         parameters: {
             query?: never;
@@ -1599,6 +1624,8 @@ export interface paths {
          *       (`oferta-do-dia`, `natal`); vazio quando ela nao esta no ar hoje
          *     - `grupo` — so um tipo de produto (`cervejas`), dos que `/grupos` devolve para a
          *       mesma `categoriaId` ou `secao`; vazio quando ele nao existe
+         *     - `ids` — so estes produtos, ate 200, para conferir preco e venda de uma lista salva;
+         *       o que saiu da loja nao vem, e os outros filtros sao ignorados
          *     - `limite` (1 a 100) e `pular` — so uma parte da lista. O total vem sempre
          *       no cabecalho `X-Total-Produtos`
          *
@@ -1685,6 +1712,28 @@ export interface paths {
          *     some assim que a entrega e concluida.
          */
         get: operations["acompanhamento"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/{slug}/marcas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Marcas para preferir no montador de lista
+         * @description Ate 40 marcas da loja, das que podem entrar numa lista. Sem `busca`, as que tem mais produtos.
+         *     Se nenhuma tem o que foi digitado, vem as mais parecidas na escrita ou no som, com `parecidas`
+         *     verdadeiro: "neslte" traz Nestle, para a pessoa confirmar.
+         */
+        get: operations["marcas"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2953,6 +3002,36 @@ export interface components {
         ConcluirConferenciaResponse: {
             whatsappUrl?: string;
         };
+        MontarListaRequest: {
+            /** Format: int32 */
+            dias: number;
+            /** Format: int32 */
+            pessoas: number;
+            /** @enum {string} */
+            foco: "EQUILIBRADO" | "SAUDAVEL" | "GULOSEIMAS" | "PRATICO";
+            /** @enum {string} */
+            prioridade: "EQUILIBRIO" | "PRECO_BAIXO" | "MARCAS_CONHECIDAS" | "QUALIDADE";
+            partes: ("FRUTAS_E_VERDURAS" | "CARNES_E_OVOS" | "BASICOS" | "MASSAS_E_MOLHOS" | "LATICINIOS_E_FRIOS" | "CAFE_DA_MANHA" | "CONGELADOS_E_PRONTOS" | "DOCES_E_LANCHES" | "BEBIDAS" | "LIMPEZA" | "HIGIENE")[];
+            marcas?: string[];
+            orcamento?: number;
+            conhecidos?: number[];
+        };
+        ItemDaListaResponse: {
+            produto?: components["schemas"]["ProdutoResponse"];
+            /** Format: int32 */
+            quantidade?: number;
+            /** Format: int32 */
+            duraDias?: number;
+        };
+        ListaMontadaResponse: {
+            total?: number;
+            itens?: components["schemas"]["ItemDaListaResponse"][];
+            ficouDeFora?: string[];
+            talvezTenha?: string[];
+            /** Format: int32 */
+            jaComprados?: number;
+            marcasNaoEncontradas?: string[];
+        };
         NovoTenantRequest: {
             slug: string;
             nome: string;
@@ -3320,6 +3399,7 @@ export interface components {
         VitrineResponse: {
             /** Format: int32 */
             totalProdutos?: number;
+            montaLista?: boolean;
             carrossel?: components["schemas"]["BannerPublicoResponse"][];
             secoes?: components["schemas"]["SecaoResponse"][];
         };
@@ -3423,6 +3503,11 @@ export interface components {
             whatsapp?: string;
             latitude?: number;
             longitude?: number;
+        };
+        MarcasResponse: {
+            marcas?: string[];
+            parecidas?: boolean;
+            temMais?: boolean;
         };
         GrupoResponse: {
             id?: string;
@@ -4341,6 +4426,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ConcluirConferenciaResponse"];
+                };
+            };
+        };
+    };
+    montarLista: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MontarListaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ListaMontadaResponse"];
                 };
             };
         };
@@ -6174,6 +6285,7 @@ export interface operations {
                 categoriaId?: number;
                 secao?: string;
                 grupo?: string;
+                ids?: number[];
                 limite?: number;
                 pular?: number;
             };
@@ -6290,6 +6402,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AcompanhamentoResponse"];
+                };
+            };
+        };
+    };
+    marcas: {
+        parameters: {
+            query?: {
+                busca?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MarcasResponse"];
                 };
             };
         };
