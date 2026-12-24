@@ -151,7 +151,11 @@ async function finish() {
   />
   <div v-else class="space-y-4 pb-6">
     <header class="pt-5">
-      <p class="eyebrow">{{ review.loja ?? 'Conferência' }}</p>
+      <NuxtLink
+        :to="`/${slug}`"
+        class="eyebrow inline-flex min-h-11 items-center underline underline-offset-4"
+        >{{ review.loja ?? 'Ver a loja' }}</NuxtLink
+      >
       <h1 class="font-[var(--font-display)] text-2xl font-bold">
         Conferir pedido #{{ review.numero }}
       </h1>

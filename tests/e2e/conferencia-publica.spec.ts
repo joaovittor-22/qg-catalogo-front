@@ -154,7 +154,10 @@ test('quem recebeu a lista confere sem login, responde no WhatsApp e reaproveita
   await cartao(conferente, '1× Sabão Líquido 1L').getByText('Encontrado um similar').click()
   await expect(conferente.getByTestId('conferencia-total')).toContainText('13,50')
 
-  // Sair e voltar não perde o que já foi marcado.
+  // O nome do mercado abre a loja; sair e voltar não perde o que já foi marcado.
+  await apertar(conferente.locator(`header a[href="/${loja.slug}"]`))
+  await expect(conferente).toHaveURL(new RegExp(`/${loja.slug}$`))
+  await expect(conferente.getByPlaceholder('O que você procura hoje?')).toBeVisible()
   await abrir(conferente, recebida.caminho)
   await expect(conferente.getByText('3 de 3 conferidos')).toBeVisible()
   await expect(conferente.getByLabel('Preço de cada (opcional)').first()).toHaveValue(/13,50/)

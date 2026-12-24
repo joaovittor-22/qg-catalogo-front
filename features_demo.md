@@ -125,6 +125,7 @@ O que conferir:
 
 O que conferir:
 
+- O nome do mercado, no alto da página, abre a loja.
 - As marcações e os preços ficam só no aparelho de quem confere: sair e voltar não perde nada, e outro aparelho não vê. A sugestão de preço fica num cookie que vence à meia-noite.
 - O link não muda o pedido no painel (itens, preço, status). O cliente também vê o link na mensagem que enviou; se gravasse, ele poderia mudar o próprio preço. A conferência oficial continua no painel (seção 4).
 - Sem a chave do link, ou com a do acompanhamento, o pedido não abre. Pedido enviado, concluído, cancelado ou expirado também não.
