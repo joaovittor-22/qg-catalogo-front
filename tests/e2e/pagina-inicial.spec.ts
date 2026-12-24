@@ -95,3 +95,76 @@ test('a página inicial tem seções e as listas carregam por partes', async ({ 
   await page.getByPlaceholder('O que você procura hoje?').fill('suco')
   await expect(produtos).toHaveCount(24)
 })
+
+test('a categoria abre separada por tipo; a lista inteira só no "Ver todos" ou na busca', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(120_000)
+  const loja = await lojaPronta(request, 'tipos')
+  const { id } = await chamar<{ id: number }>(
+    request,
+    'POST',
+    '/api/admin/categorias',
+    { nome: 'Bebidas', ativo: true },
+    loja.token,
+  )
+  const varios = async (nome: string, quantos: number) => {
+    for (let i = 1; i <= quantos; i++)
+      await produto(
+        request,
+        { ...loja, categoriaId: id },
+        `${nome} ${String(i).padStart(2, '0')}`,
+        8,
+      )
+  }
+  await varios('Suco de Uva', 4)
+  await varios('Cerveja Pilsen', 26)
+  await varios('Refrigerante Cola', 12)
+  await varios('Novidade', 1)
+
+  await abrir(page, `/${loja.slug}?categoria=${id}`)
+  const tipo = (nome: string) => page.getByRole('region', { name: nome, exact: true })
+  const produtos = page.getByRole('button', { name: /^Ver detalhes de / })
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'Cervejas',
+    'Refrigerantes',
+    'Sucos e néctares',
+    'Outros',
+  ])
+  await expect(tipo('Cervejas').getByRole('listitem')).toHaveCount(10)
+  await expect(tipo('Sucos e néctares').getByRole('listitem')).toHaveCount(4)
+  await expect(page.getByRole('button', { name: 'Ver mais produtos' })).toHaveCount(0)
+
+  // "Ver todos" abre o tipo inteiro, por partes, e o "voltar" devolve onde a pessoa estava.
+  const sucos = page.getByRole('link', { name: 'Ver todos: Sucos e néctares' })
+  await sucos.scrollIntoViewIfNeeded()
+  const altura = await page.evaluate(() => window.scrollY)
+  await sucos.click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Sucos e néctares' })).toBeVisible()
+  await expect(produtos).toHaveCount(4)
+  await page.goBack()
+  await expect(tipo('Outros')).toBeAttached()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(altura - 80)
+
+  await page.getByRole('link', { name: 'Ver todos: Cervejas' }).click()
+  await expect(page).toHaveURL(/grupo=cervejas/)
+  await expect(produtos).toHaveCount(24)
+  await page.getByRole('button', { name: 'Ver mais produtos' }).click()
+  await expect(produtos).toHaveCount(26)
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: 'Cervejas' })).toBeVisible()
+  await page.getByRole('link', { name: 'Voltar para Bebidas' }).click()
+  await expect(tipo('Refrigerantes')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Ver tudo em Bebidas' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Todos os produtos' })).toBeVisible()
+  await expect(produtos).toHaveCount(24)
+
+  // A busca é sempre uma lista, mesmo feita dentro da categoria.
+  await page.getByRole('link', { name: 'Voltar para Bebidas' }).click()
+  await expect(tipo('Cervejas')).toBeVisible()
+  await page.getByPlaceholder('O que você procura hoje?').fill('refrigerante')
+  await expect(produtos).toHaveCount(12)
+  await expect(tipo('Cervejas')).toHaveCount(0)
+})

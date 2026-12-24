@@ -1571,6 +1571,8 @@ export interface paths {
          *     - `categoriaId` — restringe a uma categoria
          *     - `secao` — os produtos de uma secao da `/vitrine` que nao e categoria
          *       (`oferta-do-dia`, `natal`); vazio quando ela nao esta no ar hoje
+         *     - `grupo` — so um tipo de produto (`cervejas`), dos que `/grupos` devolve para a
+         *       mesma `categoriaId` ou `secao`; vazio quando ele nao existe
          *     - `limite` (1 a 100) e `pular` — so uma parte da lista. O total vem sempre
          *       no cabecalho `X-Total-Produtos`
          *
@@ -1703,6 +1705,30 @@ export interface paths {
          *     ```
          */
         get: operations["logo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/{slug}/grupos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Os produtos de uma secao separados por tipo
+         * @description "Bebidas" vem em cervejas, refrigerantes, sucos... Informe `categoriaId` ou `secao`, como
+         *     em `/produtos`. Cada grupo traz ate 10 produtos, que mudam a cada dia; a lista completa
+         *     vem de `/produtos?categoriaId=&grupo=`. O que nao tem tipo fica em `outros`, no fim.
+         *
+         *     Com menos de 25 produtos, ou todos do mesmo tipo, a resposta e uma lista vazia: use `/produtos`.
+         */
+        get: operations["grupos"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3347,6 +3373,13 @@ export interface components {
             whatsapp?: string;
             latitude?: number;
             longitude?: number;
+        };
+        GrupoResponse: {
+            id?: string;
+            titulo?: string;
+            /** Format: int32 */
+            total?: number;
+            produtos?: components["schemas"]["ProdutoResponse"][];
         };
         FormaPagamento: {
             /** Format: int64 */
@@ -6046,6 +6079,7 @@ export interface operations {
                 busca?: string;
                 categoriaId?: number;
                 secao?: string;
+                grupo?: string;
                 limite?: number;
                 pular?: number;
             };
@@ -6208,6 +6242,31 @@ export interface operations {
                 };
                 content: {
                     "*/*": string;
+                };
+            };
+        };
+    };
+    grupos: {
+        parameters: {
+            query?: {
+                categoriaId?: number;
+                secao?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["GrupoResponse"][];
                 };
             };
         };

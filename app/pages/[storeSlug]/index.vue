@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronLeftIcon } from '@lucide/vue'
 import { measureOf } from '~/features/products/utils/measure'
 import type { CartDraft } from '~/features/cart/types'
 import { useCartStore } from '~/features/cart/stores/cart'
@@ -32,6 +33,10 @@ const selectedCategoryId = computed(() => Number(route.query.categoria) || undef
 const selectedSectionId = computed(() =>
   typeof route.query.secao === 'string' ? route.query.secao : undefined,
 )
+// Um tipo dentro da categoria ("cervejas"), ou "todos" para a categoria inteira em lista.
+const selectedGroupId = computed(() =>
+  typeof route.query.grupo === 'string' ? route.query.grupo : undefined,
+)
 const selectedProduct = ref<Product>()
 const sheetOpen = ref(false)
 const cartPulse = ref(false)
@@ -59,6 +64,7 @@ const query = computed(() => ({
   busca: debouncedSearch.value || undefined,
   categoriaId: debouncedSearch.value ? undefined : selectedCategoryId.value,
   secao: debouncedSearch.value ? undefined : selectedSectionId.value,
+  grupo: debouncedSearch.value ? undefined : selectedGroupId.value,
 }))
 const { data, status, error, refresh } = await useFetch<CatalogPayload>(
   () => `/api/storefront/${encodeURIComponent(slug.value)}/catalog`,
@@ -87,6 +93,12 @@ const listTitle = computed(() => {
   return (
     activeCategory.value?.nome ?? (data.value?.sections.length ? 'Início' : 'Todos os produtos')
   )
+})
+
+const heading = computed(() => {
+  if (debouncedSearch.value) return `Busca por “${correctedSearch.value ?? debouncedSearch.value}”`
+  if (selectedGroupId.value) return data.value?.groupTitle ?? 'Todos os produtos'
+  return 'Escolha seus produtos'
 })
 
 // A lista chega por partes: a primeira com a página, as outras no "Ver mais".
@@ -148,26 +160,33 @@ function sectionLink(section: StoreSection) {
     query: section.categoriaId ? { categoria: section.categoriaId } : { secao: section.id },
   }
 }
-// Categoria nova começa do alto; o "voltar" do navegador devolve a página inicial onde estava.
-let homeScroll = 0
+/** A mesma categoria ou seção; sem grupo, volta para ela separada por tipo. */
+function groupLink(id?: string) {
+  const { categoria, secao } = route.query
+  return { query: { categoria, secao, grupo: id } }
+}
+// Tela nova começa do alto; o "voltar" do navegador devolve a anterior onde estava.
+const view = computed(() =>
+  [
+    selectedCategoryId.value,
+    selectedSectionId.value,
+    selectedGroupId.value,
+    linkedSearch.value,
+  ].join('|'),
+)
+const scrolls = new Map<string, number>()
 let goingBack = false
 useEventListener('popstate', () => {
   goingBack = true
 })
-watch(
-  () => !selectedCategoryId.value && !selectedSectionId.value && !linkedSearch.value,
-  (isHome) => {
-    if (!isHome) homeScroll = window.scrollY
-  },
-  { flush: 'sync' },
-)
-watch([selectedCategoryId, selectedSectionId, linkedSearch], async (opened) => {
-  const restoring = goingBack && !opened.some(Boolean)
+watch(view, (_, left) => scrolls.set(left, window.scrollY), { flush: 'sync' })
+watch(view, async (opened) => {
+  const saved = goingBack ? scrolls.get(opened) : undefined
   goingBack = false
-  if (restoring) {
+  if (saved !== undefined) {
     await until(status).not.toBe('pending')
     await nextTick()
-    window.scrollTo({ top: homeScroll })
+    window.scrollTo({ top: saved })
     return
   }
   window.scrollTo({
@@ -265,17 +284,21 @@ function addToCart(draft: CartDraft) {
     <section class="pt-6">
       <div class="mb-5 flex items-end justify-between gap-3">
         <div>
-          <p class="eyebrow">
+          <NuxtLink
+            v-if="selectedGroupId && !debouncedSearch"
+            :to="groupLink()"
+            class="group-back eyebrow"
+            :aria-label="`Voltar para ${listTitle}`"
+          >
+            <ChevronLeftIcon :size="16" aria-hidden="true" />{{ listTitle }}
+          </NuxtLink>
+          <p v-else class="eyebrow">
             {{ listTitle }}
           </p>
           <h1
             class="mt-1 font-[var(--font-display)] text-[1.7rem] font-extrabold tracking-[-.025em]"
           >
-            {{
-              debouncedSearch
-                ? `Busca por “${correctedSearch ?? debouncedSearch}”`
-                : 'Escolha seus produtos'
-            }}
+            {{ heading }}
           </h1>
           <p
             v-if="correctedSearch"
@@ -306,6 +329,21 @@ function addToCart(draft: CartDraft) {
           />
         </template>
       </div>
+      <div v-else-if="data.groups.length" class="grid gap-6">
+        <ProductShelf
+          v-for="(group, index) in data.groups"
+          :key="group.id"
+          :section="group"
+          :slug="slug"
+          :to="groupLink(group.id)"
+          :priority="index === 0"
+          :price-hint="publicStore"
+          @price-hint="priceHint?.toggle($event)"
+          @select="openProduct"
+          @quick-add="quickAdd"
+        />
+        <NuxtLink :to="groupLink('todos')" class="whole-list">Ver tudo em {{ listTitle }}</NuxtLink>
+      </div>
       <div v-else-if="products.length" ref="productList" class="grid gap-3 sm:grid-cols-2">
         <ProductCard
           v-for="(product, index) in products"
@@ -324,7 +362,7 @@ function addToCart(draft: CartDraft) {
         ></EmptyState
       >
       <div
-        v-if="!data.sections.length && products.length < data.total"
+        v-if="products.length && products.length < data.total"
         class="mt-6 grid justify-items-center gap-3 text-center"
       >
         <p v-if="loadMoreFailed" class="text-sm text-[var(--color-danger)]" role="alert">
@@ -360,5 +398,29 @@ function addToCart(draft: CartDraft) {
   border-bottom: 1px solid color-mix(in srgb, var(--color-border), transparent 28%);
   background: color-mix(in srgb, var(--color-surface), transparent 5%);
   box-shadow: 0 8px 22px rgb(23 38 29 / 0.035);
+}
+.group-back {
+  display: inline-flex;
+  margin: -0.75rem 0 -0.5rem -0.3rem;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.15rem;
+}
+.group-back:hover {
+  text-decoration: underline;
+}
+.whole-list {
+  display: grid;
+  min-height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 750;
+}
+.whole-list:hover {
+  border-color: var(--color-primary);
 }
 </style>

@@ -1,6 +1,6 @@
 import type { components } from '~~/shared/api/generated/schema'
 import { FetchError } from 'ofetch'
-import { fetchProductPage, readProductFilter } from '~~/server/utils/catalog'
+import { fetchGroups, fetchProductPage, readProductFilter } from '~~/server/utils/catalog'
 import { createPublicSession, resolveStoreSlug, upstreamFetch } from '~~/server/utils/upstream'
 
 type Category = components['schemas']['CategoriaResponse']
@@ -44,24 +44,30 @@ export default defineEventHandler(async (event) => {
   const filter = readProductFilter(getQuery(event))
   // Sem busca, categoria nem seção, é a página inicial.
   const home = !filter.search && !filter.categoryId && !filter.sectionId
-  const [store, categories, payments, showcase] = await Promise.all([
+  const [store, categories, payments, showcase, allGroups] = await Promise.all([
     upstreamFetch<StorePayload>(event, `${prefix}/loja`, token),
     upstreamFetch<Category[]>(event, `${prefix}/categorias`, token),
     upstreamFetch<Payment[]>(event, `${prefix}/formas-pagamento`, token),
     home || filter.sectionId
       ? upstreamFetch<Showcase>(event, `${prefix}/vitrine`, token)
       : undefined,
+    fetchGroups(event, prefix, token, filter),
   ])
   const sections = home ? (showcase?.secoes ?? []) : []
+  // Categoria aberta vem separada por tipo; a lista inteira só na busca ou no "Ver todos".
+  const groups = filter.groupId ? [] : allGroups
   // Loja pequena não tem seções: a página inicial é a lista.
-  const page = sections.length
-    ? { products: [], total: showcase?.totalProdutos ?? 0 }
-    : await fetchProductPage(event, prefix, token, filter)
+  const page =
+    sections.length || groups.length
+      ? { products: [], total: 0 }
+      : await fetchProductPage(event, prefix, token, filter)
   return {
     store,
     categories,
     payments,
     sections,
+    groups,
+    groupTitle: allGroups.find((group) => group.id === filter.groupId)?.titulo,
     banners: home ? (showcase?.carrossel ?? []) : [],
     ...page,
     search: filter.search,

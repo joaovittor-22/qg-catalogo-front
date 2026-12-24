@@ -6,7 +6,7 @@ import BannerImage from '../../banners/components/BannerImage.vue'
 import ProductCard from './ProductCard.vue'
 
 defineProps<{
-  section: StoreSection
+  section: Pick<StoreSection, 'titulo' | 'capa' | 'produtos'>
   slug: string
   to: RouteLocationRaw
   priority?: boolean
@@ -29,12 +29,7 @@ const titleId = useId()
       >
         {{ section.titulo }}
       </h2>
-      <NuxtLink
-        :to="to"
-        class="shelf-link"
-        aria-current-value="false"
-        :aria-label="`Ver todos: ${section.titulo}`"
-      >
+      <NuxtLink :to="to" class="shelf-link" :aria-label="`Ver todos: ${section.titulo}`">
         Ver todos
         <ChevronRightIcon :size="16" aria-hidden="true" />
       </NuxtLink>

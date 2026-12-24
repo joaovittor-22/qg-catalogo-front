@@ -18,6 +18,20 @@ describe('lista de produtos do cardápio', () => {
     expect(readProductFilter({ secao: 'natal' })).toEqual({ sectionId: 'natal' })
   })
 
+  it('abre um tipo da categoria, e "todos" pede a categoria inteira', () => {
+    const cervejas = readProductFilter({ categoriaId: '3', grupo: ' cervejas ' })
+    expect(cervejas).toEqual({ categoryId: 3, groupId: 'cervejas' })
+    expect(productSearchParams(cervejas).get('grupo')).toBe('cervejas')
+    const inteira = readProductFilter({ secao: 'natal', grupo: 'todos' })
+    expect(inteira).toEqual({ sectionId: 'natal', groupId: 'todos' })
+    expect(productSearchParams(inteira).has('grupo')).toBe(false)
+    // Sem categoria não há o que separar, e a busca vale na loja inteira.
+    expect(readProductFilter({ grupo: 'cervejas' })).toEqual({})
+    expect(readProductFilter({ busca: 'suco', categoriaId: '3', grupo: 'cervejas' })).toEqual({
+      search: 'suco',
+    })
+  })
+
   it('trata filtro estranho como página inicial', () => {
     for (const query of [
       {},
