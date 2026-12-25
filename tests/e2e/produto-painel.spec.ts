@@ -3,7 +3,7 @@ import { abrir, lojaPronta, produto, semBack } from './support'
 
 test.skip(semBack, 'Precisa da API (use scripts/e2e.sh)')
 
-test('o botão de fechar o produto fica livre do título, por maior que ele seja', async ({
+test('o nome do produto aparece uma vez, embaixo da foto, e o botão de fechar fica livre', async ({
   page,
   request,
 }) => {
@@ -22,14 +22,17 @@ test('o botão de fechar o produto fica livre do título, por maior que ele seja
     await page.getByRole('button', { name: `Ver detalhes de ${nome}` }).click()
     const painel = page.getByRole('dialog')
     const fechar = painel.getByRole('button', { name: 'Fechar' })
-    await expect(painel.getByRole('heading', { name: nome }).first()).toBeVisible()
+    const titulo = painel.getByRole('heading', { name: nome })
+    await expect(titulo).toHaveCount(1)
+    await expect(titulo).toBeVisible()
     // O painel abre crescendo: só mede depois que ele para.
     await expect
       .poll(async () => (await fechar.boundingBox())?.width ?? 0)
       .toBeGreaterThanOrEqual(44)
-    const titulo = await painel.getByRole('heading', { name: nome }).first().boundingBox()
     const botao = await fechar.boundingBox()
-    expect((titulo?.x ?? 0) + (titulo?.width ?? 0)).toBeLessThanOrEqual(botao?.x ?? 0)
+    expect((await titulo.boundingBox())?.y ?? 0).toBeGreaterThanOrEqual(
+      (botao?.y ?? 0) + (botao?.height ?? 0),
+    )
 
     await painel.evaluate((elemento) => elemento.scrollTo(0, elemento.scrollHeight))
     await expect(fechar).toBeInViewport({ ratio: 1 })
