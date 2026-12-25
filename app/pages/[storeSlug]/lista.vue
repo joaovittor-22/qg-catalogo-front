@@ -35,7 +35,7 @@ onMounted(() => {
   cart.setTenant(slug)
   saved.setTenant(slug)
 })
-useHead({ title: 'Montar lista de compras — Mesa' })
+useHead({ title: 'Lista inteligente de compras — Mesa' })
 
 function submit() {
   failure.value = undefined
@@ -80,7 +80,7 @@ async function build(mode: JoinMode) {
       /></NuxtLink>
       <div>
         <p class="eyebrow">Monte a sua</p>
-        <h1 class="font-[var(--font-display)] text-2xl font-bold">Lista de compras</h1>
+        <h1 class="font-[var(--font-display)] text-2xl font-bold">Lista inteligente</h1>
       </div>
     </header>
     <ErrorState

@@ -14,7 +14,7 @@ import CategoryRail from '~/features/categories/components/CategoryRail.vue'
 import ProductCard from '~/features/products/components/ProductCard.vue'
 import ProductShelf from '~/features/products/components/ProductShelf.vue'
 import ProductConfigurator from '~/features/products/components/ProductConfigurator.vue'
-import ListInvite from '~/features/shopping-list/components/ListInvite.vue'
+import ListShortcut from '~/features/shopping-list/components/ListShortcut.vue'
 import PriceHintPopover from '~/features/storefront/components/PriceHintPopover.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import StoreHeader from '~/features/storefront/components/StoreHeader.vue'
@@ -261,7 +261,9 @@ function addToCart(draft: CartDraft) {
       :open="data.store.abertaAgora"
       :next-opening="data.store.proximaAbertura"
       :hide-status="publicStore"
-    />
+    >
+      <ListShortcut v-if="data.buildsList" :to="`/${slug}/lista`" />
+    </StoreHeader>
     <p
       v-if="!data.store.abertaAgora"
       role="status"
@@ -288,7 +290,6 @@ function addToCart(draft: CartDraft) {
       />
     </div>
     <SectionIcons v-if="icons.length" class="pt-4" :sections="icons" :link="sectionLink" />
-    <ListInvite v-if="data.buildsList" class="mt-5" :to="`/${slug}/lista`" />
     <BannerCarousel
       v-if="data.banners.length"
       class="mt-5"

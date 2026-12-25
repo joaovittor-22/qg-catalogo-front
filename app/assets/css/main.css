@@ -100,15 +100,3 @@ select {
     transform: scale(1.025);
   }
 }
-
-.page-enter-active,
-.page-leave-active {
-  transition:
-    opacity var(--duration-normal),
-    transform var(--duration-normal);
-}
-.page-enter-from,
-.page-leave-to {
-  opacity: 0;
-  transform: translateY(8px);
-}

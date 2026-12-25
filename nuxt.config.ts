@@ -39,7 +39,9 @@ export default defineNuxtConfig({
     externals: { inline: ['@lucide/vue'], external: ['vue'] },
   },
   app: {
-    pageTransition: { name: 'page', mode: 'out-in' },
+    // Sem transição entre páginas: com 'out-in', voltar antes de a página nova carregar
+    // deixava a tela presa no carregamento.
+    pageTransition: false,
     head: {
       htmlAttrs: { lang: 'pt-BR' },
       link: [

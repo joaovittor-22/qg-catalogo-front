@@ -13,7 +13,7 @@ test('o formulário enche o carrinho, que a pessoa ajusta, junta ou recomeça', 
   await produto(request, loja, 'Vela Aromática', 15)
   await abrir(page, `/${loja.slug}`)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.getByTestId('convite-lista')).toHaveCount(0)
+  await expect(page.getByTestId('lista-inteligente')).toHaveCount(0)
 
   for (const [nome, preco] of [
     ['Arroz Tipo 1 1kg', 7],
@@ -89,31 +89,53 @@ test('o formulário enche o carrinho, que a pessoa ajusta, junta ou recomeça', 
   await expect(aviso).toHaveCount(0)
 })
 
-test('a loja com variedade convida para montar a lista na página inicial', async ({
+// Um produto de cada tipo: a loja só oferece a lista quando tem variedade.
+const variedade = [
+  'Arroz Tipo 1 1kg',
+  'Feijão Carioca 1kg',
+  'Óleo de Soja 900ml',
+  'Açúcar Refinado 1kg',
+  'Sal Refinado 1kg',
+  'Macarrão Espaguete 500g',
+  'Molho de Tomate 300g',
+  'Leite Integral 1L',
+  'Café em Pó 500g',
+  'Ovos Brancos 12 Unidades',
+  'Refrigerante Guaraná 2L',
+  'Sabonete em Barra 90g',
+  'Creme Dental 90g',
+]
+
+test('o botão no alto da loja abre a lista, e o i ao lado explica o que ela faz', async ({
   page,
   request,
 }) => {
   const loja = await lojaPronta(request, 'convite')
-  for (const nome of [
-    'Arroz Tipo 1 1kg',
-    'Feijão Carioca 1kg',
-    'Óleo de Soja 900ml',
-    'Açúcar Refinado 1kg',
-    'Sal Refinado 1kg',
-    'Macarrão Espaguete 500g',
-    'Molho de Tomate 300g',
-    'Leite Integral 1L',
-    'Café em Pó 500g',
-    'Ovos Brancos 12 Unidades',
-    'Refrigerante Guaraná 2L',
-    'Sabonete em Barra 90g',
-    'Creme Dental 90g',
-  ])
-    await produto(request, loja, nome, 8)
+  for (const nome of variedade) await produto(request, loja, nome, 8)
   await abrir(page, `/${loja.slug}`)
-  await page.getByTestId('convite-lista').click()
+  await expect(page.getByTestId('lista-inteligente')).toHaveText('Lista inteligente')
+  await page.getByRole('button', { name: 'Sobre a lista inteligente' }).click()
+  await expect(page.getByTestId('dica-lista')).toContainText('A gente enche o carrinho')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('dica-lista')).toHaveCount(0)
+  await page.getByTestId('lista-inteligente').click()
   await expect(page).toHaveURL(new RegExp(`/${loja.slug}/lista$`))
-  await expect(page.getByRole('heading', { name: 'Lista de compras' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Lista inteligente' })).toBeVisible()
+})
+
+test('voltar antes de a lista carregar mostra a loja de novo', async ({ page, request }) => {
+  const loja = await lojaPronta(request, 'volta')
+  for (const nome of variedade) await produto(request, loja, nome, 8)
+  await abrir(page, `/${loja.slug}`)
+  await page.route('**/api/storefront/**', async (rota) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await rota.continue().catch(() => undefined)
+  })
+  await page.getByTestId('lista-inteligente').click()
+  await expect(page).toHaveURL(new RegExp(`/${loja.slug}/lista$`))
+  await page.goBack()
+  await expect(page.getByTestId('lista-inteligente')).toBeVisible()
+  await expect(page.locator('.loading-overlay')).toHaveCount(0)
 })
 
 test('as marcas são escolhidas num modal, que acha até a digitada errado', async ({

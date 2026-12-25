@@ -31,7 +31,7 @@ const opensAt = computed(() => (props.nextOpening ? formatNextOpening(props.next
         <p class="truncate font-[var(--font-display)] text-2xl font-extrabold tracking-[-.025em]">
           {{ store.nomeFantasia }}
         </p>
-        <div v-if="!hideStatus" class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+        <div v-if="!hideStatus" class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span class="status-chip" :data-open="open || undefined">
             <span class="status-dot" aria-hidden="true" />{{
               open ? 'Aberto agora' : opensAt ? `Fechado · abre ${opensAt}` : 'Fechado'
@@ -44,6 +44,7 @@ const opensAt = computed(() => (props.nextOpening ? formatNextOpening(props.next
             min
           </span>
         </div>
+        <div v-if="$slots.default" class="mt-1.5"><slot /></div>
       </div>
     </div>
   </header>

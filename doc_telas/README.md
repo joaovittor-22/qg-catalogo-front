@@ -231,9 +231,9 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 
 ![Cardapio tipo aberto](cliente/54-cardapio-tipo-aberto.png)
 
-### Cardapio convite da lista
+### Cardapio lista inteligente
 
-![Cardapio convite da lista](cliente/55-cardapio-convite-da-lista.png)
+![Cardapio lista inteligente](cliente/55-cardapio-lista-inteligente.png)
 
 ### Montar lista
 
