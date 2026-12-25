@@ -2800,6 +2800,7 @@ export interface components {
             /** Format: int32 */
             atacadoMinimo?: number;
             informacoes?: string;
+            aceitaObservacao?: boolean;
         };
         AdicionalResponse: {
             /** Format: int64 */
@@ -2838,6 +2839,7 @@ export interface components {
             /** Format: int32 */
             atacadoMinimo?: number;
             informacoes?: string;
+            aceitaObservacao?: boolean;
         };
         PreferenciasRequest: {
             email: boolean;

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { abrir, lojaPronta, produto, semBack } from './support'
+import { abrir, apertar, chamar, entrar, lojaPronta, produto, semBack } from './support'
 
 test.skip(semBack, 'Precisa da API (use scripts/e2e.sh)')
 
@@ -40,4 +40,48 @@ test('o nome do produto aparece uma vez, embaixo da foto, e o botão de fechar f
     await fechar.click()
     await expect(painel).toHaveCount(0)
   }
+})
+
+test('a observação só aparece no que a loja prepara, corta ou pesa, e o admin pode mudar', async ({
+  page,
+  request,
+  browser,
+}) => {
+  const loja = await lojaPronta(request, 'observacao')
+  const padaria = await chamar<{ id: number }>(
+    request,
+    'POST',
+    '/api/admin/categorias',
+    { nome: 'Padaria', ordem: 2, ativo: true },
+    loja.token,
+  )
+  const daPadaria = { ...loja, categoriaId: padaria.id }
+  const pao = await produto(request, daPadaria, 'Pão Francês', 1)
+  const biscoito = await produto(request, loja, 'Biscoito Recheado 130g', 4)
+
+  const aparelho = await browser.newContext()
+  const cliente = await aparelho.newPage()
+  const campo = cliente.getByLabel(/Alguma observação/)
+  const ver = async (id: number, nome: string) => {
+    await abrir(cliente, `/${loja.slug}/produto/${id}`)
+    await expect(cliente.getByRole('heading', { name: nome })).toBeVisible()
+  }
+  await ver(pao, 'Pão Francês')
+  await campo.fill('Bem assados')
+  await cliente.getByRole('button', { name: /^Adicionar ·/ }).click()
+  await ver(biscoito, 'Biscoito Recheado 130g')
+  await expect(campo).toHaveCount(0)
+  await expect(cliente.getByRole('button', { name: /^Adicionar ·/ })).toBeVisible()
+
+  await entrar(page, loja.email)
+  await abrir(page, `/admin/produtos/${biscoito}`)
+  const escolha = page.getByRole('combobox', { name: /Observação do cliente/ })
+  await expect(escolha).toContainText('Sem o campo')
+  await escolha.click()
+  await page.getByRole('option', { name: 'Pode escrever' }).click()
+  await apertar(page.getByRole('button', { name: 'Salvar produto' }))
+  await expect(page.getByText('Produto atualizado.')).toBeVisible()
+  await ver(biscoito, 'Biscoito Recheado 130g')
+  await expect(campo).toBeVisible()
+  await aparelho.close()
 })

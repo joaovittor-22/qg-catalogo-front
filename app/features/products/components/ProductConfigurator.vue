@@ -158,6 +158,7 @@ function add(event?: MouseEvent) {
       </button>
     </fieldset>
     <label
+      v-if="product.aceitaObservacao"
       class="block border-t border-[var(--color-border)] py-5 text-sm font-semibold"
       for="product-note"
       >Alguma observação?<UiTextarea

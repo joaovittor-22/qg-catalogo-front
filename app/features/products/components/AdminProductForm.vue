@@ -30,6 +30,8 @@ const form = reactive<ProductFormValue>({
   ativo: props.product?.ativo ?? true,
   destaque: props.product?.destaque ?? false,
   soReembolso: props.product?.soReembolso ?? false,
+  // Produto novo sem escolha: a API decide (sim no que a loja prepara, corta ou pesa).
+  aceitaObservacao: props.product?.aceitaObservacao,
   // Produto novo sem escolha: a API marca pelo nome (panetone, ovo de Páscoa).
   sazonal: props.product?.sazonal,
   unidadeVenda: props.product?.unidadeVenda ?? 'UNIDADE',
@@ -41,6 +43,15 @@ const form = reactive<ProductFormValue>({
       ordem: item.ordem ?? index,
     })) ?? [],
 })
+const NOTE_OPTIONS = [
+  { label: 'Pode escrever', value: 'sim' },
+  { label: 'Sem o campo', value: 'nao' },
+]
+const noteChoice = computed({
+  get: () =>
+    form.aceitaObservacao === undefined ? undefined : form.aceitaObservacao ? 'sim' : 'nao',
+  set: (value) => (form.aceitaObservacao = value === undefined ? undefined : value === 'sim'),
+})
 const issues = ref<Record<string, string>>({})
 function submit() {
   const result = productSchema.safeParse(form)
@@ -51,7 +62,9 @@ function submit() {
     return
   }
   issues.value = {}
-  emit('save', result.data)
+  // Sem mexer aqui, a decisão continua com a API: trocar a categoria do produto volta a contar.
+  const sameNote = result.data.aceitaObservacao === props.product?.aceitaObservacao
+  emit('save', { ...result.data, ...(sameNote && { aceitaObservacao: undefined }) })
 }
 function addExtra() {
   form.adicionais.push({ nome: '', preco: 0, ordem: form.adicionais.length })
@@ -185,6 +198,16 @@ function addExtra() {
             >Ver as datas de cada época</NuxtLink
           >
         </div>
+        <label class="block text-sm font-bold"
+          >Observação do cliente<UiSelect
+            v-model="noteChoice"
+            class="mt-1"
+            :options="NOTE_OPTIONS"
+            placeholder="Decidir pelo tipo do produto"
+          /><span class="mt-1 block text-xs font-normal text-[var(--color-muted)]"
+            >O campo “Alguma observação?”, útil em bolo, salgado, pão da casa, carne e fruta.</span
+          ></label
+        >
         <label
           class="flex items-center justify-between rounded-xl bg-[var(--color-surface-muted)] p-3 font-bold"
           >Produto ativo<UiSwitch v-model="form.ativo"

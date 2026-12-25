@@ -20,6 +20,7 @@ export const productSchema = z
     ativo: z.boolean(),
     destaque: z.boolean(),
     soReembolso: z.boolean(),
+    aceitaObservacao: z.boolean().optional(),
     sazonal: z.enum(['ANO_TODO', 'PANETONE', 'CHESTER', 'OVO_DE_PASCOA']).optional(),
     ...saleUnitFields,
     adicionais: z.array(
