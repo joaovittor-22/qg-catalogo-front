@@ -3,6 +3,7 @@ import { MAX_BRANDS, type BrandsFound } from '../shopping-list'
 
 const props = defineProps<{ storeSlug: string }>()
 const open = defineModel<boolean>('open', { required: true })
+useBackToClose(open)
 const brands = defineModel<string[]>({ required: true })
 const search = ref('')
 const options = ref<string[]>([])

@@ -21,6 +21,7 @@ withDefaults(
   { description: '', hiddenDescription: false },
 )
 const open = defineModel<boolean>('open', { default: false })
+useBackToClose(open)
 </script>
 
 <template>

@@ -209,7 +209,9 @@ const view = computed(() =>
 const scrolls = new Map<string, number>()
 let goingBack = false
 useEventListener('popstate', () => {
-  goingBack = true
+  // Fechar o painel do produto também é um "voltar", mas a tela é a mesma.
+  const { pathname, search: address } = window.location
+  goingBack = router.resolve(pathname + address).fullPath !== route.fullPath
 })
 watch(view, (_, left) => scrolls.set(left, window.scrollY), { flush: 'sync' })
 watch(view, async (opened) => {
