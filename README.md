@@ -79,7 +79,7 @@ A autorização da área `/plataforma` é confirmada pela própria API. O fronte
 Para regenerar os tipos:
 
 ```powershell
-$env:NUXT_PUBLIC_OPENAPI_URL="https://endereco-real-da-api/v3/api-docs"
+$env:NUXT_PUBLIC_OPENAPI_URL="http://localhost:8080/v3/api-docs"
 pnpm api:generate
 ```
 
