@@ -3,6 +3,7 @@ import { describeItem, measuredTotal, measureOf } from '~/features/products/util
 import { ArrowLeftIcon, CheckIcon, MessageCircleIcon, PhoneIcon, XCircleIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 import OrderNotifications from '~/features/notifications/components/OrderNotifications.vue'
+import OrderRatingCard from '~/features/ratings/components/OrderRatingCard.vue'
 import DeliveryCard from '~/features/delivery/components/DeliveryCard.vue'
 import { describePreference } from '~/features/cart/utils/preference'
 import { errorMessage } from '~/features/billing/utils/errors'
@@ -12,6 +13,7 @@ import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
 import { orderStatusLabel } from '~~/shared/constants/orders'
 type Order = components['schemas']['PedidoResponse']
 type Summary = components['schemas']['ResumoConferenciaResponse']
+type Rating = components['schemas']['AvaliacaoNoPainelResponse']
 type Delivery = components['schemas']['EntregaDoPedidoResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 const route = useRoute()
@@ -24,6 +26,10 @@ const discount = computed(() => summary.value?.pedido?.desconto ?? order.value?.
 // 204 (ninguém saiu com o pedido) chega vazio.
 const { data: delivery, refresh: refreshDelivery } = await useFetch<Delivery | null>(
   `${orderEndpoint}/entrega`,
+)
+// 204 enquanto o pedido não pode ser avaliado: ainda não concluído, ou loja pública.
+const { data: rating, refresh: refreshRating } = await useFetch<Rating | null>(
+  `${orderEndpoint}/avaliacao`,
 )
 const receiptUrl = computed(() =>
   delivery.value?.temComprovante
@@ -116,7 +122,7 @@ async function deliveryAction(path: string, body: Record<string, string>, fallba
   deliveryError.value = ''
   try {
     order.value = await $fetch<Order>(`${orderEndpoint}/${path}`, { method: 'POST', body })
-    await Promise.all([refreshDelivery(), refreshSummary()])
+    await Promise.all([refreshDelivery(), refreshSummary(), refreshRating()])
     atualizarAvisos()
   } catch (error) {
     deliveryError.value = errorMessage(error, fallback)
@@ -165,7 +171,7 @@ async function changeStatus(next: string) {
       body: { status: next },
     })
     atualizarAvisos()
-    await refreshSummary()
+    await Promise.all([refreshSummary(), refreshRating()])
   } finally {
     busy.value = false
   }
@@ -368,6 +374,7 @@ function openWhatsApp() {
           @click="changeStatus('CONCLUIDO')"
           >Concluir pedido</UiButton
         >
+        <OrderRatingCard v-if="rating" :rating="rating" />
         <OrderNotifications ref="avisos" :order-id="id" />
       </aside>
     </div>

@@ -2,7 +2,7 @@
 import { ChevronLeftIcon } from '@lucide/vue'
 import type { CartDraft } from '~/features/cart/types'
 import { useCartStore } from '~/features/cart/stores/cart'
-import { draftOf } from '~/features/cart/utils/cart'
+import { draftOf, productQuantity } from '~/features/cart/utils/cart'
 import type { LocationQuery } from 'vue-router'
 import type { CatalogPayload, Product, StoreSection } from '~/features/storefront/types'
 import BannerCarousel from '~/features/banners/components/BannerCarousel.vue'
@@ -14,10 +14,13 @@ import CategoryRail from '~/features/categories/components/CategoryRail.vue'
 import ProductCard from '~/features/products/components/ProductCard.vue'
 import ProductShelf from '~/features/products/components/ProductShelf.vue'
 import ProductConfigurator from '~/features/products/components/ProductConfigurator.vue'
+import ProductDetails from '~/features/products/components/ProductDetails.vue'
+import { useProductDetails } from '~/features/products/composables/useProductDetails'
 import ListShortcut from '~/features/shopping-list/components/ListShortcut.vue'
 import PriceHintPopover from '~/features/storefront/components/PriceHintPopover.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import StoreHeader from '~/features/storefront/components/StoreHeader.vue'
+import StoreMenu from '~/features/store-menu/components/StoreMenu.vue'
 import { formatNextOpening } from '~/utils/date'
 
 definePageMeta({ layout: 'storefront' })
@@ -44,9 +47,13 @@ const selectedGroupId = computed(() =>
 )
 const selectedProduct = ref<Product>()
 const sheetOpen = ref(false)
+const details = useProductDetails(slug, () => selectedProduct.value?.id)
+const addedTogether = ref<string>()
+const configurator = useTemplateRef<InstanceType<typeof ProductConfigurator>>('configurator')
 const cartPulse = ref(false)
 const cartAnnouncement = ref('')
 const priceHint = useTemplateRef('priceHint')
+const storeMenu = useTemplateRef('storeMenu')
 
 watchDebounced(
   search,
@@ -222,7 +229,21 @@ watch(view, async (opened) => {
 
 function openProduct(product: Product) {
   selectedProduct.value = product
+  addedTogether.value = undefined
   sheetOpen.value = true
+}
+/** Da fileira "Peça também": o painel troca de produto e volta para o alto. */
+async function switchProduct(product: Product) {
+  openProduct(product)
+  await nextTick()
+  configurator.value?.$el.closest('[role="dialog"]')?.scrollTo({ top: 0 })
+}
+/** Também da fileira: a pessoa ainda está escolhendo o produto aberto, e o painel continua. */
+async function addTogether(product: Product) {
+  cart.addItem(draftOf(product))
+  addedTogether.value = undefined
+  await nextTick()
+  addedTogether.value = product.nome
 }
 function quickAdd(product: Product) {
   if (product.id === undefined) return
@@ -261,7 +282,20 @@ function addToCart(draft: CartDraft) {
       :open="data.store.abertaAgora"
       :next-opening="data.store.proximaAbertura"
       :hide-status="publicStore"
+      :rating="data.store.avaliacoes"
+      @ratings="storeMenu?.openRatings()"
     >
+      <template #menu>
+        <StoreMenu
+          ref="storeMenu"
+          :slug="slug"
+          :store="data.store.empresa"
+          :open="data.store.abertaAgora"
+          :payments="data.payments"
+          :public-store="publicStore"
+          :receives-ratings="data.store.recebeAvaliacoes"
+        />
+      </template>
       <ListShortcut v-if="data.buildsList" :to="`/${slug}/lista`" />
     </StoreHeader>
     <p
@@ -413,7 +447,23 @@ function addToCart(draft: CartDraft) {
       :pulse="cartPulse"
     />
     <UiSheet v-model:open="sheetOpen" :title="selectedProduct?.nome ?? 'Produto'">
-      <ProductConfigurator v-if="selectedProduct" :product="selectedProduct" @add="addToCart" />
+      <ProductConfigurator
+        v-if="selectedProduct"
+        :key="selectedProduct.id"
+        ref="configurator"
+        :product="selectedProduct"
+        :in-cart="productQuantity(cart.lines, selectedProduct.id)"
+        @add="addToCart"
+      >
+        <ProductDetails
+          v-if="details"
+          :details="details"
+          :price-hint="publicStore"
+          :added="addedTogether"
+          @select="switchProduct"
+          @quick-add="addTogether"
+        />
+      </ProductConfigurator>
     </UiSheet>
   </div>
 </template>

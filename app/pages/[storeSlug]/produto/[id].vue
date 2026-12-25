@@ -2,8 +2,10 @@
 import { ChevronLeftIcon } from '@lucide/vue'
 import type { CartDraft } from '~/features/cart/types'
 import { useCartStore } from '~/features/cart/stores/cart'
-import type { Product } from '~/features/storefront/types'
+import { draftOf, productQuantity } from '~/features/cart/utils/cart'
+import type { Product, ProductDetails as Details } from '~/features/storefront/types'
 import ProductConfigurator from '~/features/products/components/ProductConfigurator.vue'
+import ProductDetails from '~/features/products/components/ProductDetails.vue'
 import ReferenceStoreNotice from '~/features/storefront/components/ReferenceStoreNotice.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 
@@ -21,11 +23,22 @@ const {
   `/api/storefront/${encodeURIComponent(slug)}/products/${encodeURIComponent(id)}`,
 )
 const { data: storeType } = await useFetch(`/api/storefront/${encodeURIComponent(slug)}/type`)
+// Sem elas o produto aparece do mesmo jeito: a falha não vira erro na tela.
+const { data: details } = await useFetch<Details>(
+  `/api/storefront/${encodeURIComponent(slug)}/products/${encodeURIComponent(id)}/details`,
+)
+const added = ref<string>()
 onMounted(() => cart.setTenant(slug))
 
 function add(draft: CartDraft) {
   cart.addItem(draft)
   navigateTo(`/${slug}`)
+}
+async function addTogether(other: Product) {
+  cart.addItem(draftOf(other))
+  added.value = undefined
+  await nextTick()
+  added.value = other.nome
 }
 </script>
 
@@ -38,7 +51,20 @@ function add(draft: CartDraft) {
     <ErrorState v-else-if="error" title="Produto indisponível" @retry="refresh" />
     <template v-else-if="product">
       <ReferenceStoreNotice :type="storeType?.tipo" class="mb-4" />
-      <ProductConfigurator :product="product" @add="add" />
+      <ProductConfigurator
+        :product="product"
+        :in-cart="productQuantity(cart.lines, product.id)"
+        @add="add"
+      >
+        <ProductDetails
+          v-if="details"
+          :details="details"
+          :price-hint="storeType?.tipo === 'PUBLICA'"
+          :added="added"
+          @select="navigateTo(`/${slug}/produto/${$event.id}`)"
+          @quick-add="addTogether"
+        />
+      </ProductConfigurator>
     </template>
   </div>
 </template>

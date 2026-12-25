@@ -5,7 +5,12 @@ import { lineTotal } from '../../cart/utils/cart'
 import { describeItem } from '../../products/utils/measure'
 import SubstitutePicker from './SubstitutePicker.vue'
 
-defineProps<{ line: CartLine; substitutes: Substitute[] }>()
+defineProps<{
+  line: CartLine
+  /** Quanto há deste produto na sacola, somando as outras linhas dele. */
+  ofProduct: number
+  substitutes: Substitute[]
+}>()
 const emit = defineEmits<{
   change: [payload: { preference: MissingPreference; substitute?: { id: number; name: string } }]
 }>()
@@ -34,7 +39,7 @@ function chooseSubstitute(substitute: Substitute) {
         </h3>
         <p class="mt-1 text-xs text-[var(--color-muted)]">Se este item não estiver disponível:</p>
       </div>
-      <MoneyDisplay class="shrink-0 text-sm font-bold" :value="lineTotal(line)" />
+      <MoneyDisplay class="shrink-0 text-sm font-bold" :value="lineTotal(line, ofProduct)" />
     </div>
     <label
       v-if="!line.refundOnly && substitutes.length"

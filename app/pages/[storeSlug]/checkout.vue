@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { describeItem } from '~/features/products/utils/measure'
-import { lineTotal } from '~/features/cart/utils/cart'
+import { lineTotal, productQuantity } from '~/features/cart/utils/cart'
 import {
   ChevronLeftIcon,
   CreditCardIcon,
@@ -628,6 +628,7 @@ async function handleBack() {
         v-else
         :key="line.lineId"
         :line="line"
+        :of-product="productQuantity(cart.lines, line.productId)"
         :substitutes="substitutes[line.productId] ?? []"
         @change="updatePreference(line.lineId, $event)"
       />
@@ -647,7 +648,7 @@ async function handleBack() {
         >
           <div class="flex justify-between gap-3">
             <span>{{ describeItem(line.quantity, line.name, line.measure) }}</span
-            ><MoneyDisplay :value="lineTotal(line)" />
+            ><MoneyDisplay :value="lineTotal(line, productQuantity(cart.lines, line.productId))" />
           </div>
           <p class="mt-1 text-xs text-[var(--color-muted)]">
             Se faltar:

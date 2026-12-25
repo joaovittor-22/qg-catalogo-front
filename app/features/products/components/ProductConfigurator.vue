@@ -4,10 +4,18 @@ import type { CartDraft } from '../../cart/types'
 import type { Product } from '../../storefront/types'
 import { lineTotal } from '../../cart/utils/cart'
 import { formatAmount, isFractional, measureOf, priceSuffix } from '../utils/measure'
+import { wholesaleFrom, wholesaleOf } from '../utils/wholesale'
 import QuantityStepper from './QuantityStepper.vue'
 import { animateToCart } from '../../cart/utils/animate-to-cart'
 
-const props = defineProps<{ product: Product }>()
+const props = withDefaults(
+  defineProps<{
+    product: Product
+    /** Quanto deste produto já está na sacola: conta para o atacado. */
+    inCart?: number
+  }>(),
+  { inCart: 0 },
+)
 const emit = defineEmits<{ add: [draft: CartDraft] }>()
 const quantity = ref(1)
 const note = ref('')
@@ -20,6 +28,7 @@ const selectedAdditions = computed(() =>
 )
 const measure = computed(() => measureOf(props.product))
 const price = computed(() => props.product.precoEfetivo ?? props.product.preco ?? 0)
+const wholesale = computed(() => wholesaleOf(props.product))
 const additions = computed(() =>
   selectedAdditions.value.map((item) => ({
     id: item.id,
@@ -28,12 +37,16 @@ const additions = computed(() =>
   })),
 )
 const total = computed(() =>
-  lineTotal({
-    unitPrice: price.value,
-    quantity: quantity.value,
-    measure: measure.value,
-    additions: additions.value,
-  }),
+  lineTotal(
+    {
+      unitPrice: price.value,
+      wholesale: wholesale.value,
+      quantity: quantity.value,
+      measure: measure.value,
+      additions: additions.value,
+    },
+    quantity.value + props.inCart,
+  ),
 )
 
 function toggle(id?: number) {
@@ -54,6 +67,7 @@ function add(event?: MouseEvent) {
     name: props.product.nome ?? 'Produto',
     imageUrl: props.product.fotoUrl,
     unitPrice: price.value,
+    wholesale: wholesale.value,
     measure: measure.value,
     quantity: quantity.value,
     additions: additions.value,
@@ -88,7 +102,24 @@ function add(event?: MouseEvent) {
       <p v-if="product.descricao" class="mt-3 text-sm text-[var(--color-muted)]">
         {{ product.descricao }}
       </p>
-      <p class="mt-4 text-xl font-bold">
+      <dl v-if="wholesale" class="price-pair" data-testid="precos">
+        <div>
+          <dt class="sr-only">Preço de atacado</dt>
+          <dd class="text-xl font-extrabold text-[var(--color-success)]">
+            <MoneyDisplay :value="wholesale.price" />{{ priceSuffix(measure) }}
+          </dd>
+          <dd class="wholesale-pill">{{ wholesaleFrom(wholesale.minimum, measure) }}</dd>
+        </div>
+        <div>
+          <dd class="text-xl font-bold">
+            <MoneyDisplay :value="price" />{{ priceSuffix(measure) }}
+          </dd>
+          <dt class="mt-1 text-xs text-[var(--color-muted)]">
+            {{ isFractional(measure) ? 'Preço normal' : 'Preço unitário' }}
+          </dt>
+        </div>
+      </dl>
+      <p v-else class="mt-4 text-xl font-bold">
         <MoneyDisplay :value="price" />{{ priceSuffix(measure) }}
       </p>
       <p v-if="isFractional(measure)" class="mt-1 text-sm text-[var(--color-muted)]">
@@ -139,6 +170,7 @@ function add(event?: MouseEvent) {
         >{{ note.length }}/500</span
       ></label
     >
+    <slot />
     <div class="product-action">
       <QuantityStepper v-model="quantity" :measure="measure" /><UiButton
         class="flex-1"
@@ -173,6 +205,26 @@ function add(event?: MouseEvent) {
   min-height: 0;
   object-fit: contain;
   background: white;
+}
+.price-pair {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.price-pair > div + div {
+  border-left: 1px solid var(--color-border);
+  padding-left: var(--space-4);
+}
+.wholesale-pill {
+  margin-top: 0.25rem;
+  width: fit-content;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+  padding: 0.15rem 0.6rem;
+  color: white;
+  font-size: var(--text-xs);
+  font-weight: 700;
 }
 .addition-row {
   display: flex;

@@ -7,6 +7,7 @@ import {
   ImagesIcon,
   LayoutListIcon,
   PackageIcon,
+  StarIcon,
   StoreIcon,
 } from '@lucide/vue'
 
@@ -57,11 +58,19 @@ const allModules = [
     copy: 'Dê desconto a partir de um valor de pedido.',
     icon: BadgePercentIcon,
     to: '/admin/cupons',
+    seller: true,
+  },
+  {
+    title: 'Avaliações',
+    copy: 'Veja a nota e os comentários de quem comprou.',
+    icon: StarIcon,
+    to: '/admin/avaliacoes',
+    seller: true,
   },
 ]
-// Loja pública não vende: não tem cupom.
+// Loja pública não vende: não tem cupom nem avaliação.
 const modules = computed(() =>
-  allModules.filter((item) => item.to !== '/admin/cupons' || user.value?.tipoLoja !== 'PUBLICA'),
+  allModules.filter((item) => !item.seller || user.value?.tipoLoja !== 'PUBLICA'),
 )
 </script>
 

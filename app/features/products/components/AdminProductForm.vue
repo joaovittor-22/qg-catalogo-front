@@ -3,12 +3,18 @@ import { ImageIcon, PlusIcon, SaveIcon, Trash2Icon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 import { measureOf } from '../utils/measure'
 import SaleUnitFields from './SaleUnitFields.vue'
+import WholesaleFields from './WholesaleFields.vue'
 import { SEASON_OPTIONS } from '../../seasonal/seasonal'
 import { productSchema, type ProductFormValue } from '../schemas/product'
 
 type Category = components['schemas']['CategoriaResponse']
 type Product = components['schemas']['ProdutoResponse']
-const props = defineProps<{ product?: Product; saving?: boolean }>()
+const props = defineProps<{
+  product?: Product
+  saving?: boolean
+  /** Loja que não vende: o que houver de atacado fica guardado, sem aparecer. */
+  publicStore?: boolean
+}>()
 const emit = defineEmits<{ save: [value: ProductFormValue] }>()
 const { data: categories, status } = await useFetch<Category[]>('/api/admin/categorias')
 const form = reactive<ProductFormValue>({
@@ -17,6 +23,9 @@ const form = reactive<ProductFormValue>({
   categoriaId: props.product?.categoriaId ?? 0,
   preco: props.product?.preco ?? 0,
   precoPromocional: props.product?.precoPromocional,
+  precoAtacado: props.product?.precoAtacado,
+  atacadoMinimo: props.product?.atacadoMinimo,
+  informacoes: props.product?.informacoes ?? '',
   fotoUrl: props.product?.fotoUrl ?? '',
   ativo: props.product?.ativo ?? true,
   destaque: props.product?.destaque ?? false,
@@ -74,8 +83,16 @@ function addExtra() {
           >Descrição<UiTextarea
             v-model="form.descricao"
             class="mt-1"
-            placeholder="Ingredientes, tamanho e detalhes"
-        /></label>
+            placeholder="Marca ou uma frase curta, até 160 letras"
+          /><span class="text-xs text-[var(--color-danger)]">{{ issues.descricao }}</span></label
+        >
+        <label class="block text-sm font-bold"
+          >Sobre o produto<UiTextarea
+            v-model="form.informacoes"
+            class="mt-1 min-h-36"
+            placeholder="Ingredientes, embalagem, modo de usar. Aparece na tela do produto."
+          /><span class="text-xs text-[var(--color-danger)]">{{ issues.informacoes }}</span></label
+        >
         <label class="block text-sm font-bold"
           >URL da foto<UiInput v-model="form.fotoUrl" class="mt-1" placeholder="https://..." /><span
             class="text-xs text-[var(--color-danger)]"
@@ -146,6 +163,13 @@ function addExtra() {
           v-model:step="form.passo"
           :price="form.precoPromocional || form.preco"
           :error="issues.passo"
+        />
+        <WholesaleFields
+          v-if="!publicStore"
+          v-model:price="form.precoAtacado"
+          v-model:minimum="form.atacadoMinimo"
+          :measure="{ unit: form.unidadeVenda, step: form.passo }"
+          :error="issues.precoAtacado"
         />
         <div>
           <label class="block text-sm font-bold"

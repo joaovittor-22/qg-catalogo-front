@@ -90,4 +90,15 @@ describe('carrinho: produto por quilo', () => {
     expect(cart.lines).toHaveLength(1)
     expect(cart.lines[0]).toMatchObject({ quantity: 1, unitPrice: 8.99, measure: banana.measure })
   })
+
+  it('adicionar de novo atualiza o preço em todas as linhas do produto', () => {
+    const cart = useCartStore()
+    cart.setTenant('loja-a')
+    const coffee: CartDraft = { ...arroz, productId: 7, name: 'Café 500g', unitPrice: 15 }
+    cart.addItem({ ...coffee, note: 'bem embalado' })
+    cart.addItem({ ...coffee, quantity: 2, wholesale: { price: 13.3, minimum: 3 } })
+    expect(cart.subtotal).toBeCloseTo(39.9)
+    cart.addItem(coffee)
+    expect(cart.subtotal).toBe(60)
+  })
 })

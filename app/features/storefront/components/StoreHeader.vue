@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Clock3Icon, StoreIcon } from '@lucide/vue'
+import { Clock3Icon, StarIcon, StoreIcon } from '@lucide/vue'
 import type { StoreInfo } from '../types'
+import { describeCount, formatAverage } from '../../ratings/ratings'
 import { formatNextOpening } from '~/utils/date'
 
 const props = defineProps<{
@@ -9,7 +10,10 @@ const props = defineProps<{
   nextOpening?: string
   /** Loja pública não vende nem entrega: sem horário e sem prazo. */
   hideStatus?: boolean
+  /** Média e total; ausente enquanto ninguém avaliou. */
+  rating?: { media: number; total: number }
 }>()
+defineEmits<{ ratings: [] }>()
 const opensAt = computed(() => (props.nextOpening ? formatNextOpening(props.nextOpening) : ''))
 </script>
 
@@ -28,9 +32,14 @@ const opensAt = computed(() => (props.nextOpening ? formatNextOpening(props.next
         <StoreIcon v-else :size="27" aria-hidden="true" />
       </div>
       <div class="min-w-0 flex-1">
-        <p class="truncate font-[var(--font-display)] text-2xl font-extrabold tracking-[-.025em]">
-          {{ store.nomeFantasia }}
-        </p>
+        <div class="flex items-center gap-2">
+          <p
+            class="line-clamp-2 min-w-0 flex-1 break-words font-[var(--font-display)] text-[1.35rem] font-extrabold leading-tight tracking-[-.025em] sm:text-2xl"
+          >
+            {{ store.nomeFantasia }}
+          </p>
+          <div v-if="$slots.menu" class="-my-2 -mr-2 flex-none"><slot name="menu" /></div>
+        </div>
         <div v-if="!hideStatus" class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span class="status-chip" :data-open="open || undefined">
             <span class="status-dot" aria-hidden="true" />{{
@@ -44,7 +53,22 @@ const opensAt = computed(() => (props.nextOpening ? formatNextOpening(props.next
             min
           </span>
         </div>
-        <div v-if="$slots.default" class="mt-1.5"><slot /></div>
+        <div v-if="rating || $slots.default" class="mt-1.5 flex flex-wrap items-center gap-x-2">
+          <button
+            v-if="rating"
+            type="button"
+            class="rating"
+            :aria-label="`Nota ${formatAverage(rating.media)} de 5, ${describeCount(rating.total)}. Ver avaliações`"
+            data-testid="nota-da-loja"
+            @click="$emit('ratings')"
+          >
+            <span
+              ><StarIcon :size="14" aria-hidden="true" />{{ formatAverage(rating.media) }}
+              <small>({{ rating.total.toLocaleString('pt-BR') }})</small></span
+            >
+          </button>
+          <slot />
+        </div>
       </div>
     </div>
   </header>
@@ -113,6 +137,36 @@ const opensAt = computed(() => (props.nextOpening ? formatNextOpening(props.next
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 0 3px color-mix(in srgb, currentColor, transparent 82%);
+}
+/* O toque vale 44px; a pílula desenhada tem a altura das outras. */
+.rating {
+  display: inline-flex;
+  min-height: 2.75rem;
+  margin-block: -0.5rem;
+  align-items: center;
+}
+.rating span {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  padding-inline: 0.6rem;
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+  font-weight: 800;
+}
+.rating small {
+  font-size: inherit;
+  font-weight: 600;
+}
+.rating svg {
+  color: #b7791f;
+  fill: #e9a820;
+}
+.rating:hover span {
+  border-color: var(--color-primary);
 }
 .info-chip {
   color: var(--color-muted);

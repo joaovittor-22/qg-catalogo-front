@@ -11,6 +11,7 @@ import {
   LayoutListIcon,
   LogOutIcon,
   PackageIcon,
+  StarIcon,
   TruckIcon,
   UsersIcon,
 } from '@lucide/vue'
@@ -27,6 +28,7 @@ const allItems = [
   { label: 'Página inicial', icon: LayoutListIcon, to: '/admin/secoes', secondary: true },
   { label: 'Banners', icon: ImagesIcon, to: '/admin/banners', secondary: true },
   { label: 'Cupons', icon: BadgePercentIcon, to: '/admin/cupons', secondary: true, seller: true },
+  { label: 'Avaliações', icon: StarIcon, to: '/admin/avaliacoes', secondary: true, seller: true },
   { label: 'Entrega', icon: TruckIcon, to: '/admin/entrega', secondary: true },
   { label: 'Entregadores', icon: BikeIcon, to: '/admin/entregadores', secondary: true },
   { label: 'Empresa', icon: Building2Icon, to: '/admin/empresa' },
@@ -34,7 +36,7 @@ const allItems = [
   { label: 'Pagamentos', icon: CreditCardIcon, to: '/admin/pagamentos', owner: true },
 ]
 // O atendente vê o painel todo, menos o plano e o cadastro de atendentes. Loja pública não vende:
-// não tem cupom.
+// não tem cupom nem avaliação.
 const items = computed(() =>
   allItems.filter(
     (item) =>
@@ -54,7 +56,7 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
       <p class="mt-1 text-xs text-white/55">
         {{ isAttendant ? 'Painel do atendente' : 'Painel da loja' }}
       </p>
-      <nav class="mt-8 space-y-1" aria-label="Painel administrativo">
+      <nav class="admin-nav space-y-1" aria-label="Painel administrativo">
         <NuxtLink
           v-for="item in items"
           :key="item.label"
@@ -68,7 +70,7 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
       </nav>
       <UiButton
         variant="ghost"
-        class="mt-auto w-full justify-start text-white hover:bg-white/10"
+        class="mt-auto w-full flex-none justify-start text-white hover:bg-white/10"
         @click="logout"
       >
         <LogOutIcon :size="17" />Sair
@@ -157,6 +159,15 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
     color: white;
     background: linear-gradient(165deg, #11291d, #0b3d29);
     box-shadow: var(--shadow-md);
+  }
+  /* Em tela baixa a lista rola, e o Sair continua à vista. */
+  .admin-nav {
+    min-height: 0;
+    margin: 1.75rem -0.25rem 0.5rem;
+    padding: 0.25rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.3) transparent;
   }
   .admin-sidebar :deep(.app-logo) {
     color: white;

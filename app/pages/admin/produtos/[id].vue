@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { useAuth } from '~/features/auth/composables/useAuth'
 import AdminProductForm from '~/features/products/components/AdminProductForm.vue'
 import { ArrowLeftIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 import type { ProductFormValue } from '~/features/products/schemas/product'
 type Product = components['schemas']['ProdutoResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
+const { user } = useAuth()
 const route = useRoute()
 const id = String(route.params.id)
 const endpoint = `/api/admin/produtos/${id}`
@@ -45,7 +47,11 @@ async function save(value: ProductFormValue) {
       >
         {{ message }}
       </p>
-      <AdminProductForm :product="product" :saving="saving" @save="save"
+      <AdminProductForm
+        :product="product"
+        :saving="saving"
+        :public-store="user?.tipoLoja === 'PUBLICA'"
+        @save="save"
     /></template>
   </div>
 </template>

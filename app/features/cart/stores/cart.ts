@@ -63,10 +63,15 @@ export const useCartStore = defineStore('cart', () => {
         existing.measure?.step === draft.measure?.step
       existing.quantity = (sameMeasure ? existing.quantity : 0) + draft.quantity
       existing.measure = draft.measure
-      existing.unitPrice = draft.unitPrice
       existing.refundOnly = draft.refundOnly
       if (draft.refundOnly) clearSubstitute(existing, 'reembolsar')
     } else lines.value.push({ ...draft, lineId })
+    // As outras linhas do produto (com adicional, com observação) seguem o preço de agora.
+    for (const line of lines.value) {
+      if (line.productId !== draft.productId) continue
+      line.unitPrice = draft.unitPrice
+      line.wholesale = draft.wholesale
+    }
   }
 
   function addItem(draft: CartDraft) {

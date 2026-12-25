@@ -18,6 +18,7 @@ const emit = defineEmits<{ submit: [value: ProductRequest] }>()
 const form = reactive({
   nome: props.initial?.nome ?? '',
   descricao: props.initial?.descricao ?? '',
+  informacoes: props.initial?.informacoes ?? '',
   categoriaId: props.initial?.categoriaId ?? 0,
   precoSugerido: props.initial?.precoSugerido ?? 0,
   fotoUrl: props.initial?.fotoUrl ?? '',
@@ -44,6 +45,7 @@ function submit() {
   emit('submit', {
     ...result.data,
     descricao: result.data.descricao || undefined,
+    informacoes: result.data.informacoes || undefined,
     fotoUrl: result.data.fotoUrl || undefined,
   })
 }
@@ -60,6 +62,21 @@ function submit() {
       <div>
         <label class="text-sm font-bold" for="catalog-description">Descrição</label>
         <UiTextarea id="catalog-description" v-model="form.descricao" class="mt-1" />
+        <p v-if="errors.descricao" class="mt-1 text-xs text-[var(--color-danger)]">
+          {{ errors.descricao }}
+        </p>
+      </div>
+      <div>
+        <label class="text-sm font-bold" for="catalog-information">Sobre o produto</label>
+        <UiTextarea
+          id="catalog-information"
+          v-model="form.informacoes"
+          class="mt-1 min-h-36"
+          placeholder="Ingredientes, embalagem, modo de usar. A loja que importa recebe uma cópia."
+        />
+        <p v-if="errors.informacoes" class="mt-1 text-xs text-[var(--color-danger)]">
+          {{ errors.informacoes }}
+        </p>
       </div>
       <div class="grid gap-4 sm:grid-cols-2">
         <div>

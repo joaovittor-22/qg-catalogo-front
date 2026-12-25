@@ -1,6 +1,8 @@
 import type { components } from '../../../shared/api/generated/schema'
 
 export type Product = components['schemas']['ProdutoResponse']
+/** Abaixo do produto aberto: o texto da loja e o que costuma ir junto. */
+export type ProductDetails = components['schemas']['DetalhesResponse']
 /** Um pedaço da página inicial: oferta do dia, época do ano ou categoria. */
 export type StoreSection = components['schemas']['SecaoResponse']
 /** Um tipo de produto dentro da categoria: "Cervejas" em "Bebidas". */
@@ -32,14 +34,39 @@ export interface StoreInfo {
   tempoEstimadoMax?: number
 }
 
+/** O que o menu da loja mostra além do cabeçalho. */
+export type StoreProfile = StoreInfo &
+  Pick<
+    components['schemas']['EmpresaResponse'],
+    | 'razaoSocial'
+    | 'cnpj'
+    | 'telefone'
+    | 'email'
+    | 'instagram'
+    | 'rua'
+    | 'numero'
+    | 'complemento'
+    | 'bairro'
+    | 'cidade'
+    | 'uf'
+    | 'cep'
+    | 'freteGratisAPartir'
+    | 'fuso'
+    | 'horarios'
+  >
+
 export interface CatalogPayload {
   /** Fechada, `proximaAbertura` diz quando abre de novo (no fuso da loja). */
   store: {
-    empresa: StoreInfo
+    empresa: StoreProfile
     tipo?: StoreType
     abertaAgora: boolean
     proximaAbertura?: string
     cupons?: StoreCoupon[]
+    /** Falso na loja pública e na que desligou as avaliações. */
+    recebeAvaliacoes?: boolean
+    /** Média e total; ausente enquanto ninguém avaliou. */
+    avaliacoes?: { media: number; total: number }
   }
   categories: Category[]
   payments: PaymentMethod[]

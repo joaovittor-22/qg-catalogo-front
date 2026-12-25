@@ -10,6 +10,7 @@ import {
   PencilIcon,
   PlusIcon,
   Share2Icon,
+  StarIcon,
   StoreIcon,
 } from '@lucide/vue'
 import type { components } from '../../../../../shared/api/generated/schema'
@@ -205,6 +206,24 @@ async function shareLink() {
             <span class="label">{{ step.label }}</span>
           </li>
         </ol>
+      </UiCard>
+
+      <UiCard v-if="order.avaliacaoToken" class="space-y-3" data-testid="convite-avaliar">
+        <h2 class="font-[var(--font-display)] text-lg font-bold">Como foi a compra?</h2>
+        <p class="text-sm text-[var(--color-muted)]">
+          A sua nota ajuda quem ainda vai comprar nesta loja.
+        </p>
+        <NuxtLink
+          class="block"
+          :to="{
+            path: `/${slug}/pedido/${orderNumber}/avaliar`,
+            query: { a: order.avaliacaoToken },
+          }"
+        >
+          <UiButton class="w-full"
+            ><StarIcon :size="18" aria-hidden="true" />Avaliar a compra</UiButton
+          >
+        </NuxtLink>
       </UiCard>
 
       <UiCard v-if="status === 'pendente'" class="space-y-3">

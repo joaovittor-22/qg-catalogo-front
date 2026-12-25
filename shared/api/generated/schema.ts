@@ -280,6 +280,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/avaliacoes/ativas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Liga ou desliga as avaliacoes da loja
+         * @description Desligadas, somem da loja e nenhum link e enviado; as que existem ficam guardadas e voltam ao religar. So o administrador da loja.
+         */
+        put: operations["ativar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/atendentes/{id}": {
         parameters: {
             query?: never;
@@ -383,6 +403,32 @@ export interface paths {
          *     depois de a pagina abrir: **409**.
          */
         post: operations["concluirConferencia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/{slug}/pedidos/{numero}/avaliacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * O pedido a avaliar
+         * @description Exige a chave do link de avaliacao no cabecalho `X-Avaliacao-Token`; a do
+         *     acompanhamento nao serve. O pedido precisa ter sido confirmado por um atendente
+         *     e concluido. Fora disso, numero errado e chave errada respondem o mesmo **404**.
+         */
+        get: operations["abrir"];
+        put?: never;
+        /**
+         * Avalia a compra
+         * @description Uma vez por pedido; a segunda responde **409**.
+         */
+        post: operations["avaliar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1577,6 +1623,26 @@ export interface paths {
         patch: operations["alterarAtivacao_1"];
         trace?: never;
     };
+    "/api/admin/avaliacoes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Oculta ou volta a mostrar o comentario
+         * @description So o texto: a nota continua na media. So o administrador da loja.
+         */
+        patch: operations["ocultar"];
+        trace?: never;
+    };
     "/api/public/{slug}/vitrine": {
         parameters: {
             query?: never;
@@ -1671,6 +1737,28 @@ export interface paths {
             cookie?: never;
         };
         get: operations["substitutos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/{slug}/produtos/{id}/detalhes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * O que a tela do produto mostra abaixo dele
+         * @description `informacoes` e o texto que a loja escreveu, ausente quando nao ha. `pecaTambem` traz ate
+         *     10 produtos que costumam ir junto (cafe com acucar, filtro e leite), os mais vendidos de cada
+         *     tipo; sem combinacao conhecida, outros da mesma categoria. Vale nas lojas PUBLICA e PRIVADA.
+         */
+        get: operations["detalhes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1844,6 +1932,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/{slug}/avaliacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Avaliacoes da loja, das mais novas para as mais antigas
+         * @description Vinte por pagina, com a media e quantas ha em cada nota. Loja publica: **404**.
+         */
+        get: operations["listar_8"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plataforma/footprints": {
         parameters: {
             query?: never;
@@ -1855,7 +1963,7 @@ export interface paths {
          * Lista o rastro de operações, do mais recente para o mais antigo
          * @description Filtre por loja, por usuário e/ou por ação (`CADASTRO_LOJISTA`, `LOJA_CRIADA`, `ASSINATURA_CONTRATADA`...). Cada linha traz o IP, o aparelho e a rota de onde a operação saiu.
          */
-        get: operations["listar_8"];
+        get: operations["listar_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2130,7 +2238,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_9"];
+        get: operations["listar_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2209,6 +2317,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/pedidos/{id}/avaliacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["doPedido"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/pedidos/pendentes/{numero}": {
         parameters: {
             query?: never;
@@ -2249,7 +2373,7 @@ export interface paths {
             cookie?: never;
         };
         /** O que foi enviado ao cliente sobre um pedido (e por que algo não foi) */
-        get: operations["doPedido"];
+        get: operations["doPedido_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2336,6 +2460,22 @@ export interface paths {
         };
         /** Plano atual, uso do mes e pagamento em aberto */
         get: operations["subscription"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/avaliacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listar_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2510,6 +2650,7 @@ export interface components {
             unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
             /** Format: int32 */
             passo?: number;
+            informacoes?: string;
         };
         CatalogoProdutoResponse: {
             /** Format: int64 */
@@ -2527,6 +2668,7 @@ export interface components {
             unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
             /** Format: int32 */
             passo?: number;
+            informacoes?: string;
         };
         CatalogoCategoriaRequest: {
             nome: string;
@@ -2654,6 +2796,10 @@ export interface components {
             passo?: number;
             /** @enum {string} */
             sazonal?: "ANO_TODO" | "PANETONE" | "CHESTER" | "OVO_DE_PASCOA";
+            precoAtacado?: number;
+            /** Format: int32 */
+            atacadoMinimo?: number;
+            informacoes?: string;
         };
         AdicionalResponse: {
             /** Format: int64 */
@@ -2688,6 +2834,10 @@ export interface components {
             passo?: number;
             /** @enum {string} */
             sazonal?: "ANO_TODO" | "PANETONE" | "CHESTER" | "OVO_DE_PASCOA";
+            precoAtacado?: number;
+            /** Format: int32 */
+            atacadoMinimo?: number;
+            informacoes?: string;
         };
         PreferenciasRequest: {
             email: boolean;
@@ -2968,6 +3118,9 @@ export interface components {
             ativo?: boolean;
             noAr?: boolean;
         };
+        AtivarAvaliacoesRequest: {
+            ativas: boolean;
+        };
         AtendenteRequest: {
             nome: string;
             usuario: string;
@@ -3001,6 +3154,19 @@ export interface components {
         };
         ConcluirConferenciaResponse: {
             whatsappUrl?: string;
+        };
+        AvaliarRequest: {
+            /** Format: int32 */
+            nota: number;
+            comentario?: string;
+        };
+        AvaliacaoDoPedidoResponse: {
+            numero?: string;
+            loja?: string;
+            nome?: string;
+            /** Format: int32 */
+            nota?: number;
+            comentario?: string;
         };
         MontarListaRequest: {
             /** Format: int32 */
@@ -3372,6 +3538,23 @@ export interface components {
         EntregadorAtivoRequest: {
             ativo: boolean;
         };
+        OcultarComentarioRequest: {
+            comentarioOculto: boolean;
+        };
+        AvaliacaoDaLojaResponse: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            pedidoId?: number;
+            numero?: string;
+            nome?: string;
+            /** Format: int32 */
+            nota?: number;
+            comentario?: string;
+            comentarioOculto?: boolean;
+            /** Format: date-time */
+            criadaEm?: string;
+        };
         BannerPublicoResponse: {
             /** Format: int64 */
             id?: number;
@@ -3409,6 +3592,10 @@ export interface components {
             nome?: string;
             preco?: number;
             diferenca?: number;
+        };
+        DetalhesResponse: {
+            informacoes?: string;
+            pecaTambem?: components["schemas"]["ProdutoResponse"][];
         };
         PontoResponse: {
             latitude?: number;
@@ -3496,6 +3683,7 @@ export interface components {
             whatsappUrl?: string;
             loja?: components["schemas"]["LojaAcompanhamento"];
             rastreio?: components["schemas"]["RastreioResponse"];
+            avaliacaoToken?: string;
         };
         LojaAcompanhamento: {
             nome?: string;
@@ -3522,6 +3710,24 @@ export interface components {
             tipo?: string;
             ativo?: boolean;
             chavePix?: string;
+        };
+        AvaliacaoResponse: {
+            /** Format: int64 */
+            id?: number;
+            nome?: string;
+            /** Format: int32 */
+            nota?: number;
+            comentario?: string;
+            /** Format: date-time */
+            criadaEm?: string;
+        };
+        AvaliacoesResponse: {
+            media?: number;
+            /** Format: int64 */
+            total?: number;
+            porNota?: number[];
+            itens?: components["schemas"]["AvaliacaoResponse"][];
+            temMais?: boolean;
         };
         FootprintResponse: {
             /** Format: int64 */
@@ -3660,6 +3866,12 @@ export interface components {
             encerradaPor?: string;
             devolucoes?: components["schemas"]["DevolucaoResponse"][];
         };
+        AvaliacaoNoPainelResponse: {
+            /** Format: int32 */
+            nota?: number;
+            comentario?: string;
+            whatsappUrl?: string;
+        };
         ContagemStatusResponse: {
             /** Format: int64 */
             novo?: number;
@@ -3705,6 +3917,15 @@ export interface components {
             pedidosNoMes?: number;
             /** Format: int32 */
             limitePedidosMes?: number;
+        };
+        AvaliacoesDaLojaResponse: {
+            ativas?: boolean;
+            media?: number;
+            /** Format: int64 */
+            total?: number;
+            porNota?: number[];
+            itens?: components["schemas"]["AvaliacaoDaLojaResponse"][];
+            temMais?: boolean;
         };
         AcessoPainelResponse: {
             codigoEmpresa?: string;
@@ -4282,6 +4503,28 @@ export interface operations {
             };
         };
     };
+    ativar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AtivarAvaliacoesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     atualizar_5: {
         parameters: {
             query?: never;
@@ -4426,6 +4669,60 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ConcluirConferenciaResponse"];
+                };
+            };
+        };
+    };
+    abrir: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Avaliacao-Token": string;
+            };
+            path: {
+                slug: string;
+                numero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AvaliacaoDoPedidoResponse"];
+                };
+            };
+        };
+    };
+    avaliar: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Avaliacao-Token": string;
+            };
+            path: {
+                slug: string;
+                numero: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvaliarRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AvaliacaoDoPedidoResponse"];
                 };
             };
         };
@@ -6256,6 +6553,32 @@ export interface operations {
             };
         };
     };
+    ocultar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OcultarComentarioRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AvaliacaoDaLojaResponse"];
+                };
+            };
+        };
+    };
     vitrine: {
         parameters: {
             query?: never;
@@ -6350,6 +6673,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SugestaoSubstitutoResponse"][];
+                };
+            };
+        };
+    };
+    detalhes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DetalhesResponse"];
                 };
             };
         };
@@ -6546,6 +6892,30 @@ export interface operations {
         };
     };
     listar_8: {
+        parameters: {
+            query?: {
+                pagina?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AvaliacoesResponse"];
+                };
+            };
+        };
+    };
+    listar_9: {
         parameters: {
             query?: {
                 tenantId?: number;
@@ -6862,7 +7232,7 @@ export interface operations {
             };
         };
     };
-    listar_9: {
+    listar_10: {
         parameters: {
             query?: {
                 status?: string;
@@ -6974,6 +7344,28 @@ export interface operations {
             };
         };
     };
+    doPedido: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AvaliacaoNoPainelResponse"];
+                };
+            };
+        };
+    };
     pendente: {
         parameters: {
             query?: never;
@@ -7016,7 +7408,7 @@ export interface operations {
             };
         };
     };
-    doPedido: {
+    doPedido_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -7136,6 +7528,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AssinaturaResponse"];
+                };
+            };
+        };
+    };
+    listar_11: {
+        parameters: {
+            query?: {
+                pagina?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AvaliacoesDaLojaResponse"];
                 };
             };
         };

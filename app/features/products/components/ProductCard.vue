@@ -2,6 +2,7 @@
 import { InfoIcon, PlusIcon, UtensilsIcon } from '@lucide/vue'
 import type { Product } from '../../storefront/types'
 import { formatAmount, isFractional, measureOf, priceSuffix } from '../utils/measure'
+import { wholesaleFrom, wholesaleOf } from '../utils/wholesale'
 import { animateToCart } from '../../cart/utils/animate-to-cart'
 
 const props = withDefaults(
@@ -21,6 +22,7 @@ const emit = defineEmits<{
 }>()
 const imageFailed = ref(false)
 const measure = computed(() => measureOf(props.product))
+const wholesale = computed(() => wholesaleOf(props.product))
 
 function handleQuickAdd(product: Product, event: MouseEvent) {
   if (product.adicionais?.length) {
@@ -61,7 +63,23 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
         {{ product.descricao }}
       </p>
       <div class="mt-3 flex items-end justify-between gap-2">
-        <div>
+        <div v-if="wholesale" data-testid="atacado">
+          <span class="block text-xs text-[var(--color-muted)]"
+            ><span class="sr-only">Preço unitário: </span
+            ><MoneyDisplay :value="product.precoEfetivo ?? product.preco ?? 0" />{{
+              priceSuffix(measure)
+            }}</span
+          ><strong class="block text-[var(--color-success)]"
+            ><MoneyDisplay :value="wholesale.price" /><span
+              v-if="isFractional(measure)"
+              class="text-xs font-semibold"
+              >{{ priceSuffix(measure) }}</span
+            ></strong
+          ><span class="block text-xs text-[var(--color-success)]">{{
+            wholesaleFrom(wholesale.minimum, measure)
+          }}</span>
+        </div>
+        <div v-else>
           <span
             v-if="product.precoPromocional"
             class="block text-xs text-[var(--color-muted)] line-through"

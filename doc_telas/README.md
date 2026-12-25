@@ -4,16 +4,16 @@ Um print de cada tela e diálogo do front web e do app do entregador, tirados do
 
 Os nomes terminados em `dialogo` são diálogos; os que começam com `celular` são a mesma tela no celular.
 
-- [Cliente (cardápio e pedido)](#cliente) — 64 prints
-- [Site e admin da loja (lojista)](#admin) — 108 prints
-- [Super admin (plataforma)](#superadmin) — 28 prints
+- [Cliente (cardápio e pedido)](#cliente) — 76 prints
+- [Site e admin da loja (lojista)](#admin) — 112 prints
+- [Super admin (plataforma)](#superadmin) — 29 prints
 - [App do entregador (Android)](#entregador) — 31 prints
 
 <a id="cliente"></a>
 
 ## Cliente (cardápio e pedido)
 
-Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional, endereço já usado no aparelho, aviso de privacidade e quem recebe o pedido: a própria loja, ou o WhatsApp digitado na loja pública), acompanhamento e rastreio do pedido no mapa, a conferência sem login de quem recebeu a lista a loja fechada dizendo quando abre, e a página inicial com ícones, carrossel, capa de seção e cupom por valor mínimo, e produto com preço por quilo. Prints de celular, com um do cardápio no desktop.
+Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opcional, endereço já usado no aparelho, aviso de privacidade e quem recebe o pedido: a própria loja, ou o WhatsApp digitado na loja pública), acompanhamento e rastreio do pedido no mapa, a conferência sem login de quem recebeu a lista a loja fechada dizendo quando abre, e a página inicial com ícones, carrossel, capa de seção e cupom por valor mínimo, produto com preço por quilo e preço de atacado, menu da loja e avaliação da compra. Prints de celular, com um do cardápio no desktop.
 
 ### Cardapio
 
@@ -270,6 +270,54 @@ Quem compra: cardápio da loja, sacola, checkout em 3 passos (com e-mail opciona
 ### Marcas no formulario
 
 ![Marcas no formulario](cliente/64-marcas-no-formulario.png)
+
+### Cardapio preco de atacado
+
+![Cardapio preco de atacado](cliente/65-cardapio-preco-de-atacado.png)
+
+### Produto peca tambem e sobre dialogo
+
+![Produto peca tambem e sobre dialogo](cliente/66-produto-peca-tambem-e-sobre-dialogo.png)
+
+### Carrinho falta para o atacado
+
+![Carrinho falta para o atacado](cliente/67-carrinho-falta-para-o-atacado.png)
+
+### Carrinho preco de atacado
+
+![Carrinho preco de atacado](cliente/68-carrinho-preco-de-atacado.png)
+
+### Menu da loja dialogo
+
+![Menu da loja dialogo](cliente/69-menu-da-loja-dialogo.png)
+
+### Menu perfil da loja dialogo
+
+![Menu perfil da loja dialogo](cliente/70-menu-perfil-da-loja-dialogo.png)
+
+### Menu formas de pagamento dialogo
+
+![Menu formas de pagamento dialogo](cliente/71-menu-formas-de-pagamento-dialogo.png)
+
+### Menu avaliacoes dialogo
+
+![Menu avaliacoes dialogo](cliente/72-menu-avaliacoes-dialogo.png)
+
+### Menu horarios dialogo
+
+![Menu horarios dialogo](cliente/73-menu-horarios-dialogo.png)
+
+### Lojas favoritas
+
+![Lojas favoritas](cliente/74-lojas-favoritas.png)
+
+### Pedido convite para avaliar
+
+![Pedido convite para avaliar](cliente/75-pedido-convite-para-avaliar.png)
+
+### Avaliar a compra
+
+![Avaliar a compra](cliente/76-avaliar-a-compra.png)
 
 <a id="admin"></a>
 
@@ -709,6 +757,22 @@ Página inicial com os planos, entrada em dois passos (senha e código por e-mai
 
 ![Celular produtos sazonais](admin/108-celular-produtos-sazonais.png)
 
+### Produto atacado e sobre
+
+![Produto atacado e sobre](admin/109-produto-atacado-e-sobre.png)
+
+### Avaliacoes
+
+![Avaliacoes](admin/110-avaliacoes.png)
+
+### Avaliacoes desligadas
+
+![Avaliacoes desligadas](admin/111-avaliacoes-desligadas.png)
+
+### Pedido com avaliacao
+
+![Pedido com avaliacao](admin/112-pedido-com-avaliacao.png)
+
 <a id="superadmin"></a>
 
 ## Super admin (plataforma)
@@ -826,6 +890,10 @@ Administração da plataforma: números, lojas, catálogo global, termos e priva
 ### Produto global por quilo
 
 ![Produto global por quilo](superadmin/28-produto-global-por-quilo.png)
+
+### Produto global sobre o produto
+
+![Produto global sobre o produto](superadmin/29-produto-global-sobre-o-produto.png)
 
 <a id="entregador"></a>
 

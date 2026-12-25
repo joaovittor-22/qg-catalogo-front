@@ -1,4 +1,5 @@
 import type { Measure } from '../products/utils/measure'
+import type { Wholesale } from '../products/utils/wholesale'
 
 export interface CartAddition {
   id?: number
@@ -16,6 +17,8 @@ export interface CartLine {
   imageUrl?: string
   /** Preço cadastrado: de cada, ou do kg, de 100 g, do litro, do metro. */
   unitPrice: number
+  /** Ausente em sacola antiga, em produto sem atacado e em loja que não vende. */
+  wholesale?: Wholesale
   /** Ausente em sacola antiga e na venda por unidade. */
   measure?: Measure
   /** Quantas vezes o "+" foi tocado: no peso, cada uma vale `measure.step`. */

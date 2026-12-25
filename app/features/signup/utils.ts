@@ -22,6 +22,7 @@ export const RESERVED_SLUGS = [
   'assets',
   'cadastro',
   'esqueci-senha',
+  'favoritas',
   'login',
   'logout',
   'plataforma',

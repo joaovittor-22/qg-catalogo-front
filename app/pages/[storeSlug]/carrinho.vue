@@ -8,6 +8,7 @@ import {
   Trash2Icon,
 } from '@lucide/vue'
 import { useCartStore } from '~/features/cart/stores/cart'
+import { productQuantity } from '~/features/cart/utils/cart'
 import CartItem from '~/features/cart/components/CartItem.vue'
 import CartSummary from '~/features/coupons/CartSummary.vue'
 import { bestDiscount, cartGoal, describeGoal } from '~/features/coupons/coupons'
@@ -105,6 +106,7 @@ useHead({ title: 'Seu pedido — Mesa' })
       >
         <CartItem
           :line="line"
+          :of-product="productQuantity(cart.lines, line.productId)"
           @quantity="cart.setQuantity(line.lineId, $event)"
           @remove="cart.removeItem(line.lineId)"
         />

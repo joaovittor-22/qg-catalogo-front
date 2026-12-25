@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ChevronDownIcon, ReceiptTextIcon, BookmarkIcon, Trash2Icon } from '@lucide/vue'
-import { lineTotal } from '../../cart/utils/cart'
+import { lineTotal, productQuantity } from '../../cart/utils/cart'
 import { describeItem } from '../../products/utils/measure'
 import type { CurrentList, SavedList } from '../saved-lists'
 
@@ -79,7 +79,10 @@ function toggle() {
             <span class="min-w-0 break-words">{{
               describeItem(item.quantity, item.name, item.measure)
             }}</span>
-            <MoneyDisplay class="flex-none font-semibold" :value="lineTotal(item)" />
+            <MoneyDisplay
+              class="flex-none font-semibold"
+              :value="lineTotal(item, productQuantity(current.drafts, item.productId))"
+            />
           </li>
           <li
             v-for="item in current.missing"

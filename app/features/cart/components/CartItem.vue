@@ -1,13 +1,23 @@
 <script setup lang="ts">
 import { Trash2Icon, UtensilsIcon } from '@lucide/vue'
 import type { CartLine } from '../types'
-import { lineTotal } from '../utils/cart'
+import { lineTotal, priceFor } from '../utils/cart'
 import { formatCurrency } from '~/utils/currency'
 import { isFractional, priceSuffix } from '../../products/utils/measure'
+import { wholesaleFrom, wholesaleMissing } from '../../products/utils/wholesale'
 import QuantityStepper from '../../products/components/QuantityStepper.vue'
 
-defineProps<{ line: CartLine }>()
+const props = defineProps<{
+  line: CartLine
+  /** Quanto há deste produto na sacola, somando as outras linhas dele. */
+  ofProduct: number
+}>()
 defineEmits<{ quantity: [value: number]; remove: [] }>()
+const missing = computed(() =>
+  props.line.wholesale
+    ? wholesaleMissing(props.line.wholesale.minimum, props.ofProduct, props.line.measure)
+    : '',
+)
 </script>
 
 <template>
@@ -37,10 +47,26 @@ defineEmits<{ quantity: [value: number]; remove: [] }>()
         <p v-if="line.note" class="mt-1 break-words text-xs text-[var(--color-muted)]">
           “{{ line.note }}”
         </p>
-        <p v-if="isFractional(line.measure)" class="mt-1 text-xs text-[var(--color-muted)]">
-          {{ formatCurrency(line.unitPrice) }}{{ priceSuffix(line.measure) }}
+        <p
+          v-if="line.wholesale || isFractional(line.measure)"
+          class="mt-1 text-xs text-[var(--color-muted)]"
+        >
+          {{ formatCurrency(priceFor(line, ofProduct)) }}{{ priceSuffix(line.measure) || ' cada' }}
         </p>
-        <p class="mt-2 font-bold"><MoneyDisplay :value="lineTotal(line)" /></p>
+        <p
+          v-if="line.wholesale"
+          class="mt-1 text-xs font-semibold text-[var(--color-success)]"
+          data-testid="atacado-da-linha"
+        >
+          <template v-if="missing"
+            >Leve {{ missing }} e pague {{ formatCurrency(line.wholesale.price)
+            }}{{ priceSuffix(line.measure) || ' em cada' }}</template
+          >
+          <template v-else
+            >Preço de atacado, {{ wholesaleFrom(line.wholesale.minimum, line.measure) }}</template
+          >
+        </p>
+        <p class="mt-2 font-bold"><MoneyDisplay :value="lineTotal(line, ofProduct)" /></p>
       </div>
       <button
         class="grid size-11 place-items-center rounded-full text-[var(--color-danger)] hover:bg-[color-mix(in_srgb,var(--color-danger),white_92%)]"

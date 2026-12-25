@@ -11,7 +11,15 @@ import {
   DialogTrigger,
 } from 'reka-ui'
 
-withDefaults(defineProps<{ title: string; description?: string }>(), { description: '' })
+withDefaults(
+  defineProps<{
+    title: string
+    description?: string
+    /** Descrição só para leitor de tela: o conteúdo já se explica. */
+    hiddenDescription?: boolean
+  }>(),
+  { description: '', hiddenDescription: false },
+)
 const open = defineModel<boolean>('open', { default: false })
 </script>
 
@@ -36,9 +44,12 @@ const open = defineModel<boolean>('open', { default: false })
             <XIcon :size="20" aria-hidden="true" />
           </DialogClose>
         </div>
-        <DialogDescription :class="description ? 'text-sm text-[var(--color-muted)]' : 'sr-only'">{{
-          description || 'Detalhes e opções do produto'
-        }}</DialogDescription>
+        <DialogDescription
+          :class="
+            description && !hiddenDescription ? 'text-sm text-[var(--color-muted)]' : 'sr-only'
+          "
+          >{{ description || 'Detalhes e opções do produto' }}</DialogDescription
+        >
         <div class="pt-4 sm:pt-6"><slot /></div>
       </DialogContent>
     </DialogPortal>

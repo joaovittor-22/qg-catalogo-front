@@ -1,4 +1,5 @@
 import { z } from '~/utils/zod'
+import { informationField } from '~/features/products/schemas/information'
 import { requireStep, saleUnitFields } from '~/features/products/schemas/sale-unit'
 import { PASSWORD_MESSAGE, isStrongPassword } from '~/utils/password'
 
@@ -21,7 +22,8 @@ export const catalogCategorySchema = z.object({
 export const catalogProductSchema = z
   .object({
     nome: z.string().trim().min(2),
-    descricao: z.string().trim().optional(),
+    descricao: z.string().trim().max(160, 'Use até 160 caracteres').optional(),
+    informacoes: informationField,
     categoriaId: z.coerce.number().int().positive(),
     precoSugerido: z.coerce.number().nonnegative(),
     fotoUrl: z.union([z.url('URL inválida'), z.literal('')]).optional(),
