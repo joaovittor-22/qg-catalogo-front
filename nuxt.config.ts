@@ -16,6 +16,9 @@ export default defineNuxtConfig({
     storefrontAlias: process.env.NUXT_STOREFRONT_ALIAS ?? '',
     storefrontTenant: process.env.NUXT_STOREFRONT_TENANT ?? '',
     public: {
+      // Endereço público da API, onde ficam as fotos: liga as versões menores (/imagens/p e /imagens/m,
+      // que o nginx do site entrega). Vazio, a página usa as originais.
+      imagesOrigin: process.env.NUXT_PUBLIC_IMAGES_ORIGIN ?? '',
       // Mapa do rastreio: tiles vetoriais no esquema OpenMapTiles. O padrão é o
       // OpenFreeMap (gratuito, sem chave); aponte para o seu servidor para self-host.
       mapTilesUrl: process.env.NUXT_PUBLIC_MAP_TILES_URL ?? 'https://tiles.openfreemap.org/planet',

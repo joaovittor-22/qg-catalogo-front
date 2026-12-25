@@ -35,6 +35,7 @@ async function remove() {
     busy.value = false
   }
 }
+const photo = usePhoto()
 </script>
 
 <template>
@@ -67,7 +68,7 @@ async function remove() {
       <UiCard v-for="product in products" :key="product.id" class="flex items-center gap-4">
         <img
           v-if="product.fotoUrl"
-          :src="product.fotoUrl"
+          :src="photo(product.fotoUrl, 'p')"
           :alt="''"
           width="56"
           height="56"

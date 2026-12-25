@@ -161,6 +161,7 @@ function state(banner: Banner) {
 }
 const selectClass =
   'mt-1 block min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 font-normal'
+const photo = usePhoto()
 </script>
 
 <template>
@@ -201,7 +202,7 @@ const selectClass =
           >
             <img
               v-if="banner.imagemUrl"
-              :src="banner.imagemUrl"
+              :src="photo(banner.imagemUrl, 'p')"
               alt=""
               class="size-full object-contain"
               loading="lazy"

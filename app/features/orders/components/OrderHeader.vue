@@ -11,6 +11,7 @@ defineProps<{
   backLabel: string
 }>()
 defineEmits<{ back: [] }>()
+const photo = usePhoto()
 </script>
 
 <template>
@@ -23,7 +24,7 @@ defineEmits<{ back: [] }>()
       <h1 class="truncate font-[var(--font-display)] text-xl font-bold">{{ title }}</h1>
     </div>
     <NuxtLink :to="homeTo" class="logo" :aria-label="`Voltar ao início de ${storeName ?? 'loja'}`">
-      <img v-if="logoUrl" :src="logoUrl" alt="" width="44" height="44" />
+      <img v-if="logoUrl" :src="photo(logoUrl, 'p')" alt="" width="44" height="44" />
       <StoreIcon v-else :size="22" aria-hidden="true" />
     </NuxtLink>
   </header>

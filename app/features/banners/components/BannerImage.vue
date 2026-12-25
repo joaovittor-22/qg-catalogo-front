@@ -11,6 +11,7 @@ const props = defineProps<{
 }>()
 const to = computed(() => bannerLink(props.slug, props.banner))
 const NuxtLink = resolveComponent('NuxtLink')
+const photo = usePhoto()
 </script>
 
 <template>
@@ -20,7 +21,7 @@ const NuxtLink = resolveComponent('NuxtLink')
     class="banner-image"
   >
     <img
-      :src="banner.imagemUrl"
+      :src="photo(banner.imagemUrl, 'm')"
       :alt="banner.descricao"
       :width="width"
       :height="height"

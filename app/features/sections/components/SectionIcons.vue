@@ -14,6 +14,7 @@ const overflows = computed(() => props.sections.length > LIMIT)
 const visible = computed(() =>
   overflows.value && !expanded.value ? props.sections.slice(0, LIMIT - 1) : props.sections,
 )
+const photo = usePhoto()
 </script>
 
 <template>
@@ -24,7 +25,7 @@ const visible = computed(() =>
           <span class="icon-photo">
             <img
               v-if="section.iconeUrl"
-              :src="section.iconeUrl"
+              :src="photo(section.iconeUrl, 'p')"
               alt=""
               width="60"
               height="60"

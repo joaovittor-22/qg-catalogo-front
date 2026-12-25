@@ -86,6 +86,7 @@ async function remove() {
     busy.value = false
   }
 }
+const photo = usePhoto()
 </script>
 <template>
   <div>
@@ -141,7 +142,7 @@ async function remove() {
         >
           <img
             v-if="product.fotoUrl"
-            :src="product.fotoUrl"
+            :src="photo(product.fotoUrl, 'p')"
             :alt="product.nome"
             width="56"
             height="56"

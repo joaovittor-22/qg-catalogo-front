@@ -18,6 +18,7 @@ const missing = computed(() =>
     ? wholesaleMissing(props.line.wholesale.minimum, props.ofProduct, props.line.measure)
     : '',
 )
+const photo = usePhoto()
 </script>
 
 <template>
@@ -30,7 +31,7 @@ const missing = computed(() =>
       >
         <img
           v-if="line.imageUrl"
-          :src="line.imageUrl"
+          :src="photo(line.imageUrl, 'p')"
           :alt="line.name"
           class="size-full bg-white object-contain"
           width="64"

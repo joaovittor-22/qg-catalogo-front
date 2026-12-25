@@ -33,6 +33,7 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
   animateToCart(card)
   emit('quickAdd', product)
 }
+const photo = usePhoto()
 </script>
 
 <template>
@@ -40,7 +41,7 @@ function handleQuickAdd(product: Product, event: MouseEvent) {
     <div class="product-image">
       <img
         v-if="product.fotoUrl && !imageFailed"
-        :src="product.fotoUrl"
+        :src="photo(product.fotoUrl, 'p')"
         :alt="product.nome ?? ''"
         width="176"
         height="176"

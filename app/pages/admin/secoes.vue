@@ -78,6 +78,7 @@ function pickIcon(section: EditableSection, event: Event) {
   input.value = ''
   if (file) void changeIcon(section, file)
 }
+const photo = usePhoto()
 </script>
 
 <template>
@@ -102,7 +103,7 @@ function pickIcon(section: EditableSection, event: Event) {
           >
             <img
               v-if="section.iconeUrl"
-              :src="section.iconeUrl"
+              :src="photo(section.iconeUrl, 'p')"
               alt=""
               class="size-full rounded-full object-contain"
               width="44"

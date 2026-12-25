@@ -5,6 +5,7 @@ import { useFavorites } from '~/features/favorites/composables/useFavorites'
 definePageMeta({ layout: 'storefront' })
 useHead({ title: 'Lojas favoritas — Mesa', meta: [{ name: 'robots', content: 'noindex' }] })
 const { stores, loaded, toggle } = useFavorites()
+const photo = usePhoto()
 </script>
 
 <template>
@@ -24,7 +25,13 @@ const { stores, loaded, toggle } = useFavorites()
         <UiCard class="flex items-center gap-3 p-3">
           <NuxtLink :to="`/${store.slug}`" class="flex min-h-11 min-w-0 flex-1 items-center gap-3">
             <span class="logo">
-              <img v-if="store.logoUrl" :src="store.logoUrl" alt="" width="44" height="44" />
+              <img
+                v-if="store.logoUrl"
+                :src="photo(store.logoUrl, 'p')"
+                alt=""
+                width="44"
+                height="44"
+              />
               <StoreIcon v-else :size="21" aria-hidden="true" />
             </span>
             <strong class="truncate">{{ store.name }}</strong>

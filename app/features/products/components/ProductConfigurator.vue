@@ -76,6 +76,7 @@ function add(event?: MouseEvent) {
     refundOnly: props.product.soReembolso,
   })
 }
+const photo = usePhoto()
 </script>
 
 <template>
@@ -83,7 +84,7 @@ function add(event?: MouseEvent) {
     <div class="product-hero">
       <img
         v-if="product.fotoUrl && !imageFailed"
-        :src="product.fotoUrl"
+        :src="photo(product.fotoUrl, 'm')"
         :alt="product.nome ?? ''"
         width="640"
         height="420"

@@ -36,6 +36,10 @@ NUXT_STOREFRONT_TENANT=slug-real-da-loja
 
 `NUXT_API_BASE` é privada no runtime do Nuxt e não é enviada ao navegador. O browser acessa somente o BFF em `/api/*`.
 
+Em produção, `NUXT_PUBLIC_IMAGES_ORIGIN` (o endereço público da API) liga as fotos menores: os cards pedem
+`/imagens/p/…` (320 px) e a tela do produto e os banners `/imagens/m/…`, que o nginx do site entrega. Sem ela, a
+página usa as fotos originais. Quem prepara as versões é o `ops/imagens` do back.
+
 Inicie o servidor:
 
 ```powershell

@@ -15,6 +15,7 @@ const props = defineProps<{
 }>()
 defineEmits<{ ratings: [] }>()
 const opensAt = computed(() => (props.nextOpening ? formatNextOpening(props.nextOpening) : ''))
+const photo = usePhoto()
 </script>
 
 <template>
@@ -24,7 +25,7 @@ const opensAt = computed(() => (props.nextOpening ? formatNextOpening(props.next
       <div class="store-avatar">
         <img
           v-if="store.logoUrl"
-          :src="store.logoUrl"
+          :src="photo(store.logoUrl, 'p')"
           :alt="`Logo de ${store.nomeFantasia ?? 'loja'}`"
           width="64"
           height="64"
