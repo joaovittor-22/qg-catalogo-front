@@ -20,6 +20,7 @@ export interface StorePayload {
     tempoEstimadoMin?: number
     tempoEstimadoMax?: number
   }
+  tipo?: components['schemas']['TenantResponse']['tipo']
   abertaAgora: boolean
 }
 
@@ -69,6 +70,8 @@ export default defineEventHandler(async (event) => {
     groups,
     groupTitle: allGroups.find((group) => group.id === filter.groupId)?.titulo,
     buildsList: home && !!showcase?.montaLista,
+    showsState: home && store.tipo === 'PUBLICA',
+    state: showcase?.estado,
     banners: home ? (showcase?.carrossel ?? []) : [],
     ...page,
     search: filter.search,

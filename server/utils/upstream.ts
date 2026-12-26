@@ -43,6 +43,9 @@ export function clientOrigin(event: H3Event): Record<string, string> {
   if (userAgent) headers['User-Agent'] = userAgent
   const language = getHeader(event, 'accept-language')
   if (language) headers['Accept-Language'] = language
+  // O estado que a pessoa escolheu na loja pública; a API confere a sigla e, sem ela, usa o IP.
+  const state = getCookie(event, 'estado')
+  if (state && /^[A-Z]{2}$/.test(state)) headers['X-Estado'] = state
   return headers
 }
 

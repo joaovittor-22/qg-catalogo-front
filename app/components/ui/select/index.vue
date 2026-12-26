@@ -37,7 +37,7 @@ const nonce = import.meta.client
     <SelectPortal>
       <SelectContent
         position="popper"
-        class="z-[var(--z-dropdown)] max-h-[min(20rem,var(--reka-select-content-available-height))] min-w-[var(--reka-select-trigger-width)] overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-[var(--shadow-md)]"
+        class="z-[var(--z-modal)] max-h-[min(20rem,var(--reka-select-content-available-height))] min-w-[var(--reka-select-trigger-width)] overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-[var(--shadow-md)]"
       >
         <SelectViewport :nonce="nonce" class="max-h-[inherit] overflow-y-auto">
           <SelectItem

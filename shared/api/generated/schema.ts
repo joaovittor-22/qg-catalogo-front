@@ -3585,6 +3585,7 @@ export interface components {
             /** Format: int32 */
             totalProdutos?: number;
             montaLista?: boolean;
+            estado?: string;
             carrossel?: components["schemas"]["BannerPublicoResponse"][];
             secoes?: components["schemas"]["SecaoResponse"][];
         };
