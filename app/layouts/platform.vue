@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import {
   Building2Icon,
+  ChartColumnIcon,
   CreditCardIcon,
   FolderTreeIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   PackageIcon,
   ScaleIcon,
+  ServerIcon,
 } from '@lucide/vue'
 import { useAuth } from '~/features/auth/composables/useAuth'
 const route = useRoute()
 const { logout } = useAuth()
 const items = [
   { label: 'Visão geral', to: '/plataforma', icon: LayoutDashboardIcon, exact: true },
+  { label: 'Análises', to: '/plataforma/analises', icon: ChartColumnIcon },
+  { label: 'Servidor', to: '/plataforma/servidor', icon: ServerIcon },
   { label: 'Lojas', to: '/plataforma/tenants', icon: Building2Icon },
   { label: 'Planos', to: '/plataforma/planos', icon: CreditCardIcon },
   { label: 'Produtos globais', to: '/plataforma/catalogo/produtos', icon: PackageIcon },
@@ -79,9 +83,9 @@ function active(item: (typeof items)[number]) {
   right: 0.75rem;
   bottom: calc(0.75rem + var(--safe-bottom));
   left: 0.75rem;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  overflow: hidden;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
   border: 1px solid var(--color-border);
   border-radius: 1.1rem;
   background: rgb(255 253 246/0.94);
@@ -89,6 +93,8 @@ function active(item: (typeof items)[number]) {
 }
 .platform-mobile a {
   display: flex;
+  /* Largura que deixa um item pela metade: mostra que a barra rola de lado. */
+  flex: 1 0 5.1rem;
   min-height: 4rem;
   flex-direction: column;
   align-items: center;

@@ -7,6 +7,7 @@ import {
   PackageIcon,
   StoreIcon,
   TrendingUpIcon,
+  TriangleAlertIcon,
   UsersIcon,
 } from '@lucide/vue'
 import type { components } from '../../../shared/api/generated/schema'
@@ -31,6 +32,17 @@ const { data, status, error, refresh } = await useAsyncData('platform-overview',
   return { tenants, products, categories, summary }
 })
 const summary = computed(() => data.value?.summary)
+// À parte: se só esta falhar, a visão geral continua.
+const { data: server } =
+  await useFetch<components['schemas']['ServidorResponse']>('/api/platform/servidor')
+const serverProblem = computed(() => {
+  if (server.value?.situacao === 'VIGIA_PARADO') return 'A verificação do servidor parou.'
+  if (server.value?.situacao !== 'PROBLEMA') return undefined
+  return server.value.ocorrencias
+    ?.filter((item) => !item.fim)
+    .map((item) => item.texto)
+    .join(' · ')
+})
 const numbers = computed(() => [
   {
     label: 'Lojas inscritas',
@@ -97,6 +109,15 @@ const cards = computed(() => [
       @retry="refresh"
     />
     <template v-else>
+      <NuxtLink
+        v-if="serverProblem"
+        to="/plataforma/servidor"
+        class="mb-6 flex min-h-11 items-center gap-3 rounded-[var(--radius-md)] bg-[color-mix(in_srgb,var(--color-danger),white_88%)] p-3 text-sm font-semibold text-[var(--color-danger)]"
+        data-testid="alerta-servidor"
+        ><TriangleAlertIcon :size="20" class="flex-none" aria-hidden="true" /><span
+          >{{ serverProblem }} <span class="underline">Ver o servidor</span></span
+        ></NuxtLink
+      >
       <section aria-labelledby="numeros-titulo" class="mb-8">
         <h2 id="numeros-titulo" class="mb-3 font-[var(--font-display)] text-xl font-bold">
           A plataforma em números

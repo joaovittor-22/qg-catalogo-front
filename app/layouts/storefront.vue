@@ -1,3 +1,9 @@
+<script setup lang="ts">
+import { useVisitCount } from '~/features/usage/usage'
+
+useVisitCount()
+</script>
+
 <template>
   <div class="storefront-shell min-h-dvh pt-[var(--safe-top)]">
     <main

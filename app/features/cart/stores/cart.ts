@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import type { CartDraft, CartLine, JoinMode, MissingPreference } from '../types'
+import { reportUsage } from '../../usage/usage'
 import { isFractional } from '../../products/utils/measure'
 import { cartStorageKey, cartTotal, createLineId } from '../utils/cart'
 
@@ -77,6 +78,7 @@ export const useCartStore = defineStore('cart', () => {
   function addItem(draft: CartDraft) {
     merge(draft)
     persist()
+    reportUsage(storeSlug.value, { evento: 'CARRINHO', produtoIds: [draft.productId] })
   }
 
   /** Uma lista inteira de uma vez: grava só no fim. */
@@ -84,6 +86,9 @@ export const useCartStore = defineStore('cart', () => {
     if (mode === 'substituir') lines.value = []
     drafts.forEach(merge)
     persist()
+    // A API aceita até 100 produtos por aviso.
+    const produtoIds = drafts.slice(0, 100).map((draft) => draft.productId)
+    if (produtoIds.length) reportUsage(storeSlug.value, { evento: 'CARRINHO', produtoIds })
   }
 
   function setQuantity(lineId: string, quantity: number) {

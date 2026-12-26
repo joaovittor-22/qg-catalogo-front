@@ -320,6 +320,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/{slug}/uso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Conta um uso da loja
+         * @description Soma nos totais do dia: loja aberta (`VISITA`), produto aberto (`PRODUTO`), posto no
+         *     carrinho (`CARRINHO`) ou busca feita (`BUSCA`, com quantos `resultados` achou).
+         *
+         *     Nao grava IP nem nada que identifique a pessoa. Robo e quem passa do limite por IP
+         *     recebem o mesmo **204**, sem contar.
+         */
+        post: operations["registrar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/{slug}/sessao": {
         parameters: {
             query?: never;
@@ -1692,8 +1716,13 @@ export interface paths {
          *       mesma `categoriaId` ou `secao`; vazio quando ele nao existe
          *     - `ids` — so estes produtos, ate 200, para conferir preco e venda de uma lista salva;
          *       o que saiu da loja nao vem, e os outros filtros sao ignorados
+         *     - `secao=da-sua-regiao` — so os regionais que se acham no estado da pessoa
          *     - `limite` (1 a 100) e `pular` — so uma parte da lista. O total vem sempre
          *       no cabecalho `X-Total-Produtos`
+         *
+         *     Na loja PUBLICA, produto regional so vem para quem esta num estado em que ele se acha, pelo
+         *     IP. Sem estado conhecido, so os nacionais.
+         *     `ids` traz tambem os de outros estados.
          *
          *     ```bash
          *     TOKEN_SESSAO=$(curl -s -X POST "$API/api/public/{slug}/sessao"   | python3 -c "import sys,json;print(json.load(sys.stdin)['token'])")
@@ -1952,6 +1981,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plataforma/servidor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Saude do servidor e dos servicos
+         * @description CPU, memoria, disco, servicos no ar e ocorrencias, da ultima verificacao do vigia.
+         */
+        get: operations["situacao"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plataforma/footprints": {
         parameters: {
             query?: never;
@@ -2018,6 +2067,30 @@ export interface paths {
          * @description Lojas e usuarios cadastrados, lojas novas, lojas por plano e receita mensal estimada das assinaturas vigentes.
          */
         get: operations["summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plataforma/analises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Uso das lojas num periodo
+         * @description Visitas, buscas (e as que nao acharam nada), produtos mais vistos e mais postos no carrinho,
+         *     estados, aparelhos e pedidos, com os mesmos totais do periodo anterior para comparar.
+         *
+         *     Sem `de` e `ate`, os ultimos 30 dias; no maximo 366. `loja` restringe a uma. Os dias sao os de
+         *     Brasilia, com as duas pontas incluidas.
+         */
+        get: operations["analisar"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3138,6 +3211,14 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        UsoRequest: {
+            /** @enum {string} */
+            evento: "VISITA" | "PRODUTO" | "CARRINHO" | "BUSCA";
+            produtoIds?: number[];
+            termo?: string;
+            /** Format: int32 */
+            resultados?: number;
+        };
         SessaoResponse: {
             token?: string;
             tipo?: string;
@@ -3732,6 +3813,55 @@ export interface components {
             itens?: components["schemas"]["AvaliacaoResponse"][];
             temMais?: boolean;
         };
+        MedidaNoTempoResponse: {
+            /** Format: date-time */
+            em?: string;
+            /** Format: int32 */
+            cpu?: number;
+            /** Format: int32 */
+            memoria?: number;
+        };
+        MedidasResponse: {
+            /** Format: int32 */
+            cpu?: number;
+            /** Format: int32 */
+            memoria?: number;
+            /** Format: int32 */
+            swap?: number;
+            /** Format: int32 */
+            disco?: number;
+            /** Format: double */
+            carga?: number;
+            /** Format: int32 */
+            nucleos?: number;
+            /** Format: int64 */
+            memoriaTotalMb?: number;
+            /** Format: int64 */
+            memoriaLivreMb?: number;
+        };
+        OcorrenciaResponse: {
+            texto?: string;
+            /** Format: date-time */
+            inicio?: string;
+            /** Format: date-time */
+            fim?: string;
+        };
+        ServicoResponse: {
+            nome?: string;
+            noAr?: boolean;
+            detalhe?: string;
+        };
+        ServidorResponse: {
+            /** @enum {string} */
+            situacao?: "OK" | "PROBLEMA" | "VIGIA_PARADO" | "SEM_VIGIA";
+            /** Format: date-time */
+            verificadoEm?: string;
+            avisaPorEmail?: boolean;
+            medidas?: components["schemas"]["MedidasResponse"];
+            servicos?: components["schemas"]["ServicoResponse"][];
+            ocorrencias?: components["schemas"]["OcorrenciaResponse"][];
+            historico?: components["schemas"]["MedidaNoTempoResponse"][];
+        };
         FootprintResponse: {
             /** Format: int64 */
             id?: number;
@@ -3780,6 +3910,77 @@ export interface components {
             novasLojas30Dias?: number;
             receitaMensalEstimada?: number;
             lojasPorPlano?: components["schemas"]["PlanoUso"][];
+        };
+        AnaliseResponse: {
+            /** Format: date */
+            de?: string;
+            /** Format: date */
+            ate?: string;
+            /** Format: date */
+            contandoDesde?: string;
+            totais?: components["schemas"]["TotaisResponse"];
+            periodoAnterior?: components["schemas"]["TotaisResponse"];
+            porDia?: components["schemas"]["DiaResponse"][];
+            buscas?: components["schemas"]["ContagemResponse"][];
+            buscasSemResultado?: components["schemas"]["ContagemResponse"][];
+            maisVistos?: components["schemas"]["ProdutoContadoResponse"][];
+            maisAdicionados?: components["schemas"]["ProdutoContadoResponse"][];
+            porEstado?: components["schemas"]["ContagemResponse"][];
+            porAparelho?: components["schemas"]["ContagemResponse"][];
+            porLoja?: components["schemas"]["LojaContadaResponse"][];
+        };
+        ContagemResponse: {
+            nome?: string;
+            /** Format: int64 */
+            total?: number;
+        };
+        DiaResponse: {
+            /** Format: date */
+            dia?: string;
+            /** Format: int64 */
+            visitas?: number;
+            /** Format: int64 */
+            visitantes?: number;
+            /** Format: int64 */
+            pedidos?: number;
+            valorPedidos?: number;
+        };
+        LojaContadaResponse: {
+            /** Format: int64 */
+            id?: number;
+            nome?: string;
+            /** Format: int64 */
+            visitantes?: number;
+            /** Format: int64 */
+            pedidos?: number;
+            valorPedidos?: number;
+        };
+        ProdutoContadoResponse: {
+            /** Format: int64 */
+            id?: number;
+            nome?: string;
+            loja?: string;
+            /** Format: int64 */
+            total?: number;
+        };
+        TotaisResponse: {
+            /** Format: int64 */
+            visitas?: number;
+            /** Format: int64 */
+            visitantes?: number;
+            /** Format: int64 */
+            visitantesComCarrinho?: number;
+            /** Format: int64 */
+            visitantesComPedido?: number;
+            /** Format: int64 */
+            buscas?: number;
+            /** Format: int64 */
+            buscasSemResultado?: number;
+            /** Format: int64 */
+            pedidos?: number;
+            /** Format: int64 */
+            pedidosValidos?: number;
+            valorPedidos?: number;
         };
         PlanoPublicoResponse: {
             /** Format: int64 */
@@ -4564,6 +4765,30 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    registrar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsoRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -6918,6 +7143,26 @@ export interface operations {
             };
         };
     };
+    situacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ServidorResponse"];
+                };
+            };
+        };
+    };
     listar_9: {
         parameters: {
             query?: {
@@ -7005,6 +7250,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ResumoPlataformaResponse"];
+                };
+            };
+        };
+    };
+    analisar: {
+        parameters: {
+            query?: {
+                de?: string;
+                ate?: string;
+                loja?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AnaliseResponse"];
                 };
             };
         };
