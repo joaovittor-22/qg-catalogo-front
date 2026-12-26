@@ -21,6 +21,7 @@ import PriceHintPopover from '~/features/storefront/components/PriceHintPopover.
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import StoreHeader from '~/features/storefront/components/StoreHeader.vue'
 import StoreMenu from '~/features/store-menu/components/StoreMenu.vue'
+import { reportUsage } from '~/features/usage/usage'
 import { formatNextOpening } from '~/utils/date'
 
 definePageMeta({ layout: 'storefront' })
@@ -108,6 +109,19 @@ const unavailable = computed(
 // Só vale para a busca que está na tela: enquanto a próxima carrega, os dados são da anterior.
 const correctedSearch = computed(() =>
   data.value?.search === debouncedSearch.value ? data.value?.correctedSearch : undefined,
+)
+
+// Só a busca em que a pessoa parou, e não cada pedaço enquanto digita.
+let reportedSearch: string | undefined
+watchDebounced(
+  data,
+  (current) => {
+    const term = current?.search
+    if (!current || term === reportedSearch) return
+    reportedSearch = term
+    if (term) reportUsage(slug.value, { evento: 'BUSCA', termo: term, resultados: current.total })
+  },
+  { debounce: 1500, immediate: true },
 )
 
 const activeCategory = computed(() =>
@@ -233,6 +247,8 @@ function openProduct(product: Product) {
   selectedProduct.value = product
   addedTogether.value = undefined
   sheetOpen.value = true
+  if (product.id !== undefined)
+    reportUsage(slug.value, { evento: 'PRODUTO', produtoIds: [product.id] })
 }
 /** Da fileira "Peça também": o painel troca de produto e volta para o alto. */
 async function switchProduct(product: Product) {

@@ -8,6 +8,7 @@ import ProductConfigurator from '~/features/products/components/ProductConfigura
 import ProductDetails from '~/features/products/components/ProductDetails.vue'
 import ReferenceStoreNotice from '~/features/storefront/components/ReferenceStoreNotice.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
+import { reportUsage } from '~/features/usage/usage'
 
 definePageMeta({ layout: 'storefront' })
 const route = useRoute()
@@ -28,7 +29,11 @@ const { data: details } = await useFetch<Details>(
   `/api/storefront/${encodeURIComponent(slug)}/products/${encodeURIComponent(id)}/details`,
 )
 const added = ref<string>()
-onMounted(() => cart.setTenant(slug))
+onMounted(() => {
+  cart.setTenant(slug)
+  if (product.value?.id !== undefined)
+    reportUsage(slug, { evento: 'PRODUTO', produtoIds: [product.value.id] })
+})
 
 function add(draft: CartDraft) {
   cart.addItem(draft)
