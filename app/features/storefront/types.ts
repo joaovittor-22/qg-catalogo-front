@@ -78,10 +78,6 @@ export interface CatalogPayload {
   groupTitle?: string
   /** Só na página inicial: a loja tem variedade para o montador de lista. */
   buildsList: boolean
-  /** Só na página inicial da loja pública, que separa os produtos regionais por estado. */
-  showsState: boolean
-  /** A sigla que valeu; ausente quando não se sabe onde a pessoa está. */
-  state?: string | null
   /** O carrossel do alto da página inicial. */
   banners: StoreBanner[]
   /** O começo da lista; `total` conta todos. O resto vem no "Ver mais". */

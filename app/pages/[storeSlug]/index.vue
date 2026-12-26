@@ -19,7 +19,6 @@ import { useProductDetails } from '~/features/products/composables/useProductDet
 import ListShortcut from '~/features/shopping-list/components/ListShortcut.vue'
 import PriceHintPopover from '~/features/storefront/components/PriceHintPopover.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
-import StateChooser from '~/features/storefront/components/StateChooser.vue'
 import StoreHeader from '~/features/storefront/components/StoreHeader.vue'
 import StoreMenu from '~/features/store-menu/components/StoreMenu.vue'
 import { formatNextOpening } from '~/utils/date'
@@ -371,7 +370,6 @@ function addToCart(draft: CartDraft) {
             Não achamos “{{ debouncedSearch }}”. Mostrando o mais parecido.
           </p>
         </div>
-        <StateChooser v-if="data.showsState" :state="data.state" @change="refresh()" />
       </div>
       <div v-if="data.sections.length" class="grid gap-6">
         <template v-for="(section, index) in data.sections" :key="section.id">

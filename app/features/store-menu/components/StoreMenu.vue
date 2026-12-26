@@ -196,6 +196,15 @@ defineExpose({ openRatings })
           >Ver lojas favoritas</NuxtLink
         >
         <UiButton variant="outline" class="mt-3 w-full" @click="visible = false">Cancelar</UiButton>
+        <!-- A loja pública separa os regionais pelo IP; a licença dos dados (CC BY) pede o crédito. -->
+        <a
+          v-if="publicStore"
+          href="https://db-ip.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-3 block text-center text-xs text-[var(--color-muted)]"
+          >IP Geolocation by DB-IP</a
+        >
       </template>
       <div v-else class="mt-3">
         <StoreProfile v-if="view === 'perfil'" :store="store" :public-store="publicStore" />
