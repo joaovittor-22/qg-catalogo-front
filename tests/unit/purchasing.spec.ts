@@ -5,6 +5,7 @@ import {
   linesTotal,
   lineTotal,
   margin,
+  purchaseBack,
   type PurchaseLine,
 } from '../../app/features/purchasing/purchasing'
 
@@ -22,6 +23,8 @@ describe('pedido de compra', () => {
     expect(lineTotal({ quantity: 12.5, price: 4.99 })).toBe(62.38)
     expect(lineTotal({ quantity: 0.35, price: 1.1 })).toBe(0.39)
     expect(lineTotal({ quantity: 5 })).toBe(0)
+    expect(lineTotal({ quantity: 2, price: 10, agreed: 9.5 })).toBe(19)
+    expect(lineTotal({ quantity: 2, price: 10, agreed: null })).toBe(20)
     expect(linesTotal([line({ quantity: 3, price: 0.1 }), line({ price: 0.2 })])).toBe(0.5)
   })
 
@@ -38,6 +41,13 @@ describe('pedido de compra', () => {
     expect(margin(10, 12)).toEqual({ value: -2, percent: -20 })
     expect(margin(30, undefined)).toBeUndefined()
     expect(margin(0, 10)).toBeUndefined()
+  })
+
+  it('só volta para um pedido de compra de verdade', () => {
+    expect(purchaseBack('novo')).toBe('/admin/compras/novo')
+    expect(purchaseBack('12')).toBe('/admin/compras/12')
+    for (const value of ['//golpe.test', '../sair', '12/../x', '', undefined, ['12']])
+      expect(purchaseBack(value)).toBeUndefined()
   })
 
   it('tamanho do arquivo', () => {

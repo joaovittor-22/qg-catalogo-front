@@ -2,10 +2,22 @@
 import { SaveIcon } from '@lucide/vue'
 import { errorMessage } from '~/features/billing/utils/errors'
 import { formatCurrency } from '~/utils/currency'
-import { margin, priceUnit, type PurchaseProduct, type Supplier } from '../purchasing'
+import { margin, PRICE_HASH, priceUnit, type PurchaseProduct, type Supplier } from '../purchasing'
 
 /** De quem a loja compra este produto e por quanto. Salva separado: o cliente nunca recebe estes dados. */
-const props = defineProps<{ productId: number }>()
+const props = defineProps<{
+  productId: number
+  /** Pedido de compra de onde a pessoa veio: salva e volta para ele. */
+  back?: string
+}>()
+const priceField = useTemplateRef<HTMLElement>('priceField')
+const route = useRoute()
+onMounted(() => {
+  if (route.hash !== PRICE_HASH) return
+  const input = priceField.value?.querySelector('input')
+  input?.focus()
+  input?.select()
+})
 const NONE = 0
 const endpoint = `/api/admin/compras/produtos/${props.productId}`
 const {
@@ -35,6 +47,7 @@ async function save() {
       method: 'PUT',
       body: { fornecedorId: supplier.value || undefined, precoCompra: price.value || undefined },
     })
+    if (props.back) return await navigateTo(props.back)
     feedback.value = 'Dados de compra salvos.'
   } catch (reason) {
     failure.value = errorMessage(reason, 'Não foi possível salvar os dados de compra.')
@@ -74,7 +87,7 @@ async function save() {
             >Cadastrar o primeiro fornecedor</NuxtLink
           ></label
         >
-        <label class="text-sm font-bold"
+        <label :id="PRICE_HASH.slice(1)" ref="priceField" class="scroll-mt-24 text-sm font-bold"
           >Preço de compra ({{ priceUnit(product?.unidadeVenda) }})<UiInput
             v-model="price"
             mask="currency"
@@ -94,8 +107,10 @@ async function save() {
       <p v-if="feedback" role="status" class="text-sm text-[var(--color-primary)]">
         {{ feedback }}
       </p>
-      <UiButton type="submit" variant="outline" :disabled="saving"
-        ><SaveIcon :size="17" aria-hidden="true" />Salvar compra</UiButton
+      <UiButton type="submit" :variant="back ? 'primary' : 'outline'" :disabled="saving"
+        ><SaveIcon :size="17" aria-hidden="true" />{{
+          back ? 'Salvar e voltar ao pedido' : 'Salvar compra'
+        }}</UiButton
       >
     </form>
   </UiCard>

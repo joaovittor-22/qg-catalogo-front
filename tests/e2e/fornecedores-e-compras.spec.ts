@@ -96,7 +96,22 @@ test('do fornecedor ao lucro: vincula, pede, envia, anexa, recebe e vê no paine
   await apertar(page.getByRole('button', { name: 'Salvar pedido' }))
   await expect(page.getByRole('alert')).toContainText('use quantidade inteira')
   await page.getByLabel('Quantidade de Café Torrado 500g').fill('6')
-  await page.getByLabel('Preço de compra de Café Torrado 500g').fill('1250')
+  await expect(page.getByTestId('total-da-compra')).toHaveText(/R\$\s210,00/)
+
+  // O preço é do produto: editar leva ao campo dele, e a volta traz o pedido como estava.
+  await page.getByLabel('Observação').fill('Rascunho que não pode sumir')
+  await page.getByRole('link', { name: 'Informar o preço de compra de Café Torrado 500g' }).click()
+  await expect(page).toHaveURL(new RegExp(`/admin/produtos/${cafe}\\?compra=novo#preco-de-compra`))
+  const precoDoCafe = page.getByLabel(/^Preço de compra/)
+  await expect(precoDoCafe).toBeFocused()
+  await expect(precoDoCafe).toBeInViewport()
+  await page.keyboard.type('1250')
+  await info.attach('preco', { contentType: 'image/png', body: await page.screenshot() })
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/admin\/compras\/novo/)
+  await expect(page.getByLabel('Observação')).toHaveValue('Rascunho que não pode sumir')
+  await expect(page.getByLabel('Quantidade de Arroz Tipo 1 5kg')).toHaveValue('10')
+  await expect(page.getByRole('link', { name: /R\$\s12,50, editar o preço/ })).toBeVisible()
   await expect(page.getByTestId('total-da-compra')).toHaveText(/R\$\s285,00/)
   await info.attach('novo', {
     contentType: 'image/png',
@@ -111,6 +126,45 @@ test('do fornecedor ao lucro: vincula, pede, envia, anexa, recebe e vê no paine
   await expect(whatsapp).toBeEnabled()
   await page.getByLabel('Observação').fill('Entregar pela manhã')
   await expect(whatsapp).toBeDisabled()
+  await apertar(page.getByRole('button', { name: 'Salvar mudanças' }))
+  await expect(page.getByText('Pedido salvo.')).toBeVisible()
+
+  // Preço que muda no produto muda no pedido ainda aberto, sem precisar salvar o pedido.
+  const precoDoArroz = page.getByRole('link', { name: /editar o preço de compra de Arroz/ })
+  for (const [digitado, total] of [
+    ['2200', '295,00'],
+    ['2100', '285,00'],
+  ] as const) {
+    await precoDoArroz.click()
+    await expect(page.getByLabel(/^Preço de compra/)).toBeFocused()
+    await page.keyboard.type(digitado)
+    await page.keyboard.press('Enter')
+    await expect(page.getByTestId('total-da-compra')).toContainText(total)
+    await expect(page.getByRole('button', { name: 'Salvar mudanças' })).toBeDisabled()
+  }
+
+  // Preço combinado com o fornecedor: entra no total, e o próximo pedido a ele já lembra.
+  await apertar(page.getByRole('button', { name: /^Combinar outro preço de Café/ }))
+  await expect(page.getByLabel('Preço combinado de Café Torrado 500g')).toBeFocused()
+  await page.keyboard.type('1100')
+  await expect(page.getByTestId('total-da-compra')).toContainText('276,00')
+  await apertar(page.getByRole('button', { name: 'Salvar mudanças' }))
+  await expect(page.getByText('Pedido salvo.')).toBeVisible()
+  await info.attach('combinado', {
+    contentType: 'image/png',
+    body: await page.screenshot({ fullPage: true }),
+  })
+  const deste = page.url()
+  await abrir(page, '/admin/compras/novo')
+  await page.getByRole('combobox').first().click()
+  await page.getByRole('option', { name: 'Distribuidora São João' }).click()
+  await page.getByLabel('Buscar produto para o pedido').fill('café')
+  await page.getByRole('button', { name: /Café Torrado 500g/ }).click()
+  await expect(page.getByLabel('Preço combinado de Café Torrado 500g')).toHaveValue(/11,00/)
+  // Tirado, volta o do produto.
+  await abrir(page, deste)
+  await apertar(page.getByRole('button', { name: /^Usar o preço do produto em Café/ }))
+  await expect(page.getByTestId('total-da-compra')).toContainText('285,00')
   await apertar(page.getByRole('button', { name: 'Salvar mudanças' }))
   await expect(page.getByText('Pedido salvo.')).toBeVisible()
 
@@ -163,7 +217,7 @@ test('do fornecedor ao lucro: vincula, pede, envia, anexa, recebe e vê no paine
     body: await page.screenshot({ fullPage: true }),
   })
 
-  // Recebido: o preço do café passa a valer no produto.
+  // Recebido.
   await apertar(page.getByRole('button', { name: 'Marcar como recebido' }))
   await expect(page.getByTestId('situacao')).toHaveText('Recebido')
   await expect(page.getByRole('button', { name: 'Salvar mudanças' })).toHaveCount(0)

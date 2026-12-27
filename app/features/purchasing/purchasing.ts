@@ -7,6 +7,7 @@ export type PurchaseProduct = Schemas['ProdutoCompraResponse']
 export type Purchase = Schemas['PedidoCompraResponse']
 export type PurchaseSummary = Schemas['ResumoCompraResponse']
 export type PurchaseRequest = Schemas['PedidoCompraRequest']
+export type AgreedPrice = Schemas['PrecoFornecedorResponse']
 export type Attachment = Schemas['AnexoResponse']
 export type SalesResult = Schemas['ResultadoResponse']
 export type Channel = Schemas['EnviarCompraRequest']['canal']
@@ -17,8 +18,36 @@ export interface PurchaseLine {
   name: string
   unit: SaleUnit
   quantity: number
-  /** Zero ou ausente: a loja ainda não sabe quanto o fornecedor cobra. */
+  /** O preço de compra registrado no produto; aqui só aparece. */
   price?: number
+  /** Combinado só com o fornecedor do pedido. `null`: a pessoa tirou e vale o do produto. */
+  agreed?: number | null
+}
+
+/** O pedido em montagem, guardado enquanto a pessoa vai ao produto mudar o preço. */
+export interface PurchaseDraft {
+  /** `novo` ou o número do pedido. */
+  purchase: string
+  supplier?: number
+  notes: string
+  lines: PurchaseLine[]
+  changed: boolean
+  /** O produto que ela foi editar: o preço dele é lido de novo na volta. */
+  editing: number
+}
+export const PURCHASE_DRAFT = 'purchase-draft'
+/** Leva ao campo do preço de compra, na tela do produto. */
+export const PRICE_HASH = '#preco-de-compra'
+export const priceEditor = (productId: number, purchase: string) => ({
+  path: `/admin/produtos/${productId}`,
+  query: { compra: purchase },
+  hash: PRICE_HASH,
+})
+/** O pedido de onde a pessoa veio, se o endereço disser um de verdade. */
+export function purchaseBack(value: unknown): string | undefined {
+  return typeof value === 'string' && /^(novo|\d{1,18})$/.test(value)
+    ? `/admin/compras/${value}`
+    : undefined
 }
 
 /** Como se compra: na mesma unidade do preço de venda. */
@@ -52,8 +81,11 @@ export const isOpen = (purchase: Purchase) =>
   purchase.status === 'RASCUNHO' || purchase.status === 'ENVIADO'
 
 /** Em centavos inteiros, como a API. */
-export function lineTotal(line: Pick<PurchaseLine, 'quantity' | 'price'>): number {
-  return Math.round(Math.round((line.price ?? 0) * 100) * (line.quantity || 0) + 1e-6) / 100
+export function lineTotal(line: Pick<PurchaseLine, 'quantity' | 'price' | 'agreed'>): number {
+  return (
+    Math.round(Math.round((line.agreed || line.price || 0) * 100) * (line.quantity || 0) + 1e-6) /
+    100
+  )
 }
 export function linesTotal(lines: PurchaseLine[]): number {
   return Math.round(lines.reduce((sum, line) => sum + lineTotal(line) * 100, 0)) / 100
