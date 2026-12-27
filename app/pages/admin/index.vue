@@ -101,7 +101,7 @@ const modules = computed(() =>
     <h1
       class="mt-2 max-w-xl font-[var(--font-display)] text-4xl font-extrabold tracking-[-.035em] sm:text-5xl"
     >
-      Seu mercadinho, organizado.
+      Sua loja, organizada.
     </h1>
     <p class="mt-3 max-w-xl text-[var(--color-muted)]">
       Gerencie a operação com clareza, sem planilhas espalhadas e sem complicação.

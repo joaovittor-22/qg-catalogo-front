@@ -141,6 +141,14 @@ test('cadastra a loja, abre o painel e deixa o rastro com IP e aparelho', async 
   const email = `${slug}@e2e.local`
   testInfo.annotations.push({ type: 'slug', description: slug })
 
+  // Chegou por um anúncio: a origem vai junto com o cadastro, mesmo passando por outras páginas.
+  await page.goto('/para/padaria?utm_source=e2e-anuncio&utm_medium=cpc&gclid=nao-guardar')
+  await page.waitForLoadState('networkidle')
+  let origem: unknown
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().endsWith('/api/auth/cadastro'))
+      origem = (r.postDataJSON() as { origem?: unknown }).origem
+  })
   await abrirCadastro(page)
   await preencher(page, { cnpj, nomeLoja: `Padaria ${projeto} ${id}`, email })
   await page.getByTestId('slug').fill(slug)
@@ -162,6 +170,8 @@ test('cadastra a loja, abre o painel e deixa o rastro com IP e aparelho', async 
 
   // A loja só nasce com o código: errado não passa, e a tela continua esperando.
   await expect(page.getByTestId('etapa-codigo')).toContainText(email)
+  expect(origem).toMatchObject({ fonte: 'e2e-anuncio', midia: 'cpc', pagina: '/para/padaria' })
+  expect(JSON.stringify(origem)).not.toContain('nao-guardar')
   await page.getByTestId('codigo').fill('12')
   await page.getByTestId('codigo').press('Enter')
   await expect(page.getByTestId('codigo-erro')).toContainText('6 números')

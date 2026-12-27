@@ -6,6 +6,8 @@
 #   scripts/e2e.sh --ambiente-atual        usa a API e a web já no ar e apaga os dados e2e no fim
 #   scripts/e2e.sh --so-limpar             só apaga os dados e2e do banco (E2E_DB_*)
 #   scripts/e2e.sh --sem-gravar ...        não grava vídeo
+#   scripts/e2e.sh --so-subir              sobe o ambiente isolado, guarda os endereços em
+#                                          test-results/ambiente.env e espera o Ctrl+C
 #
 # Ambiente isolado: sobe um Postgres descartável, a API (jar do back) e a web (build do Nuxt) em
 # portas livres, cria o admin da plataforma e um catálogo global mínimo, roda os testes e derruba
@@ -22,13 +24,15 @@ WEB_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 BACK_DIR="$(cd "${BACK_DIR:-$WEB_DIR/../back}" && pwd)"
 MODO=isolado
 GRAVAR=1
+SO_SUBIR=
 ARGS=()
 for arg in "$@"; do
   case "$arg" in
     --ambiente-atual) MODO=atual ;;
     --so-limpar) MODO=limpar ;;
     --sem-gravar) GRAVAR= ;;
-    -h | --help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --so-subir) SO_SUBIR=1 ;;
+    -h | --help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) ARGS+=("$arg") ;;
   esac
 done
@@ -106,6 +110,7 @@ subir_ambiente_isolado() {
   export E2E_BASE_URL="http://127.0.0.1:$web_porta"
 
   log "Subindo a API na porta $api_porta"
+  export E2E_IMAGENS_DIR="$TMP/imagens" # no ar, quem entrega as fotos é o nginx
   mkdir -p "$TMP/imagens" "$TMP/comprovantes"
   (
     cd "$TMP"
@@ -206,6 +211,14 @@ if [ "$MODO" = isolado ]; then
 else
   : "${E2E_API_URL:?defina E2E_API_URL}" "${E2E_PLATAFORMA_EMAIL:?}" "${E2E_PLATAFORMA_SENHA:?}"
   export E2E_BASE_URL="${E2E_BASE_URL:-http://127.0.0.1:3000}"
+fi
+
+if [ -n "$SO_SUBIR" ]; then
+  mkdir -p "$WEB_DIR/test-results"
+  export -p | grep ' E2E_' >"$WEB_DIR/test-results/ambiente.env"
+  log "No ar em $E2E_BASE_URL. Em outro terminal: source test-results/ambiente.env"
+  sleep infinity &
+  wait $!
 fi
 
 log "Rodando os testes contra $E2E_BASE_URL"

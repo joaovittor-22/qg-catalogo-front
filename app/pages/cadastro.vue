@@ -15,6 +15,7 @@ import { useSuggestedSections } from '~/features/sections/composables/useSuggest
 import SuggestedSections from '~/features/sections/components/SuggestedSections.vue'
 import { sectionsProblem, toRequest } from '~/features/sections/sections'
 import { RESERVED_SLUGS, SLUG_PATTERN, slugify } from '~/features/signup/utils'
+import { savedOrigin, useOriginVisit } from '~/features/origin/origin'
 import { BRAZIL_TIMEZONES, timezoneForUf } from '~/features/company/timezones'
 import type { components } from '../../shared/api/generated/schema'
 
@@ -26,6 +27,7 @@ usePageSeo(() => ({
   path: '/cadastro',
 }))
 
+useOriginVisit()
 const { signup, confirmSignup, resendCode, pending } = useAuth()
 
 // Depois dos dados vem o código do e-mail: a loja só é criada com ele. A tela é a mesma quando
@@ -220,6 +222,7 @@ const submit = handleSubmit(
           form,
           { termosVersao: termsVersion.value, privacidadeVersao: privacyVersion.value },
           sections.value && toRequest(sections.value),
+          savedOrigin(),
         ),
       )
       codeError.value = ''

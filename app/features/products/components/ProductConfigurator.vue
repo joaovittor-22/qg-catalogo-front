@@ -175,7 +175,7 @@ const photo = usePhoto()
     <slot />
     <div class="product-action">
       <QuantityStepper v-model="quantity" :measure="measure" /><UiButton
-        class="flex-1"
+        class="flex-1 whitespace-nowrap px-3"
         size="lg"
         @click="add($event)"
         >Adicionar · <MoneyDisplay :value="total"

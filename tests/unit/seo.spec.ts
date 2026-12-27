@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { storeData, storeSeo } from '../../app/features/storefront/seo'
+import { SEGMENTS } from '../../app/features/segments/segments'
 import { isIndexable, robotsTxt, siteOrigin, sitemapXml } from '../../server/utils/indexing'
 
 describe('o que o buscador pode guardar', () => {
@@ -12,6 +13,8 @@ describe('o que o buscador pode guardar', () => {
       '/mercado/',
       '/mercado/lista',
       '/mercado?categoria=3',
+      '/para/padaria',
+      '/para/pet-shop?utm_source=x',
     ])
       expect(isIndexable(url), url).toBe(true)
   })
@@ -31,17 +34,21 @@ describe('o que o buscador pode guardar', () => {
       '/api/storefront/mercado/catalog',
       '/llms.txt',
       '//golpe.com',
+      '/para',
+      '/para/lista',
+      '/para/tipo-que-nao-existe',
     ])
       expect(isIndexable(url), url).toBe(false)
   })
 })
 
 describe('arquivos dos buscadores', () => {
-  it('o mapa do site tem a inicial e as lojas, e nenhum produto', () => {
+  it('o mapa do site tem a inicial, os tipos de loja e as lojas, e nenhum produto', () => {
     const xml = sitemapXml('https://mesa.test', ['mercado', 'padaria-do-ze'])
     expect(xml.match(/<loc>[^<]+/g)).toEqual([
       '<loc>https://mesa.test/',
       '<loc>https://mesa.test/cadastro',
+      ...SEGMENTS.map((segment) => `<loc>https://mesa.test/para/${segment.slug}`),
       '<loc>https://mesa.test/mercado',
       '<loc>https://mesa.test/mercado/lista',
       '<loc>https://mesa.test/padaria-do-ze',

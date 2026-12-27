@@ -1,0 +1,492 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- O palco do vídeo: montar.mjs pede render(t) para cada quadro e fotografa. Nada aqui anda sozinho. -->
+<style>
+  @font-face {
+    font-family: 'Nunito Sans';
+    font-weight: 400 800;
+    src: url('../../app/assets/fonts/nunito-sans-latin.woff2');
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #eee9dc;
+    color: #17261d;
+    font: 400 30px/1.4 'Nunito Sans';
+  }
+  .cena {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .escura {
+    background: linear-gradient(150deg, #11291d, #155c3b);
+    color: #fffdf5;
+  }
+  .clara {
+    background: #eee9dc;
+  }
+  h1 {
+    font: 800 88px/1.06 'Nunito Sans';
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    margin-top: 32px;
+    font-size: 42px;
+    opacity: 0.8;
+  }
+  .texto {
+    position: absolute;
+    left: 130px;
+    top: 0;
+    bottom: 0;
+    width: 900px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .fone {
+    position: absolute;
+    width: 470px;
+    height: 887px;
+    overflow: hidden;
+    border: 15px solid #14261c;
+    border-radius: 58px;
+    background: #fffdf6;
+    box-shadow: 0 40px 100px rgb(10 25 17 / 0.35);
+  }
+  .fone > * {
+    display: block;
+    width: 440px;
+    height: auto;
+  }
+  .nomes {
+    position: absolute;
+    font: 800 34px 'Nunito Sans';
+    text-align: center;
+    width: 470px;
+  }
+  .chips {
+    display: flex;
+    gap: 22px;
+    margin-top: 44px;
+  }
+  .chip {
+    padding: 14px 30px;
+    border-radius: 99px;
+    background: #155c3b;
+    color: #fff;
+    font-size: 34px;
+    font-weight: 700;
+  }
+  .painel {
+    position: absolute;
+    left: 1010px;
+    top: 190px;
+    width: 790px;
+    padding: 50px;
+    border-radius: 32px;
+    background: #fffdf6;
+    box-shadow: 0 30px 80px rgb(10 25 17 / 0.18);
+  }
+  .painel h2 {
+    font: 800 46px 'Nunito Sans';
+    margin-bottom: 30px;
+  }
+  .painel label {
+    display: block;
+    margin: 28px 0 10px;
+    font-size: 27px;
+    font-weight: 700;
+  }
+  .campo {
+    display: flex;
+    align-items: center;
+    height: 82px;
+    padding: 0 26px;
+    border: 3px solid #d9d2c1;
+    border-radius: 18px;
+    background: #fff;
+    font-size: 34px;
+  }
+  .campo.ativo {
+    border-color: #155c3b;
+    box-shadow: 0 0 0 7px rgb(21 92 59 / 0.15);
+  }
+  .cursor {
+    width: 3px;
+    height: 42px;
+    margin-left: 3px;
+    background: #155c3b;
+  }
+  .botao {
+    display: grid;
+    place-items: center;
+    height: 84px;
+    margin-top: 36px;
+    border-radius: 18px;
+    background: #155c3b;
+    color: #fff;
+    font-size: 34px;
+    font-weight: 700;
+  }
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .marca img {
+    width: 118px;
+    border-radius: 26px;
+  }
+  .janela {
+    position: absolute;
+    left: 260px;
+    top: 75px;
+    width: 1400px;
+    height: 930px;
+    overflow: hidden;
+    border-radius: 28px;
+    background: #fffdf6;
+    box-shadow: 0 50px 130px rgb(10 25 17 / 0.4);
+  }
+  .barra {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 100px;
+    padding: 0 32px;
+    background: #e4decf;
+  }
+  .bola {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #c5bda9;
+  }
+  .url {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 64px;
+    margin-left: 22px;
+    padding: 0 30px;
+    border-radius: 99px;
+    background: #fff;
+    font-size: 36px;
+    font-weight: 700;
+  }
+  .janela img.tela {
+    display: block;
+    width: 1400px;
+  }
+  .balao {
+    position: absolute;
+    left: 930px;
+    top: 190px;
+    width: 830px;
+    padding: 46px 52px;
+    border-radius: 12px 44px 44px 44px;
+    background: #dff3d8;
+    color: #17261d;
+    font-size: 36px;
+    line-height: 1.5;
+    box-shadow: 0 30px 80px rgb(10 25 17 / 0.2);
+  }
+  .balao b {
+    font-weight: 800;
+  }
+  .parede {
+    position: absolute;
+    width: 330px;
+    height: 560px;
+    overflow: hidden;
+    border: 10px solid #14261c;
+    border-radius: 40px;
+    box-shadow: 0 24px 60px rgb(10 25 17 / 0.25);
+  }
+  .parede img {
+    display: block;
+    width: 310px;
+  }
+  .endereco {
+    display: inline-block;
+    margin-top: 60px;
+    padding: 26px 56px;
+    border-radius: 99px;
+    background: #e2a93b;
+    color: #17261d;
+    font-size: 46px;
+    font-weight: 800;
+  }
+  #aviso {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 18px;
+    text-align: center;
+    font-size: 23px;
+    font-weight: 600;
+    color: #687068;
+  }
+</style>
+<body>
+  <section class="cena escura" id="c0">
+    <div class="texto">
+      <h1>Seu cliente já pede pelo WhatsApp.</h1>
+      <p class="sub">E você ainda anota tudo no papel?</p>
+    </div>
+    <div class="fone" style="left: 1250px; top: 96px">
+      <canvas data-cena="inicio" width="390" height="760"></canvas>
+    </div>
+  </section>
+  <section class="cena clara" id="c1">
+    <div
+      style="
+        position: absolute;
+        left: 130px;
+        top: 0;
+        bottom: 0;
+        width: 560px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      "
+    >
+      <h1>A loja com a sua cara</h1>
+      <div class="chips" style="flex-direction: column; align-items: flex-start">
+        <span class="chip">Seu nome</span><span class="chip">Seu logo</span
+        ><span class="chip">Suas promoções</span>
+      </div>
+    </div>
+    <div class="fone leque"><img data-print="hortifruti" /></div>
+    <div class="fone leque"><img data-print="petshop" /></div>
+    <div class="fone leque"><img data-print="padaria" /></div>
+  </section>
+  <section class="cena clara" id="c2">
+    <div class="texto" id="c2texto">
+      <h1>No endereço da sua marca</h1>
+      <p class="sub">O seu domínio, o seu nome, o seu logo.</p>
+    </div>
+    <div class="painel">
+      <h2>Sua marca</h2>
+      <div class="marca">
+        <img data-print="padaria-logo" />
+        <div style="flex: 1">
+          <label style="margin-top: 0">Nome da loja</label>
+          <div class="campo">Padaria Trigo &amp; Lenha</div>
+        </div>
+      </div>
+      <label>Domínio da loja</label>
+      <div class="campo ativo"><span id="digitado"></span><i class="cursor"></i></div>
+      <div class="botao" id="salvar">Salvar</div>
+    </div>
+    <div class="janela">
+      <div class="barra">
+        <i class="bola"></i><i class="bola"></i><i class="bola"></i>
+        <div class="url">
+          <svg
+            width="28"
+            height="32"
+            viewBox="0 0 14 16"
+            fill="none"
+            stroke="#155c3b"
+            stroke-width="2"
+          >
+            <rect x="1" y="7" width="12" height="8" rx="2" />
+            <path d="M4 7V4.5a3 3 0 0 1 6 0V7" /></svg
+          >padariatrigoelenha.com.br
+        </div>
+      </div>
+      <img class="tela" data-print="padaria-computador" />
+    </div>
+  </section>
+  <section class="cena clara" id="c3">
+    <div class="texto">
+      <h1>O cliente monta o pedido no celular</h1>
+      <p class="sub">Sem baixar nenhum aplicativo.</p>
+    </div>
+    <div class="fone" style="left: 1250px; top: 96px">
+      <canvas data-cena="escolha" width="390" height="760"></canvas>
+    </div>
+  </section>
+  <section class="cena clara" id="c4">
+    <div class="fone" style="left: 230px; top: 96px">
+      <canvas data-cena="envio" width="390" height="760"></canvas>
+    </div>
+    <div class="balao">
+      <b>Novo pedido</b><br />Cliente: Marina<br /><br /><b>Itens</b><br />• 1 kg de Bolo Caseiro de
+      Cenoura<br />• 250 g de Pão Francês<br /><br />Pagamento: Pix<br />Entrega: Rua 1135, 210,
+      Setor Marista
+    </div>
+    <h1 style="position: absolute; left: 930px; top: 800px; font-size: 68px">
+      O pedido chega pronto
+    </h1>
+  </section>
+  <section class="cena clara" id="c5">
+    <div
+      style="
+        position: absolute;
+        left: 130px;
+        top: 0;
+        bottom: 0;
+        width: 620px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      "
+    >
+      <h1>Confira, avise e entregue</h1>
+      <p class="sub">O cliente vê a entrega chegando.</p>
+    </div>
+    <div class="fone" style="left: 800px; top: 96px">
+      <canvas data-cena="conferencia" width="390" height="760"></canvas>
+    </div>
+    <div class="fone" style="left: 1330px; top: 96px">
+      <canvas data-cena="mapa" width="390" height="760"></canvas>
+    </div>
+  </section>
+  <section class="cena clara" id="c6">
+    <h1 style="position: absolute; left: 0; right: 0; top: 90px; text-align: center">
+      Feita para a sua loja
+    </h1>
+    <div id="muro"></div>
+  </section>
+  <section class="cena escura" id="c7">
+    <div
+      style="
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      "
+    >
+      <h1 style="font-size: 120px">Comece grátis</h1>
+      <p class="sub">Sem cartão de crédito. Crie a sua loja hoje.</p>
+      <span class="endereco">cardapio-web.boranerd.com.br</span>
+    </div>
+  </section>
+  <p id="aviso">Lojas de demonstração. Produtos e preços são exemplos.</p>
+</body>
+<script>
+  const $ = (s) => document.querySelector(s)
+  const todos = (s) => [...document.querySelectorAll(s)]
+  const entre = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)))
+  const suave = (p) => 1 - (1 - p) ** 3
+  const DOMINIO = 'padariatrigoelenha.com.br'
+  const MURO = [
+    ['mercadinho', 'Mercadinho'],
+    ['padaria', 'Padaria'],
+    ['acougue', 'Açougue'],
+    ['hortifruti', 'Hortifrúti'],
+    ['petshop', 'Pet shop'],
+  ]
+  let roteiro
+  const imagens = new Map()
+  async function imagem(url) {
+    if (!imagens.has(url)) {
+      const img = new Image()
+      img.src = url
+      await img.decode()
+      imagens.set(url, img)
+    }
+    return imagens.get(url)
+  }
+  async function preparar(r) {
+    roteiro = r
+    $('#muro').innerHTML = MURO.map(([arquivo, nome], i) => {
+      const x = 75 + i * 360
+      return `<div class="parede" style="left:${x}px;top:290px"><img data-print="${arquivo}"></div><p class="nomes" style="left:${x - 70}px;top:880px">${nome}</p>`
+    }).join('')
+    for (const img of todos('[data-print]')) {
+      img.src = `${r.prints}/${img.dataset.print}.png`
+      await img.decode()
+    }
+    await document.fonts.load('700 34px "Nunito Sans"')
+  }
+  async function cena(nome, s) {
+    const { pasta, quadros } = roteiro.cenas[nome]
+    let atual = quadros[0]
+    for (const q of quadros) if (q.t <= s) atual = q
+    $(`[data-cena="${nome}"]`)
+      .getContext('2d')
+      .drawImage(await imagem(`${pasta}/${atual.arquivo}`), 0, 0, 390, 760)
+  }
+  const mover = (el, x, y, escala = 1) =>
+    (el.style.transform = `translate(${x}px, ${y}px) scale(${escala})`)
+
+  async function render(t) {
+    const { inicios } = roteiro
+    let atual = 0
+    inicios.forEach((inicio, i) => t >= inicio && (atual = i))
+    const s = t - inicios[atual]
+    // Cada cena entra por cima da anterior.
+    todos('.cena').forEach((el, i) => {
+      el.style.opacity = i === atual ? (i ? suave(entre(s, 0, 0.35)) : 1) : i === atual - 1 ? 1 : 0
+      el.style.zIndex = i === atual ? 2 : 1
+    })
+    $('#aviso').style.zIndex = 3
+    $('#aviso').style.color = [0, 7].includes(atual) ? '#b9cbbf' : '#687068'
+    $('#aviso').style.opacity = atual === 7 ? 0 : 1
+    $('#aviso').textContent =
+      `Lojas de demonstração. Produtos e preços são exemplos.${atual === 5 ? ' Mapa: © OpenStreetMap, OpenMapTiles e OpenFreeMap.' : ''}`
+    const raiz = $(`#c${atual}`)
+    const entrada = suave(entre(s, 0, 0.6))
+    for (const el of raiz.querySelectorAll('h1, .sub'))
+      if (atual || t > 0) mover(el, 0, (1 - entrada) * 30)
+    if (atual === 0) await cena('inicio', s)
+    if (atual === 1) {
+      const p = suave(entre(s, 0.1, 1))
+      const [a, b, c] = todos('.leque')
+      a.style.left = b.style.left = c.style.left = '1070px'
+      a.style.top = b.style.top = c.style.top = '96px'
+      c.style.zIndex = 2
+      mover(a, -330 * p, 0, 0.88)
+      mover(b, 330 * p, 0, 0.88)
+      todos('#c1 .chip').forEach(
+        (el, i) => (el.style.opacity = entre(s, 2 + i * 0.85, 2.3 + i * 0.85)),
+      )
+    }
+    if (atual === 2) {
+      const letras = Math.round(DOMINIO.length * entre(s, 0.5, 2.2))
+      $('#digitado').textContent = DOMINIO.slice(0, letras)
+      $('.cursor').style.opacity = letras < DOMINIO.length || s % 0.8 < 0.4 ? 1 : 0
+      const toque = entre(s, 2.35, 2.45) - entre(s, 2.5, 2.6)
+      $('#salvar').style.transform = `scale(${1 - 0.04 * toque})`
+      $('#salvar').style.background = toque > 0.5 ? '#0d492e' : '#155c3b'
+      const abre = suave(entre(s, 2.7, 3.25))
+      const janela = $('.janela')
+      janela.style.opacity = abre
+      mover(janela, 0, (1 - abre) * 80, 0.94 + 0.06 * abre)
+      $('.painel').style.opacity = $('#c2texto').style.opacity = 1 - abre
+    }
+    if (atual === 3) await cena('escolha', s)
+    if (atual === 4) {
+      await cena('envio', s)
+      const p = suave(entre(s, 1.1, 1.6))
+      $('.balao').style.opacity = p
+      mover($('.balao'), 0, (1 - p) * 50, 0.96 + 0.04 * p)
+    }
+    if (atual === 5) {
+      await cena('conferencia', s)
+      await cena('mapa', s * 1.9)
+    }
+    if (atual === 6)
+      todos('#c6 .parede, #c6 .nomes').forEach((el, i) => {
+        const p = suave(entre(s, 0.5 + Math.floor(i / 2) * 0.5, 1 + Math.floor(i / 2) * 0.5))
+        el.style.opacity = p
+        mover(el, 0, (1 - p) * 60)
+      })
+    if (atual === 7)
+      mover($('.endereco'), 0, 0, 1 + 0.03 * Math.sin(Math.max(0, s - 1) * 3) * entre(s, 1, 1.5))
+  }
+</script>

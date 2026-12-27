@@ -25,6 +25,7 @@ export const RESERVED_SLUGS = [
   'favoritas',
   'login',
   'logout',
+  'para',
   'plataforma',
   'privacidade',
   'privacidade-clientes',

@@ -100,6 +100,7 @@ export function toSignupRequest(
   form: SignupForm,
   legal: { termosVersao: number; privacidadeVersao: number },
   secoes?: SignupRequest['secoes'],
+  origem?: SignupRequest['origem'],
 ): SignupRequest {
   return {
     nomeLoja: form.nomeLoja.trim(),
@@ -125,5 +126,6 @@ export function toSignupRequest(
     fuso: form.fuso || DEFAULT_TIMEZONE,
     secoes,
     cupom: form.cupom.trim() || undefined,
+    origem,
   }
 }

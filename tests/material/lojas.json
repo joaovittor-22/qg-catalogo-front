@@ -1,0 +1,1115 @@
+{
+  "mercadinho": {
+    "nome": "Mercadinho Bom Dia",
+    "descricao": "Tudo para a casa, perto de você.",
+    "categorias": [
+      {
+        "nome": "Mercearia",
+        "produtos": [
+          {
+            "nome": "Arroz Branco Tipo 1 Camil 5kg",
+            "preco": 28.9,
+            "foto": "p-arroz-branco-tipo-1-camil-5kg.webp"
+          },
+          {
+            "nome": "Feijão Carioca Camil 1kg",
+            "preco": 8.49,
+            "foto": "p-feijao-carioca-camil-1kg.webp"
+          },
+          {
+            "nome": "Óleo de Soja Soya 900ml",
+            "preco": 7.9,
+            "foto": "p-oleo-de-soja-soya-900ml.webp"
+          },
+          {
+            "nome": "Açúcar Refinado União 1kg",
+            "preco": 5.49,
+            "foto": "p-acucar-refinado-uniao-1kg.webp"
+          },
+          {
+            "nome": "Café Torrado e Moído Melitta Tradicional 500g",
+            "preco": 32.9,
+            "foto": "p-cafe-torrado-e-moido-melitta-tradicional-500g.webp"
+          },
+          {
+            "nome": "Macarrão Espaguete Adria com Ovos 500g",
+            "preco": 4.99,
+            "foto": "p-macarrao-espaguete-adria-com-ovos-500g.webp"
+          },
+          {
+            "nome": "Sal Refinado Cisne 1kg",
+            "preco": 3.99,
+            "foto": "p-sal-refinado-cisne-1kg.webp"
+          },
+          {
+            "nome": "Molho de Tomate Heinz Tradicional 240g",
+            "preco": 4.87,
+            "foto": "p-molho-de-tomate-heinz-tradicional-240g.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Hortifrúti",
+        "produtos": [
+          {
+            "nome": "Banana Prata",
+            "preco": 8.98,
+            "foto": "p-banana-prata-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Tomate Italiano",
+            "preco": 11.8,
+            "foto": "p-tomate-italiano-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Maçã Gala",
+            "preco": 13.8,
+            "foto": "p-maca-gala-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Cenoura",
+            "preco": 6.98,
+            "foto": "p-cenoura-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          }
+        ]
+      },
+      {
+        "nome": "Padaria",
+        "produtos": [
+          {
+            "nome": "Pão Francês",
+            "preco": 16.53,
+            "foto": "p-pao-frances-1kg.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Pão de Queijo Assado",
+            "preco": 39.8,
+            "foto": "p-pao-de-queijo-assado-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          }
+        ]
+      },
+      {
+        "nome": "Bebidas",
+        "produtos": [
+          {
+            "nome": "Guaraná Antarctica 2L",
+            "preco": 8.9,
+            "foto": "p-guarana-antarctica-2l.webp"
+          },
+          {
+            "nome": "Coca-Cola Zero 2L",
+            "preco": 10.9,
+            "foto": "p-coca-cola-zero-2l.webp"
+          },
+          {
+            "nome": "Água Mineral sem Gás 500ml",
+            "preco": 2.0,
+            "foto": "p-agua-mineral-sem-gas-500ml.webp"
+          },
+          {
+            "nome": "Suco de Uva Integral Aurora 1,5L",
+            "preco": 21.9,
+            "foto": "p-suco-de-uva-integral-aurora-1-5l.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Laticínios",
+        "produtos": [
+          {
+            "nome": "Leite Integral UHT Italac 1L",
+            "preco": 5.49,
+            "foto": "p-leite-integral-uht-italac-1l.webp"
+          },
+          {
+            "nome": "Manteiga com Sal President 200g",
+            "preco": 13.9,
+            "foto": "p-manteiga-com-sal-president-200g.webp"
+          },
+          {
+            "nome": "Requeijão Cremoso Tradicional 200g",
+            "preco": 8.9,
+            "foto": "p-requeijao-cremoso-tradicional-200g.webp"
+          },
+          {
+            "nome": "Ovos Brancos Bandeja com 12 Unidades",
+            "preco": 11.9,
+            "foto": "p-ovos-brancos-bandeja-com-12-unidades.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Limpeza",
+        "produtos": [
+          {
+            "nome": "Detergente Líquido Ypê Neutro 500ml",
+            "preco": 2.79,
+            "foto": "p-detergente-liquido-ype-neutro-500ml.webp"
+          },
+          {
+            "nome": "Saco de Lixo 50L 30 Unidades",
+            "preco": 11.9,
+            "foto": "p-saco-de-lixo-50l-30-unidades.webp"
+          },
+          {
+            "nome": "Papel Toalha 2 Rolos",
+            "preco": 6.9,
+            "foto": "p-papel-toalha-2-rolos.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Higiene",
+        "produtos": [
+          {
+            "nome": "Papel Higiênico Folha Dupla 12 Rolos",
+            "preco": 17.9,
+            "foto": "p-papel-higienico-folha-dupla-12-rolos.webp"
+          },
+          {
+            "nome": "Creme Dental Colgate Tripla Ação 90g",
+            "preco": 4.99,
+            "foto": "p-creme-dental-colgate-tripla-acao-90g.webp"
+          },
+          {
+            "nome": "Sabonete em Barra Nivea Leite 85g",
+            "preco": 3.69,
+            "foto": "p-sabonete-em-barra-nivea-leite-85g.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Doces",
+        "produtos": [
+          {
+            "nome": "Chocolate ao Leite Lacta Diamante Negro 80g",
+            "preco": 11.49,
+            "foto": "p-chocolate-ao-leite-lacta-diamante-negro-80g.webp"
+          },
+          {
+            "nome": "Leite Condensado Semidesnatado Italac 395g",
+            "preco": 6.49,
+            "foto": "p-leite-condensado-semidesnatado-italac-395g.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "padaria": {
+    "nome": "Padaria Trigo & Lenha",
+    "descricao": "Pão quente às 6h e às 16h.",
+    "categorias": [
+      {
+        "nome": "Pães",
+        "produtos": [
+          {
+            "nome": "Pão Francês",
+            "preco": 16.53,
+            "foto": "p-pao-frances-1kg.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Pão de Leite",
+            "preco": 25.8,
+            "foto": "p-pao-de-leite-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Pão de Milho",
+            "preco": 35.4,
+            "foto": "p-pao-de-milho-1kg.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Pão Italiano",
+            "preco": 29.8,
+            "foto": "p-pao-italiano-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Pão Francês Integral",
+            "preco": 18.62,
+            "foto": "45-P-o-Franc-s-Integral-Assado-Super-Nosso-Aprox-1Kg.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Pão de Batata",
+            "preco": 36.51,
+            "foto": "p-pao-de-batata-1kg.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          }
+        ]
+      },
+      {
+        "nome": "Bolos",
+        "produtos": [
+          {
+            "nome": "Bolo Caseiro de Chocolate",
+            "preco": 33.8,
+            "foto": "p-bolo-caseiro-de-chocolate-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Bolo Caseiro de Cenoura",
+            "preco": 33.8,
+            "foto": "p-bolo-caseiro-de-cenoura-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Bolo Caseiro de Coco",
+            "preco": 33.8,
+            "foto": "p-bolo-caseiro-de-coco-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Bolo Caseiro de Fubá",
+            "preco": 29.8,
+            "foto": "p-bolo-caseiro-de-fuba-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          }
+        ]
+      },
+      {
+        "nome": "Salgados",
+        "produtos": [
+          {
+            "nome": "Pão de Queijo Assado",
+            "preco": 39.8,
+            "foto": "p-pao-de-queijo-assado-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Salgados Sortidos",
+            "preco": 46.42,
+            "foto": "p-salgados-sortidos-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          }
+        ]
+      },
+      {
+        "nome": "Doces",
+        "produtos": [
+          {
+            "nome": "Sonho de Creme",
+            "preco": 77.58,
+            "foto": "p-sonho-de-creme-1kg.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Broa de Milho",
+            "preco": 25.8,
+            "foto": "p-broa-de-milho-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Rosca Doce",
+            "preco": 29.8,
+            "foto": "p-rosca-doce-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          }
+        ]
+      },
+      {
+        "nome": "Frios",
+        "produtos": [
+          {
+            "nome": "Queijo Mussarela Fatiado",
+            "preco": 49.8,
+            "foto": "p-queijo-mussarela-fatiado-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Presunto Cozido Fatiado",
+            "preco": 35.8,
+            "foto": "p-presunto-cozido-fatiado-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          }
+        ]
+      },
+      {
+        "nome": "Bebidas",
+        "produtos": [
+          {
+            "nome": "Suco de Laranja Integral Prat's 300ml",
+            "preco": 8.75,
+            "foto": "p-suco-de-laranja-integral-prat-s-300ml.webp"
+          },
+          {
+            "nome": "Leite Integral UHT Italac 1L",
+            "preco": 5.49,
+            "foto": "p-leite-integral-uht-italac-1l.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "acougue": {
+    "nome": "Açougue Boa Brasa",
+    "descricao": "Corte na hora, do jeito que você pedir.",
+    "categorias": [
+      {
+        "nome": "Bovinos",
+        "produtos": [
+          {
+            "nome": "Carne Bovina Picanha",
+            "preco": 79.8,
+            "foto": "p-carne-bovina-picanha-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Carne Bovina Contra Filé",
+            "preco": 59.8,
+            "foto": "p-carne-bovina-contra-file-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Carne Bovina Alcatra",
+            "preco": 55.8,
+            "foto": "p-carne-bovina-alcatra-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Carne Bovina Filé Mignon",
+            "preco": 89.8,
+            "foto": "p-carne-bovina-file-mignon-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Carne Bovina Acém",
+            "preco": 39.8,
+            "foto": "p-carne-bovina-acem-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Carne Bovina Coxão Mole",
+            "preco": 49.8,
+            "foto": "p-carne-bovina-coxao-mole-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Carne Bovina Bife Ancho",
+            "preco": 79.8,
+            "foto": "p-carne-bovina-bife-ancho-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          }
+        ]
+      },
+      {
+        "nome": "Aves",
+        "produtos": [
+          {
+            "nome": "Frango Filé de Peito",
+            "preco": 25.8,
+            "foto": "p-frango-file-de-peito-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Frango Coxinha da Asa",
+            "preco": 21.8,
+            "foto": "p-frango-coxinha-da-asa-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Frango Asa",
+            "preco": 19.8,
+            "foto": "p-frango-asa-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Frango Inteiro Resfriado",
+            "preco": 13.8,
+            "foto": "p-frango-inteiro-resfriado-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          }
+        ]
+      },
+      {
+        "nome": "Suínos",
+        "produtos": [
+          {
+            "nome": "Carne Suína Bisteca",
+            "preco": 23.8,
+            "foto": "p-carne-suina-bisteca-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Carne Suína Pernil sem Osso",
+            "preco": 23.8,
+            "foto": "p-carne-suina-pernil-sem-osso-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Carne Suína Copa Lombo",
+            "preco": 25.8,
+            "foto": "p-carne-suina-copa-lombo-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          }
+        ]
+      },
+      {
+        "nome": "Linguiças",
+        "produtos": [
+          {
+            "nome": "Linguiça Toscana a Granel",
+            "preco": 23.8,
+            "foto": "p-linguica-toscana-a-granel-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Linguiça Calabresa a Granel",
+            "preco": 29.8,
+            "foto": "p-linguica-calabresa-a-granel-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          }
+        ]
+      },
+      {
+        "nome": "Peixes",
+        "produtos": [
+          {
+            "nome": "Peixe Filé de Tilápia",
+            "preco": 55.8,
+            "foto": "p-peixe-file-de-tilapia-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Peixe Filé de Salmão",
+            "preco": 109.8,
+            "foto": "p-peixe-file-de-salmao-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          }
+        ]
+      },
+      {
+        "nome": "Para o churrasco",
+        "produtos": [
+          {
+            "nome": "Sal Grosso para Churrasco Cisne 1kg",
+            "preco": 4.69,
+            "foto": "p-sal-grosso-para-churrasco-cisne-1kg.webp"
+          },
+          {
+            "nome": "Farofa de Mandioca Tradicional Yoki 400g",
+            "preco": 9.97,
+            "foto": "p-farofa-de-mandioca-tradicional-yoki-400g.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "hortifruti": {
+    "nome": "Hortifrúti Folha Verde",
+    "descricao": "Fresquinho todo dia.",
+    "categorias": [
+      {
+        "nome": "Frutas",
+        "produtos": [
+          {
+            "nome": "Banana Prata",
+            "preco": 8.98,
+            "foto": "p-banana-prata-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Manga Palmer",
+            "preco": 9.8,
+            "foto": "p-manga-palmer-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Maçã Gala",
+            "preco": 13.8,
+            "foto": "p-maca-gala-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Laranja Pera",
+            "preco": 6.98,
+            "foto": "p-laranja-pera-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Mamão Formosa",
+            "preco": 9.8,
+            "foto": "p-mamao-formosa-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Morango",
+            "preco": 29.8,
+            "foto": "p-morango-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Abacaxi Pérola Unidade",
+            "preco": 8.9,
+            "foto": "p-abacaxi-perola-unidade.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Legumes",
+        "produtos": [
+          {
+            "nome": "Tomate Italiano",
+            "preco": 11.8,
+            "foto": "p-tomate-italiano-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Cenoura",
+            "preco": 6.98,
+            "foto": "p-cenoura-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Batata Inglesa",
+            "preco": 6.98,
+            "foto": "p-batata-inglesa-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          },
+          {
+            "nome": "Berinjela",
+            "preco": 8.98,
+            "foto": "p-berinjela-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Abobrinha Italiana",
+            "preco": 8.98,
+            "foto": "p-abobrinha-italiana-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Pimentão Vermelho",
+            "preco": 19.8,
+            "foto": "p-pimentao-vermelho-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          }
+        ]
+      },
+      {
+        "nome": "Verduras",
+        "produtos": [
+          {
+            "nome": "Alface Americana Unidade",
+            "preco": 4.99,
+            "foto": "p-alface-americana-unidade.webp"
+          },
+          {
+            "nome": "Alface Crespa Unidade",
+            "preco": 3.99,
+            "foto": "p-alface-crespa-unidade.webp"
+          },
+          {
+            "nome": "Brócolis Ninja Unidade",
+            "preco": 8.9,
+            "foto": "p-brocolis-ninja-unidade.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Temperos",
+        "produtos": [
+          {
+            "nome": "Alho",
+            "preco": 35.8,
+            "foto": "p-alho-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 250
+          },
+          {
+            "nome": "Cebola Roxa",
+            "preco": 9.98,
+            "foto": "p-cebola-roxa-500g.webp",
+            "unidadeVenda": "KG",
+            "passo": 500
+          }
+        ]
+      },
+      {
+        "nome": "Ovos",
+        "produtos": [
+          {
+            "nome": "Ovos Caipiras Bandeja com 10 Unidades",
+            "preco": 14.9,
+            "foto": "p-ovos-caipiras-bandeja-com-10-unidades.webp"
+          },
+          {
+            "nome": "Ovos Brancos Bandeja com 30 Unidades",
+            "preco": 22.9,
+            "foto": "p-ovos-brancos-bandeja-com-30-unidades.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "bebidas": {
+    "nome": "Empório das Bebidas",
+    "descricao": "Gelada, na sua porta.",
+    "categorias": [
+      {
+        "nome": "Refrigerantes",
+        "produtos": [
+          {
+            "nome": "Guaraná Antarctica 2L",
+            "preco": 8.9,
+            "foto": "p-guarana-antarctica-2l.webp"
+          },
+          {
+            "nome": "Coca-Cola Zero 2L",
+            "preco": 10.9,
+            "foto": "p-coca-cola-zero-2l.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Águas e sucos",
+        "produtos": [
+          {
+            "nome": "Água Mineral sem Gás 500ml",
+            "preco": 2.0,
+            "foto": "p-agua-mineral-sem-gas-500ml.webp"
+          },
+          {
+            "nome": "Suco de Uva Integral Aurora 1,5L",
+            "preco": 21.9,
+            "foto": "p-suco-de-uva-integral-aurora-1-5l.webp"
+          },
+          {
+            "nome": "Água de Coco Kero Coco 1L",
+            "preco": 14.9,
+            "foto": "p-agua-de-coco-kero-coco-1l.webp"
+          },
+          {
+            "nome": "Água Tônica Schweppes Lata 350ml",
+            "preco": 3.99,
+            "foto": "p-agua-tonica-schweppes-lata-350ml.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Cervejas",
+        "produtos": [
+          {
+            "nome": "Cerveja Heineken Lata 350ml",
+            "preco": 5.85,
+            "foto": "p-cerveja-heineken-lata-350ml.webp"
+          },
+          {
+            "nome": "Cerveja Brahma Duplo Malte Puro Malte 350ml Lata",
+            "preco": 4.89,
+            "foto": "717-Cerveja-Brahma-Duplo-Malte-Puro-Malte-350ml-Lata.webp"
+          },
+          {
+            "nome": "Cerveja Spaten Lata 350ml",
+            "preco": 4.89,
+            "foto": "p-cerveja-spaten-lata-350ml.webp"
+          },
+          {
+            "nome": "Cerveja Corona Extra Long Neck 330ml",
+            "preco": 7.99,
+            "foto": "p-cerveja-corona-extra-long-neck-330ml.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Energéticos",
+        "produtos": [
+          {
+            "nome": "Energético Monster Ultra Lata 473ml",
+            "preco": 10.59,
+            "foto": "p-energetico-monster-ultra-lata-473ml.webp"
+          },
+          {
+            "nome": "Energético Red Bull Zero Açúcar Lata 250ml",
+            "preco": 11.38,
+            "foto": "p-energetico-red-bull-zero-acucar-lata-250ml.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Vinhos",
+        "produtos": [
+          {
+            "nome": "Vinho Tinto Chileno Concha y Toro Reservado Cabernet Sauvignon 750ml",
+            "preco": 33.18,
+            "foto": "p-vinho-tinto-chileno-concha-y-toro-reservado-cabernet-sauvignon-750ml.webp"
+          },
+          {
+            "nome": "Vinho Tinto Suave Chalise 750ml",
+            "preco": 17.49,
+            "foto": "p-vinho-tinto-suave-chalise-750ml.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Petiscos",
+        "produtos": [
+          {
+            "nome": "Amendoim Japonês Elma Chips 145g",
+            "preco": 8.79,
+            "foto": "p-amendoim-japones-elma-chips-145g.webp"
+          },
+          {
+            "nome": "Amendoim Japonês Yoki 420g",
+            "preco": 14.99,
+            "foto": "p-amendoim-japones-yoki-420g.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "atacado": {
+    "nome": "Distribuidora Central",
+    "descricao": "Preço de atacado para o seu comércio.",
+    "categorias": [
+      {
+        "nome": "Mercearia",
+        "produtos": [
+          {
+            "nome": "Arroz Branco Tipo 1 Camil 5kg",
+            "preco": 28.9,
+            "foto": "p-arroz-branco-tipo-1-camil-5kg.webp"
+          },
+          {
+            "nome": "Feijão Carioca Camil 1kg",
+            "preco": 8.49,
+            "foto": "p-feijao-carioca-camil-1kg.webp"
+          },
+          {
+            "nome": "Óleo de Soja Soya 900ml",
+            "preco": 7.9,
+            "foto": "p-oleo-de-soja-soya-900ml.webp"
+          },
+          {
+            "nome": "Açúcar Refinado União 1kg",
+            "preco": 5.49,
+            "foto": "p-acucar-refinado-uniao-1kg.webp"
+          },
+          {
+            "nome": "Macarrão Espaguete Adria com Ovos 500g",
+            "preco": 4.99,
+            "foto": "p-macarrao-espaguete-adria-com-ovos-500g.webp"
+          },
+          {
+            "nome": "Creme de Leite Nestlé 200g",
+            "preco": 4.29,
+            "foto": "p-creme-de-leite-nestle-200g.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Descartáveis",
+        "produtos": [
+          {
+            "nome": "Copo Descartável 200ml 100 Unidades",
+            "preco": 7.9,
+            "foto": "p-copo-descartavel-200ml-100-unidades.webp"
+          },
+          {
+            "nome": "Guardanapo de Papel 50 Unidades",
+            "preco": 2.99,
+            "foto": "p-guardanapo-de-papel-50-unidades.webp"
+          },
+          {
+            "nome": "Papel Toalha 2 Rolos",
+            "preco": 6.9,
+            "foto": "p-papel-toalha-2-rolos.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Limpeza",
+        "produtos": [
+          {
+            "nome": "Detergente Líquido Ypê Neutro 500ml",
+            "preco": 2.79,
+            "foto": "p-detergente-liquido-ype-neutro-500ml.webp"
+          },
+          {
+            "nome": "Saco de Lixo 50L 30 Unidades",
+            "preco": 11.9,
+            "foto": "p-saco-de-lixo-50l-30-unidades.webp"
+          },
+          {
+            "nome": "Água Sanitária Ypê 5L",
+            "preco": 16.53,
+            "foto": "p-agua-sanitaria-ype-5l.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Bebidas",
+        "produtos": [
+          {
+            "nome": "Guaraná Antarctica 2L",
+            "preco": 8.9,
+            "foto": "p-guarana-antarctica-2l.webp"
+          },
+          {
+            "nome": "Água Mineral sem Gás 500ml",
+            "preco": 2.0,
+            "foto": "p-agua-mineral-sem-gas-500ml.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "petshop": {
+    "nome": "Pet Amigo",
+    "descricao": "Tudo para o seu bichinho.",
+    "categorias": [
+      {
+        "nome": "Cães",
+        "produtos": [
+          {
+            "nome": "Ração Golden Special Cães Adultos Frango e Carne 15kg",
+            "preco": 159.99,
+            "foto": "p-racao-golden-special-caes-adultos-frango-e-carne-15kg.webp"
+          },
+          {
+            "nome": "Ração Golden Fórmula Cães Filhotes Frango e Arroz 15kg",
+            "preco": 189.99,
+            "foto": "p-racao-golden-formula-caes-filhotes-frango-e-arroz-15kg.webp"
+          },
+          {
+            "nome": "Ração Úmida Pedigree para Cães Adultos Carne ao Molho Sachê 100g",
+            "preco": 3.69,
+            "foto": "p-racao-umida-pedigree-para-caes-adultos-carne-ao-molho-sache-100g.webp"
+          },
+          {
+            "nome": "Petisco Bifinho Doguitos para Cães Adultos Carne 65g",
+            "preco": 8.49,
+            "foto": "p-petisco-bifinho-doguitos-para-caes-adultos-carne-65g.webp"
+          },
+          {
+            "nome": "Ração para Cães Adultos Minis e Pequenos Dog Chow Carne, Frango e Arroz 2,5kg",
+            "preco": 51.99,
+            "foto": "p-racao-para-caes-adultos-minis-e-pequenos-dog-chow-carne-frango-e-arroz-2-5kg.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Gatos",
+        "produtos": [
+          {
+            "nome": "Ração Golden Gatos Adultos Frango 10,1kg",
+            "preco": 169.99,
+            "foto": "p-racao-golden-gatos-adultos-frango-10-1kg.webp"
+          },
+          {
+            "nome": "Areia Sanitária para Gatos Floral Pipicat 4kg",
+            "preco": 25.29,
+            "foto": "p-areia-sanitaria-para-gatos-floral-pipicat-4kg.webp"
+          },
+          {
+            "nome": "Alimento para Gatos Castrados Carne ao Molho Whiskas 85g",
+            "preco": 3.59,
+            "foto": "p-alimento-para-gatos-castrados-carne-ao-molho-whiskas-85g.webp"
+          },
+          {
+            "nome": "Petisco Gato Dreamies Adulto Carne 80g",
+            "preco": 12.32,
+            "foto": "p-petisco-gato-dreamies-adulto-carne-80g.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Higiene",
+        "produtos": [
+          {
+            "nome": "Tapete Higiênico Slim Odor Block Keldog 7 Unidades",
+            "preco": 30.89,
+            "foto": "p-tapete-higienico-slim-odor-block-keldog-7-unidades.webp"
+          },
+          {
+            "nome": "Shampoo para Cães Sanol Dog Filhote 500ml",
+            "preco": 12.52,
+            "foto": "p-shampoo-para-caes-sanol-dog-filhote-500ml.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Passeio",
+        "produtos": [
+          {
+            "nome": "Coleira Guia para Cão com Mosquetão Baw Waw 16cm",
+            "preco": 36.9,
+            "foto": "p-coleira-guia-para-cao-com-mosquetao-baw-waw-16cm.webp"
+          },
+          {
+            "nome": "Coleira para Cão BawWaw de Couro Grande",
+            "preco": 42.45,
+            "foto": "p-coleira-para-cao-bawwaw-de-couro-grande.webp"
+          }
+        ]
+      }
+    ]
+  },
+  "papelaria": {
+    "nome": "Papelaria Caderno Novo",
+    "descricao": "Material escolar e de escritório.",
+    "categorias": [
+      {
+        "nome": "Cadernos",
+        "produtos": [
+          {
+            "nome": "Caderno Universitário Jandaía Brasilidade Capa Dura 1x1 96 Folhas",
+            "preco": 15.8,
+            "foto": "p-caderno-universitario-jandaia-brasilidade-capa-dura-1x1-96-folhas.webp"
+          },
+          {
+            "nome": "Caderno Tilibra Universal Happy 10 Matérias 160 Folhas",
+            "preco": 26.96,
+            "foto": "p-caderno-tilibra-universal-happy-10-materias-160-folhas.webp"
+          },
+          {
+            "nome": "Caderno Foroni Universitário Cross Racing 1x1 80 Folhas",
+            "preco": 19.8,
+            "foto": "p-caderno-foroni-universitario-cross-racing-1x1-80-folhas.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Lápis e canetas",
+        "produtos": [
+          {
+            "nome": "Lápis de Cor Faber-Castell com 12 Cores",
+            "preco": 32.4,
+            "foto": "p-lapis-de-cor-faber-castell-com-12-cores.webp"
+          },
+          {
+            "nome": "Caneta Bic Cristal Azul 4 Unidades",
+            "preco": 14.99,
+            "foto": "p-caneta-bic-cristal-azul-4-unidades.webp"
+          },
+          {
+            "nome": "Caneta Gelocity Stic Bic com 3 Unidades Azul Preta Vermelha",
+            "preco": 21.39,
+            "foto": "p-caneta-gelocity-stic-bic-com-3-unidades-azul-preta-vermelha.webp"
+          },
+          {
+            "nome": "Lápis de Cor Molin Sextavado com 12 Unidades 6 Metálico e 6 Pastel",
+            "preco": 8.92,
+            "foto": "p-lapis-de-cor-molin-sextavado-com-12-unidades-6-metalico-e-6-pastel.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Papel",
+        "produtos": [
+          {
+            "nome": "Papel Sulfite A4 Chamex 500 Folhas",
+            "preco": 41.9,
+            "foto": "p-papel-sulfite-a4-chamex-500-folhas.webp"
+          },
+          {
+            "nome": "Papel Sulfite A4 Chamequinho 100 Folhas",
+            "preco": 12.6,
+            "foto": "p-papel-sulfite-a4-chamequinho-100-folhas.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Cola e fita",
+        "produtos": [
+          {
+            "nome": "Cola Branca Bic 90g",
+            "preco": 8.7,
+            "foto": "p-cola-branca-bic-90g.webp"
+          },
+          {
+            "nome": "Cola Bastão Cis Fix 8g",
+            "preco": 2.65,
+            "foto": "p-cola-bastao-cis-fix-8g.webp"
+          },
+          {
+            "nome": "Fita Adesiva Asa do Brasil 45mm",
+            "preco": 11.9,
+            "foto": "p-fita-adesiva-asa-do-brasil-45mm.webp"
+          }
+        ]
+      },
+      {
+        "nome": "Escritório",
+        "produtos": [
+          {
+            "nome": "Bloco Adesivo Post-it Amarelo Neon 45 Folhas",
+            "preco": 13.65,
+            "foto": "p-bloco-adesivo-post-it-amarelo-neon-45-folhas.webp"
+          },
+          {
+            "nome": "Agenda Tilibra Espiral Planner Soho",
+            "preco": 13.94,
+            "foto": "p-agenda-tilibra-espiral-planner-soho.webp"
+          },
+          {
+            "nome": "Pincel Marcador Molin Fluorescente Amarelo",
+            "preco": 13.01,
+            "foto": "p-pincel-marcador-molin-fluorescente-amarelo.webp"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -36,6 +36,10 @@ const query = computed(() => ({
 const { data, status, error, refresh } = await useFetch<Analysis>('/api/platform/analises', {
   query,
 })
+const { data: origins } = await useFetch<components['schemas']['OrigensResponse']>(
+  '/api/platform/analises/origens',
+  { query: computed(() => ({ de: query.value.de, ate: query.value.ate })) },
+)
 const { data: tenants } =
   await useFetch<components['schemas']['TenantResponse'][]>('/api/platform/tenants')
 const stores = computed(() => [
@@ -109,6 +113,25 @@ const DEVICES: Record<string, string> = {
   celular: 'Celular',
   computador: 'Computador',
   tablet: 'Tablet',
+}
+const ORIGINS: Record<
+  NonNullable<components['schemas']['OrigemContadaResponse']['origem']>,
+  string
+> = {
+  GOOGLE_ADS: 'Anúncio no Google',
+  GOOGLE: 'Busca do Google',
+  META_ADS: 'Anúncio no Instagram ou Facebook',
+  INSTAGRAM: 'Instagram',
+  FACEBOOK: 'Facebook',
+  TIKTOK: 'TikTok',
+  YOUTUBE: 'YouTube',
+  WHATSAPP: 'WhatsApp',
+  BLOG: 'Blog',
+  LOJA: 'Página de uma loja',
+  INDICACAO: 'Cupom de indicação',
+  OUTRO_ANUNCIO: 'Outro anúncio',
+  OUTRO: 'Outro site',
+  DIRETO: 'Direto ou não identificado',
 }
 type Count = components['schemas']['ContagemResponse']
 const ranked = (items: Count[] | undefined, names: Record<string, string> = {}) =>
@@ -225,6 +248,56 @@ const rankedProducts = (items?: components['schemas']['ProdutoContadoResponse'][
           :items="ranked(data.porAparelho, DEVICES)"
         />
       </div>
+      <template v-if="!store && origins">
+        <UiCard data-testid="origens">
+          <h3 class="font-bold">De onde vêm as lojas novas</h3>
+          <p class="text-sm text-[var(--color-muted)]">
+            Visitas às páginas de venda e lojas criadas, pela primeira origem de cada pessoa. Serve
+            para saber qual anúncio ou artigo traz cadastro.
+          </p>
+          <p v-if="!origins.origens?.length" class="mt-4 text-sm text-[var(--color-muted)]">
+            Nenhuma visita às páginas de venda no período.
+          </p>
+          <div v-else class="mt-3 overflow-x-auto">
+            <table class="w-full text-sm tabular-nums">
+              <thead class="text-left text-[var(--color-muted)]">
+                <tr>
+                  <th scope="col" class="py-2 font-semibold">Origem</th>
+                  <th scope="col" class="py-2 text-right font-semibold">Visitas</th>
+                  <th scope="col" class="py-2 text-right font-semibold">Lojas criadas</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in origins.origens"
+                  :key="row.origem"
+                  class="border-t border-[var(--color-border)]"
+                >
+                  <th scope="row" class="py-2 pr-3 text-left font-semibold">
+                    {{ row.origem && ORIGINS[row.origem] }}
+                  </th>
+                  <td class="py-2 text-right">{{ count(row.visitas) }}</td>
+                  <td class="py-2 pl-3 text-right">{{ count(row.cadastros) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </UiCard>
+        <div class="grid gap-4 lg:grid-cols-2">
+          <RankedList
+            title="Campanhas que trouxeram lojas"
+            hint="O nome que vai no link do anúncio (utm_campaign)."
+            empty="Nenhuma loja criada por campanha no período."
+            :items="ranked(origins.campanhas)"
+          />
+          <RankedList
+            title="Páginas que trouxeram lojas"
+            hint="A primeira página que a pessoa abriu."
+            empty="Nenhuma loja criada no período."
+            :items="ranked(origins.paginas)"
+          />
+        </div>
+      </template>
       <UiCard v-if="!store">
         <h3 class="font-bold">Por loja</h3>
         <div class="mt-3 overflow-x-auto">

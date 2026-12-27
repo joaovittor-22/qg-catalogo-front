@@ -1,4 +1,10 @@
-<!-- Site institucional (página inicial): largura de página, não a coluna do cardápio. -->
+<script setup lang="ts">
+import { useOriginVisit } from '~/features/origin/origin'
+
+useOriginVisit()
+</script>
+
+<!-- Páginas de venda (inicial e /para/...): largura de página, não a coluna do cardápio. -->
 <template>
   <div class="min-h-dvh bg-[var(--color-surface)] pt-[var(--safe-top)]">
     <main

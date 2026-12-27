@@ -384,6 +384,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/site/visita": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Conta uma visita ao site da plataforma
+         * @description Soma um no total do dia da origem (anuncio, busca, artigo...). Nao grava IP nem nada que
+         *     identifique a pessoa. Robo e quem passa do limite por IP recebem o mesmo **204**, sem contar.
+         */
+        post: operations["visitou"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/{slug}/uso": {
         parameters: {
             query?: never;
@@ -2247,6 +2268,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plataforma/analises/origens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * De onde vem as lojas novas
+         * @description Visitas ao site da plataforma e lojas criadas, por origem, com as campanhas e as paginas que
+         *     mais trouxeram lojas. Vale a primeira origem de cada pessoa. O periodo segue a mesma regra das
+         *     analises.
+         */
+        get: operations["origens"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/planos": {
         parameters: {
             query?: never;
@@ -3609,6 +3652,13 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        OrigemRequest: {
+            fonte?: string;
+            midia?: string;
+            campanha?: string;
+            referencia?: string;
+            pagina?: string;
+        };
         UsoRequest: {
             /** @enum {string} */
             evento: "VISITA" | "PRODUTO" | "CARRINHO" | "BUSCA";
@@ -3890,6 +3940,7 @@ export interface components {
             fuso?: string;
             secoes?: components["schemas"]["SecaoRequest"][];
             cupom?: string;
+            origem?: components["schemas"]["OrigemRequest"];
         };
         LoginAtendenteRequest: {
             empresa: string;
@@ -4398,6 +4449,23 @@ export interface components {
             /** Format: int64 */
             pedidosValidos?: number;
             valorPedidos?: number;
+        };
+        OrigemContadaResponse: {
+            /** @enum {string} */
+            origem?: "GOOGLE_ADS" | "GOOGLE" | "META_ADS" | "INSTAGRAM" | "FACEBOOK" | "TIKTOK" | "YOUTUBE" | "WHATSAPP" | "BLOG" | "LOJA" | "INDICACAO" | "OUTRO_ANUNCIO" | "OUTRO" | "DIRETO";
+            /** Format: int64 */
+            visitas?: number;
+            /** Format: int64 */
+            cadastros?: number;
+        };
+        OrigensResponse: {
+            /** Format: date */
+            de?: string;
+            /** Format: date */
+            ate?: string;
+            origens?: components["schemas"]["OrigemContadaResponse"][];
+            campanhas?: components["schemas"]["ContagemResponse"][];
+            paginas?: components["schemas"]["ContagemResponse"][];
         };
         PlanoPublicoResponse: {
             /** Format: int64 */
@@ -5473,6 +5541,28 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    visitou: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrigemRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -8154,6 +8244,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AnaliseResponse"];
+                };
+            };
+        };
+    };
+    origens: {
+        parameters: {
+            query?: {
+                de?: string;
+                ate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrigensResponse"];
                 };
             };
         };

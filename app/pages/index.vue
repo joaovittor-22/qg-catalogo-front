@@ -12,6 +12,9 @@ import {
 } from '@lucide/vue'
 import type { components } from '../../shared/api/generated/schema'
 import PlanFeatures from '~/features/billing/components/PlanFeatures.vue'
+import DemoVideo from '~/features/segments/components/DemoVideo.vue'
+import OwnBrand from '~/features/segments/components/OwnBrand.vue'
+import SegmentCards from '~/features/segments/components/SegmentCards.vue'
 import { formatCurrency } from '~/utils/currency'
 
 type Plan = components['schemas']['PlanoPublicoResponse']
@@ -93,7 +96,7 @@ const paidAnswer = computed(() => {
   const plan = paidPlan.value
   const monthly = plan?.precos?.find((x) => x.periodo === 'mensal')?.valor
   if (!plan || !monthly)
-    return 'Quando a loja crescer, dá para mudar de plano e pagar por Pix, boleto ou cartão.'
+    return 'Quando a loja crescer, dá para mudar de plano e pagar por Pix ou cartão.'
   const first = plan.valorPrimeiroMes
     ? `, com o primeiro mês por ${formatCurrency(plan.valorPrimeiroMes)}`
     : ''
@@ -117,7 +120,12 @@ const perguntas = computed(() => [
   {
     pergunta: 'Para que tipo de loja serve?',
     resposta:
-      'Mercadinhos, padarias, hortifrútis, açougues, lojas de bebidas e outros comércios de bairro. Dá para vender por unidade ou por peso.',
+      'Mercadinhos, padarias, açougues, hortifrútis, lojas de bebidas, distribuidoras, pet shops, papelarias e outros comércios de bairro. Dá para vender por unidade, por peso ou no atacado.',
+  },
+  {
+    pergunta: 'Posso usar o meu próprio domínio?',
+    resposta:
+      'Sim. A loja já nasce com um link com o seu nome. Se você quiser o endereço da sua marca, como sualoja.com.br, configuramos na contratação. O registro do domínio é feito no seu nome.',
   },
   {
     pergunta: 'Como o pedido chega para mim?',
@@ -180,15 +188,7 @@ usePageSeo(() => {
 
 <template>
   <div class="landing">
-    <header class="flex items-center justify-between gap-3">
-      <AppLogo />
-      <nav class="flex items-center gap-2" aria-label="Acesso">
-        <NuxtLink to="/login"><UiButton variant="ghost">Entrar</UiButton></NuxtLink>
-        <NuxtLink to="/cadastro" class="hidden sm:block"
-          ><UiButton>Criar minha loja</UiButton></NuxtLink
-        >
-      </nav>
-    </header>
+    <SiteHeader />
 
     <section class="py-12 text-center sm:py-20">
       <p class="eyebrow">Cardápio digital para o comércio do bairro</p>
@@ -222,6 +222,21 @@ usePageSeo(() => {
           >Abra o {{ example.nome }}</NuxtLink
         >
       </p>
+    </section>
+
+    <section aria-labelledby="video" class="py-6">
+      <h2 id="video" class="section-title text-center">Veja a loja funcionando</h2>
+      <DemoVideo class="mt-6" />
+    </section>
+
+    <OwnBrand />
+
+    <section id="tipos" aria-labelledby="tipos-titulo" class="scroll-mt-4 py-10">
+      <h2 id="tipos-titulo" class="section-title">Feito para o seu tipo de loja</h2>
+      <p class="mt-2 text-[var(--color-muted)]">
+        Toque no seu para ver os casos de uso, com as telas do app.
+      </p>
+      <SegmentCards class="mt-6" />
     </section>
 
     <section aria-labelledby="como-funciona" class="py-6">
@@ -349,36 +364,16 @@ usePageSeo(() => {
       </div>
     </section>
 
-    <section class="cta my-10 rounded-[var(--radius-xl)] p-8 text-center sm:p-12">
-      <h2 class="font-[var(--font-display)] text-3xl font-extrabold">Seu cardápio no ar hoje</h2>
-      <p class="mx-auto mt-3 max-w-lg text-white/80">
-        Cadastre a loja, importe os produtos e mande o link para os clientes.
-      </p>
-      <NuxtLink to="/cadastro"
-        ><UiButton size="lg" variant="secondary" class="mt-6"
-          >Criar minha loja grátis</UiButton
-        ></NuxtLink
-      >
-    </section>
-
-    <footer
-      class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] py-6 text-sm text-[var(--color-muted)]"
-    >
-      <AppLogo />
-      <nav class="flex flex-wrap gap-4" aria-label="Documentos">
-        <NuxtLink to="/termos" class="underline underline-offset-2">Termos de Uso</NuxtLink>
-        <NuxtLink to="/privacidade" class="underline underline-offset-2"
-          >Política de Privacidade</NuxtLink
-        >
-        <NuxtLink to="/login" class="underline underline-offset-2">Entrar</NuxtLink>
-      </nav>
-    </footer>
+    <SignupCallout
+      title="Seu cardápio no ar hoje"
+      text="Cadastre a loja, importe os produtos e mande o link para os clientes."
+    />
+    <SiteFooter />
   </div>
 </template>
 
 <style scoped>
 .section-title {
-  font-family: var(--font-display);
   font-size: 1.9rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -435,9 +430,5 @@ usePageSeo(() => {
   max-width: 48rem;
   padding: 0 var(--space-4) var(--space-4);
   color: var(--color-muted);
-}
-.cta {
-  color: white;
-  background: linear-gradient(150deg, #11291d, #155c3b);
 }
 </style>
