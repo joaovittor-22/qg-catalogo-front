@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAuth } from '~/features/auth/composables/useAuth'
 import ProductPurchaseCard from '~/features/purchasing/components/ProductPurchaseCard.vue'
+import { purchaseBack } from '~/features/purchasing/purchasing'
 import AdminProductForm from '~/features/products/components/AdminProductForm.vue'
 import { ArrowLeftIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
@@ -10,6 +11,7 @@ definePageMeta({ layout: 'admin', middleware: 'auth' })
 const { user } = useAuth()
 const route = useRoute()
 const id = String(route.params.id)
+const purchase = purchaseBack(route.query.compra)
 const endpoint = `/api/admin/produtos/${id}`
 const { data: product, status, error, refresh } = await useFetch<Product>(endpoint)
 const canBuy = computed(
@@ -38,8 +40,10 @@ async function save(value: ProductFormValue) {
       :title="product?.nome ?? 'Editar produto'"
       description="Atualize preço, disponibilidade e adicionais."
       ><template #actions
-        ><NuxtLink to="/admin/produtos"
-          ><UiButton variant="outline"><ArrowLeftIcon :size="17" />Voltar</UiButton></NuxtLink
+        ><NuxtLink :to="purchase ?? '/admin/produtos'"
+          ><UiButton variant="outline"
+            ><ArrowLeftIcon :size="17" />{{ purchase ? 'Voltar ao pedido' : 'Voltar' }}</UiButton
+          ></NuxtLink
         ></template
       ></PageHeader
     ><AdminListSkeleton v-if="status === 'pending'" /><ErrorState
@@ -58,7 +62,7 @@ async function save(value: ProductFormValue) {
         :saving="saving"
         :public-store="user?.tipoLoja === 'PUBLICA'"
         @save="save" />
-      <ProductPurchaseCard v-if="canBuy" class="mt-5" :product-id="Number(id)"
+      <ProductPurchaseCard v-if="canBuy" class="mt-5" :product-id="Number(id)" :back="purchase"
     /></template>
   </div>
 </template>

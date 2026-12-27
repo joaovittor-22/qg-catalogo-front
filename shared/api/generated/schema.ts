@@ -2623,6 +2623,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/fornecedores/{id}/precos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["precos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/entregadores/acesso-app": {
         parameters: {
             query?: never;
@@ -3348,7 +3364,7 @@ export interface components {
             /** Format: int64 */
             produtoId: number;
             qtd: number;
-            precoUnit?: number;
+            precoFornecedor?: number;
         };
         PedidoCompraRequest: {
             /** Format: int64 */
@@ -3374,6 +3390,7 @@ export interface components {
             unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
             qtd?: number;
             precoUnit?: number;
+            precoDoFornecedor?: boolean;
             total?: number;
         };
         PedidoCompraResponse: {
@@ -3896,7 +3913,6 @@ export interface components {
         AcaoCompraRequest: {
             /** @enum {string} */
             acao: "RECEBER" | "CANCELAR" | "REABRIR";
-            atualizarPrecos?: boolean;
         };
         EnviarCompraRequest: {
             /** @enum {string} */
@@ -4432,6 +4448,11 @@ export interface components {
             detalhe?: string;
             /** Format: date-time */
             criadaEm?: string;
+        };
+        PrecoFornecedorResponse: {
+            /** Format: int64 */
+            produtoId?: number;
+            preco?: number;
         };
         AcessoAppResponse: {
             codigoEmpresa?: string;
@@ -8456,6 +8477,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ProdutoCompraResponse"][];
+                };
+            };
+        };
+    };
+    precos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PrecoFornecedorResponse"][];
                 };
             };
         };

@@ -29,7 +29,6 @@ const changed = ref(false)
 const saving = ref(false)
 const feedback = ref('')
 const failure = ref('')
-const updatePrices = ref(true)
 const confirmOpen = ref(false)
 const files = computed({
   get: () => purchase.value?.anexos ?? [],
@@ -38,7 +37,6 @@ const files = computed({
   },
 })
 const open = computed(() => Boolean(purchase.value && isOpen(purchase.value)))
-const priced = computed(() => purchase.value?.itens?.some((item) => item.precoUnit))
 
 async function run(action: () => Promise<Purchase>, message: string, fallback: string) {
   saving.value = true
@@ -73,7 +71,7 @@ function change(acao: Action) {
     () =>
       $fetch<Purchase>(`${endpoint}/situacao`, {
         method: 'POST',
-        body: { acao, atualizarPrecos: acao === 'RECEBER' && updatePrices.value },
+        body: { acao },
       }),
     MESSAGES[acao],
     'Não foi possível mudar a situação do pedido.',
@@ -180,16 +178,6 @@ function sent(updated: Purchase, message: string) {
           <UiCard class="space-y-3">
             <h2 class="font-[var(--font-display)] text-xl font-bold">Situação</h2>
             <template v-if="open">
-              <label
-                v-if="priced"
-                class="flex min-h-11 items-center justify-between gap-3 text-sm font-bold"
-                ><span
-                  >Atualizar o preço de compra<span
-                    class="block text-xs font-normal text-[var(--color-muted)]"
-                    >Os preços deste pedido passam a valer nos produtos.</span
-                  ></span
-                ><UiSwitch v-model="updatePrices" class="flex-none"
-              /></label>
               <UiButton class="w-full" :disabled="saving || changed" @click="change('RECEBER')"
                 ><PackageCheckIcon :size="17" aria-hidden="true" />Marcar como recebido</UiButton
               >
