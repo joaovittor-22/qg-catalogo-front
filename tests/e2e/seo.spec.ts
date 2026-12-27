@@ -36,7 +36,7 @@ test('a loja e a página inicial se apresentam; o produto fica fora do buscador'
 
   const pagina = await page.goto(`/${publica.slug}/produto/${arroz}`)
   expect(pagina?.headers()['x-robots-tag']).toBe('noindex')
-  await expect(page).toHaveTitle('Arroz Tipo 1 5kg — Catálogo Virtual')
+  await expect(page).toHaveTitle('Arroz Tipo 1 5kg — Bora Nerd Catálogo Virtual')
 
   const lista = await page.goto(`/${publica.slug}/lista`)
   expect(lista?.headers()['x-robots-tag']).toBeUndefined()
@@ -50,7 +50,9 @@ test('a loja e a página inicial se apresentam; o produto fica fora do buscador'
   expect(await (await request.get(`${baseURL}/robots.txt`)).text()).toContain('/sitemap.xml')
 
   await abrir(page, '/')
-  await expect(page).toHaveTitle('Cardápio digital com pedidos pelo WhatsApp — Catálogo Virtual')
+  await expect(page).toHaveTitle(
+    'Cardápio digital com pedidos pelo WhatsApp — Bora Nerd Catálogo Virtual',
+  )
   await expect(page.getByTestId('loja-exemplo').getByRole('link')).toBeVisible()
   const pergunta = page.getByTestId('perguntas').locator('details').first()
   await pergunta.locator('summary').click()
