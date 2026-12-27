@@ -25,6 +25,7 @@ const {
   error: storeError,
   refresh,
 } = await useFetch(`/api/storefront/${encodeURIComponent(slug)}/type`)
+useErrorStatus(storeError)
 // Fica entre as páginas: "Mudar as respostas", no carrinho, volta com o formulário preenchido.
 const form = useState('shopping-list-form', defaultListForm)
 const summary = useState<ListSummary | undefined>('shopping-list-summary', () => undefined)
@@ -35,7 +36,31 @@ onMounted(() => {
   cart.setTenant(slug)
   saved.setTenant(slug)
 })
-useHead({ title: 'Lista inteligente de compras — Mesa' })
+const siteUrl = useSiteUrl()
+usePageSeo(() => {
+  const path = `/${slug}/lista`
+  const title = `Lista de compras inteligente — ${store.value?.name ?? 'Mesa'}`
+  const description =
+    'Diga para quantas pessoas e por quanto tempo, e a lista de compras do mercado sai pronta, com quantidades e preços. Você ajusta e envia pelo WhatsApp. Grátis.'
+  return {
+    title,
+    description,
+    path,
+    image: store.value?.logoUrl,
+    data: [
+      {
+        '@type': 'WebApplication',
+        name: 'Lista de compras inteligente',
+        url: siteUrl + path,
+        description,
+        applicationCategory: 'ShoppingApplication',
+        operatingSystem: 'Web',
+        inLanguage: 'pt-BR',
+        offers: { '@type': 'Offer', price: 0, priceCurrency: 'BRL' },
+      },
+    ],
+  }
+})
 
 function submit() {
   failure.value = undefined
