@@ -204,6 +204,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/entregadores/codigo-entrega": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["codigoEntrega"];
+        put: operations["mudarCodigoEntrega"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/empresa": {
         parameters: {
             query?: never;
@@ -3206,6 +3222,9 @@ export interface components {
             /** Format: date-time */
             contaExcluidaEm?: string;
         };
+        CodigoEntregaConfig: {
+            ativo: boolean;
+        };
         EmpresaRequest: {
             nomeFantasia: string;
             razaoSocial?: string;
@@ -3677,6 +3696,7 @@ export interface components {
             temComprovante?: boolean;
             /** Format: date-time */
             comprovanteEm?: string;
+            exigeCodigo?: boolean;
         };
         ItemCorrida: {
             /** Format: int32 */
@@ -3713,6 +3733,7 @@ export interface components {
             longitude?: number;
             /** Format: date-time */
             ocorridaEm?: string;
+            codigo?: string;
         };
         ExcluirContaRequest: {
             senha: string;
@@ -4114,6 +4135,7 @@ export interface components {
             loja?: components["schemas"]["LojaAcompanhamento"];
             rastreio?: components["schemas"]["RastreioResponse"];
             avaliacaoToken?: string;
+            codigoEntrega?: string;
         };
         LojaAcompanhamento: {
             nome?: string;
@@ -4419,6 +4441,8 @@ export interface components {
             comprovanteEm?: string;
             encerradaPor?: string;
             devolucoes?: components["schemas"]["DevolucaoResponse"][];
+            codigoEntrega?: string;
+            codigoConferido?: boolean;
         };
         AvaliacaoNoPainelResponse: {
             /** Format: int32 */
@@ -4946,6 +4970,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["EntregadorResponse"];
+                };
+            };
+        };
+    };
+    codigoEntrega: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CodigoEntregaConfig"];
+                };
+            };
+        };
+    };
+    mudarCodigoEntrega: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodigoEntregaConfig"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CodigoEntregaConfig"];
                 };
             };
         };

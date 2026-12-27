@@ -15,6 +15,7 @@ import {
 } from '@lucide/vue'
 import type { components } from '../../../../../shared/api/generated/schema'
 import { useCartStore } from '~/features/cart/stores/cart'
+import DeliveryCode from '~/features/delivery/components/DeliveryCode.vue'
 import OrderHeader from '~/features/orders/components/OrderHeader.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import { usePendingOrder } from '~/features/orders/composables/usePendingOrder'
@@ -259,6 +260,8 @@ async function shareLink() {
           itens.
         </p>
       </UiCard>
+
+      <DeliveryCode v-if="order.codigoEntrega" :code="order.codigoEntrega" />
 
       <UiCard v-if="order.confirmado && !isFinalStatus(order.status)" class="space-y-3">
         <h2 class="font-[var(--font-display)] text-lg font-bold">Acompanhe seu pedido</h2>
