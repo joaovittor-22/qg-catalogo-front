@@ -2472,6 +2472,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/cadastro/cupom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Confere um cupom de indicação
+         * @description Diz só se o cupom vale. **429** depois de muitos cupons errados da mesma origem.
+         */
+        get: operations["cupom"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/pedidos": {
         parameters: {
             query?: never;
@@ -2734,6 +2754,26 @@ export interface paths {
         };
         /** Planos que a loja pode contratar */
         get: operations["plans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/billing/indicacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cupom de indicacao da loja
+         * @description O cupom para passar a outras lojas e os descontos ganhos. **204** na loja publica ou quando nenhum plano aceita indicacao.
+         */
+        get: operations["referral"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3025,6 +3065,10 @@ export interface components {
             /** Format: int32 */
             ordem?: number;
             precos?: components["schemas"]["PrecoRequest"][];
+            /** Format: int32 */
+            primeiroMesPercentual?: number;
+            /** Format: int32 */
+            indicacaoDescontoPercentual?: number;
         };
         PrecoRequest: {
             periodo: string;
@@ -3046,6 +3090,10 @@ export interface components {
             precos?: components["schemas"]["PrecoResponse"][];
             /** Format: int64 */
             assinantes?: number;
+            /** Format: int32 */
+            primeiroMesPercentual?: number;
+            /** Format: int32 */
+            indicacaoDescontoPercentual?: number;
         };
         PrecoResponse: {
             periodo?: string;
@@ -3841,6 +3889,7 @@ export interface components {
             privacidadeVersao: number;
             fuso?: string;
             secoes?: components["schemas"]["SecaoRequest"][];
+            cupom?: string;
         };
         LoginAtendenteRequest: {
             empresa: string;
@@ -4361,6 +4410,9 @@ export interface components {
             dominioProprio?: boolean;
             personalizacaoCores?: boolean;
             precos?: components["schemas"]["PrecoResponse"][];
+            valorPrimeiroMes?: number;
+            /** Format: int32 */
+            indicacaoDescontoPercentual?: number;
         };
         LojaPublicaResponse: {
             slug?: string;
@@ -4418,6 +4470,9 @@ export interface components {
             slug?: string;
             disponivel?: boolean;
             motivo?: string;
+        };
+        CupomIndicacaoResponse: {
+            valido?: boolean;
         };
         DevolucaoResponse: {
             entregadorNome?: string;
@@ -4530,6 +4585,16 @@ export interface components {
             /** Format: int64 */
             anexos?: number;
         };
+        IndicacaoResponse: {
+            codigo?: string;
+            plano?: string;
+            /** Format: int32 */
+            descontoPercentual?: number;
+            /** Format: int64 */
+            lojasIndicadas?: number;
+            /** Format: int64 */
+            descontosDisponiveis?: number;
+        };
         AssinaturaResponse: {
             plano?: components["schemas"]["PlanoResponse"];
             periodo?: string;
@@ -4542,6 +4607,16 @@ export interface components {
             pagamentoSimulado?: boolean;
             /** Format: int32 */
             maxParcelas?: number;
+            valorCheio?: number;
+            beneficio?: string;
+            mensalidades?: components["schemas"]["PrecoDaLojaResponse"][];
+        };
+        PrecoDaLojaResponse: {
+            /** Format: int64 */
+            planoId?: number;
+            valorCheio?: number;
+            valor?: number;
+            beneficio?: string;
         };
         UsoPlano: {
             /** Format: int64 */
@@ -7973,7 +8048,7 @@ export interface operations {
             query?: {
                 tenantId?: number;
                 usuarioId?: number;
-                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "SEGUNDO_FATOR_CONFIRMADO" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO" | "LOJA_DESATIVADA" | "LOJA_ATIVADA" | "LOJA_TIPO_ALTERADO" | "RENOVACAO_CONFIGURADA" | "RENOVACAO_GERADA";
+                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "SEGUNDO_FATOR_CONFIRMADO" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO" | "LOJA_DESATIVADA" | "LOJA_ATIVADA" | "LOJA_TIPO_ALTERADO" | "RENOVACAO_CONFIGURADA" | "RENOVACAO_GERADA" | "INDICACAO_APLICADA";
                 pagina?: number;
                 tamanho?: number;
             };
@@ -8325,6 +8400,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SecaoDaLojaResponse"][];
+                };
+            };
+        };
+    };
+    cupom: {
+        parameters: {
+            query: {
+                codigo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CupomIndicacaoResponse"];
                 };
             };
         };
@@ -8695,6 +8792,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PlanoResponse"][];
+                };
+            };
+        };
+    };
+    referral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IndicacaoResponse"];
                 };
             };
         };

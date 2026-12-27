@@ -86,6 +86,22 @@ const recursos = [
   },
 ]
 const freeOrders = computed(() => plans.value?.find((p) => p.gratuito)?.limitePedidosMes)
+const paidPlan = computed(() =>
+  plans.value?.find((p) => !p.gratuito && p.precos?.some((x) => x.periodo === 'mensal')),
+)
+const paidAnswer = computed(() => {
+  const plan = paidPlan.value
+  const monthly = plan?.precos?.find((x) => x.periodo === 'mensal')?.valor
+  if (!plan || !monthly)
+    return 'Quando a loja crescer, dá para mudar de plano e pagar por Pix, boleto ou cartão.'
+  const first = plan.valorPrimeiroMes
+    ? `, com o primeiro mês por ${formatCurrency(plan.valorPrimeiroMes)}`
+    : ''
+  const referral = plan.indicacaoDescontoPercentual
+    ? ' Com o cupom de uma loja que já usa a Mesa, o primeiro mês é grátis.'
+    : ''
+  return `O plano ${plan.nome} custa ${formatCurrency(monthly)} por mês${first}.${referral}`
+})
 const perguntas = computed(() => [
   {
     pergunta: 'O que é um cardápio digital?',
@@ -96,7 +112,7 @@ const perguntas = computed(() => [
     pergunta: 'Quanto custa?',
     resposta: `Toda loja começa no plano grátis${
       freeOrders.value ? `, com até ${freeOrders.value} pedidos por mês` : ''
-    }, sem cartão de crédito. Quando a loja crescer, dá para mudar de plano e pagar por Pix, boleto ou cartão.`,
+    }, sem cartão de crédito. ${paidAnswer.value}`,
   },
   {
     pergunta: 'Para que tipo de loja serve?',
@@ -295,6 +311,21 @@ usePageSeo(() => {
           <p v-else class="text-sm font-semibold text-[var(--color-muted)]">
             Disponível só no plano {{ periodo === 'mensal' ? 'anual' : 'mensal' }}
           </p>
+          <div
+            v-if="
+              periodo === 'mensal' && (plan.valorPrimeiroMes || plan.indicacaoDescontoPercentual)
+            "
+            class="space-y-1 text-sm"
+            data-testid="landing-promocao"
+          >
+            <p v-if="plan.valorPrimeiroMes" class="font-semibold text-[var(--color-primary)]">
+              Primeiro mês por {{ formatCurrency(plan.valorPrimeiroMes) }}
+            </p>
+            <p v-if="plan.indicacaoDescontoPercentual" class="text-[var(--color-muted)]">
+              Com cupom de indicação, o primeiro mês é grátis e quem indicou ganha
+              {{ plan.indicacaoDescontoPercentual }}% de desconto em uma mensalidade.
+            </p>
+          </div>
           <PlanFeatures :plan="plan" />
           <NuxtLink to="/cadastro" class="mt-auto"
             ><UiButton class="w-full" :variant="plan.gratuito ? 'primary' : 'outline'">{{

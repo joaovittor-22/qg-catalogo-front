@@ -27,6 +27,10 @@ export const planSchema = z
     valorMensal: z.number().nullable(),
     anual: z.boolean(),
     valorAnual: z.number().nullable(),
+    promocao: z.boolean(),
+    primeiroMesPercentual: z.number().nullable(),
+    indicacao: z.boolean(),
+    indicacaoDescontoPercentual: z.number().nullable(),
   })
   .superRefine((plan, ctx) => {
     if (!plan.ilimitado && (!plan.limitePedidosMes || plan.limitePedidosMes < 1))
@@ -50,6 +54,21 @@ export const planSchema = z
       })
     if (plan.anual && !(plan.valorAnual && plan.valorAnual > 0))
       ctx.addIssue({ code: 'custom', path: ['valorAnual'], message: 'Informe o valor anual.' })
+    if (!plan.mensal) return
+    const isPercent = (value: number | null) =>
+      value !== null && Number.isInteger(value) && value >= 1 && value <= 99
+    if (plan.promocao && !isPercent(plan.primeiroMesPercentual))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['primeiroMesPercentual'],
+        message: 'Informe um percentual de 1 a 99.',
+      })
+    if (plan.indicacao && !isPercent(plan.indicacaoDescontoPercentual))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['indicacaoDescontoPercentual'],
+        message: 'Informe um percentual de 1 a 99.',
+      })
   })
 export type PlanForm = z.infer<typeof planSchema>
 
@@ -68,6 +87,10 @@ export function emptyPlanForm(): PlanForm {
     valorMensal: null,
     anual: false,
     valorAnual: null,
+    promocao: false,
+    primeiroMesPercentual: null,
+    indicacao: false,
+    indicacaoDescontoPercentual: null,
   }
 }
 
@@ -87,6 +110,10 @@ export function planToForm(plan: Plan): PlanForm {
     valorMensal: price('mensal'),
     anual: price('anual') !== null,
     valorAnual: price('anual'),
+    promocao: plan.primeiroMesPercentual != null,
+    primeiroMesPercentual: plan.primeiroMesPercentual ?? null,
+    indicacao: plan.indicacaoDescontoPercentual != null,
+    indicacaoDescontoPercentual: plan.indicacaoDescontoPercentual ?? null,
   }
 }
 
@@ -96,6 +123,7 @@ export function formToPlanRequest(form: PlanForm): PlanRequest {
     precos.push({ periodo: 'mensal', valor: form.valorMensal })
   if (!form.gratuito && form.anual && form.valorAnual)
     precos.push({ periodo: 'anual', valor: form.valorAnual })
+  const monthly = !form.gratuito && form.mensal
   return {
     nome: form.nome.trim(),
     descricao: form.descricao?.trim() || undefined,
@@ -105,6 +133,11 @@ export function formToPlanRequest(form: PlanForm): PlanRequest {
     ativo: form.ativo,
     ordem: form.ordem,
     precos,
+    // Os dois benefícios só existem no plano mensal.
+    primeiroMesPercentual:
+      monthly && form.promocao ? (form.primeiroMesPercentual ?? undefined) : undefined,
+    indicacaoDescontoPercentual:
+      monthly && form.indicacao ? (form.indicacaoDescontoPercentual ?? undefined) : undefined,
   }
 }
 

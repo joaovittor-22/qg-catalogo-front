@@ -2,6 +2,7 @@
 import { AlertCircleIcon, BarcodeIcon, CreditCardIcon, QrCodeIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
 import PlanCard from '~/features/billing/components/PlanCard.vue'
+import ReferralCard from '~/features/billing/components/ReferralCard.vue'
 import PlanFeatures from '~/features/billing/components/PlanFeatures.vue'
 import RenewalSettings, {
   type RenewalForm,
@@ -15,6 +16,7 @@ type Plan = components['schemas']['PlanoResponse']
 type Subscription = components['schemas']['AssinaturaResponse']
 type Charge = components['schemas']['CobrancaResponse']
 type Renewal = components['schemas']['RenewalResponse']
+type Referral = components['schemas']['IndicacaoResponse']
 
 definePageMeta({ layout: 'admin', middleware: ['auth', 'owner'] })
 useHead({ title: 'Pagamentos — Mesa' })
@@ -31,6 +33,10 @@ const { data: history } = await useFetch<Charge[]>('/api/admin/billing/cobrancas
 const { data: renewal, refresh: refreshRenewal } = await useFetch<Renewal | null>(
   '/api/admin/billing/renovacao',
 )
+// 204 na loja pública e quando nenhum plano aceita indicação.
+const { data: referral } = await useFetch<Referral | null>('/api/admin/billing/indicacao')
+const offerOf = (plan?: Plan) =>
+  subscription.value?.mensalidades?.find((m) => m.planoId === plan?.id)
 const showRenewal = computed(
   () => enabled.value && Boolean(renewal.value || subscription.value?.vigenteAte),
 )
@@ -140,10 +146,23 @@ function subscribe(plan: Plan) {
               }}</strong>
               <UiBadge tone="success">Ativo</UiBadge>
             </div>
-            <p v-if="subscription.vigenteAte" class="text-sm text-[var(--color-muted)]">
+            <p
+              v-if="subscription.vigenteAte && subscription.beneficio === 'mes_gratis'"
+              class="text-sm text-[var(--color-muted)]"
+              data-testid="mes-gratis"
+            >
+              Primeiro mês grátis pela indicação, até
+              <strong>{{ formatDate(subscription.vigenteAte) }}</strong
+              >. Depois, {{ formatCurrency(subscription.valorCheio ?? 0) }} por mês. Nada é cobrado
+              sem você pagar: se não continuar, a loja volta ao plano grátis.
+            </p>
+            <p v-else-if="subscription.vigenteAte" class="text-sm text-[var(--color-muted)]">
               {{ formatCurrency(subscription.valor ?? 0) }} /
               {{ subscription.periodo === 'anual' ? 'ano' : 'mês' }} · válido até
               <strong>{{ formatDate(subscription.vigenteAte) }}</strong>
+              <template v-if="subscription.beneficio">
+                · preço cheio de {{ formatCurrency(subscription.valorCheio ?? 0) }}
+              </template>
             </p>
             <p v-else class="text-sm text-[var(--color-muted)]">Sem custo, sem prazo.</p>
             <PlanFeatures v-if="current" :plan="current" />
@@ -205,10 +224,13 @@ function subscribe(plan: Plan) {
             :periodo="period"
             :atual="plan.id === current?.id"
             :habilitado="enabled"
+            :oferta="offerOf(plan)"
             @contratar="subscribe(plan)"
           />
         </div>
       </section>
+
+      <ReferralCard v-if="referral" :referral="referral" />
 
       <section v-if="history?.length" aria-labelledby="historico-titulo">
         <h2 id="historico-titulo" class="mb-3 font-[var(--font-display)] text-xl font-bold">
