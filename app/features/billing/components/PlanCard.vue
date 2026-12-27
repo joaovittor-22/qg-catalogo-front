@@ -4,11 +4,14 @@ import { formatCurrency } from '~/utils/currency'
 import PlanFeatures from './PlanFeatures.vue'
 
 type Plan = components['schemas']['PlanoResponse']
+type Offer = components['schemas']['PrecoDaLojaResponse']
 const props = defineProps<{
   plan: Plan
   periodo: 'mensal' | 'anual'
   atual: boolean
   habilitado: boolean
+  /** Quanto a loja paga hoje no mensal deste plano, com o benefício dela. */
+  oferta?: Offer
 }>()
 defineEmits<{ contratar: [] }>()
 
@@ -17,6 +20,9 @@ const monthly = computed(() => props.plan.precos?.find((p) => p.periodo === 'men
 /** No anual o preço é mostrado por mês, para comparar com o mensal. */
 const perMonth = computed(() =>
   price.value ? (props.periodo === 'anual' ? price.value.valor! / 12 : price.value.valor!) : 0,
+)
+const discounted = computed(() =>
+  props.periodo === 'mensal' && !props.atual && props.oferta?.beneficio ? props.oferta : undefined,
 )
 const saving = computed(() => {
   const annual = props.plan.precos?.find((p) => p.periodo === 'anual')
@@ -48,6 +54,14 @@ const saving = computed(() => {
       <p class="text-3xl font-extrabold">
         {{ formatCurrency(perMonth)
         }}<span class="text-base font-semibold text-[var(--color-muted)]">/mês</span>
+      </p>
+      <p v-if="discounted" class="mt-1 text-sm font-semibold" data-testid="plano-oferta">
+        <template v-if="discounted.beneficio === 'primeiro_mes'"
+          >Primeiro mês por {{ formatCurrency(discounted.valor ?? 0) }}</template
+        ><template v-else
+          >Esta mensalidade por {{ formatCurrency(discounted.valor ?? 0) }}, pela sua
+          indicação</template
+        >
       </p>
       <p v-if="periodo === 'anual'" class="text-sm text-[var(--color-muted)]">
         total de {{ formatCurrency(price.valor ?? 0) }} por ano

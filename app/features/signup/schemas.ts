@@ -60,6 +60,8 @@ export const signupSchema = z
     aceitaTermos: z.boolean().refine((v) => v, 'É preciso aceitar os termos para continuar.'),
     // Fuso do horário de funcionamento; a API recusa um que não exista.
     fuso: z.string().trim().min(1, 'Escolha o fuso horário da loja.'),
+    // Cupom de indicação de outra loja; a API diz se vale.
+    cupom: z.string().trim().max(20, 'Use até 20 caracteres.'),
   })
   .refine((form) => form.senha === form.confirmarSenha, {
     path: ['confirmarSenha'],
@@ -89,6 +91,7 @@ export function emptySignupForm(): SignupForm {
     confirmarSenha: '',
     aceitaTermos: false,
     fuso: DEFAULT_TIMEZONE,
+    cupom: '',
   }
 }
 
@@ -121,5 +124,6 @@ export function toSignupRequest(
     privacidadeVersao: legal.privacidadeVersao,
     fuso: form.fuso || DEFAULT_TIMEZONE,
     secoes,
+    cupom: form.cupom.trim() || undefined,
   }
 }

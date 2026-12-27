@@ -94,6 +94,38 @@ const [senha, senhaAttrs] = defineField('senha', lazy)
 const [confirmarSenha, confirmarSenhaAttrs] = defineField('confirmarSenha', lazy)
 const [aceitaTermos] = defineField('aceitaTermos')
 const [fuso] = defineField('fuso')
+const [cupom, cupomAttrs] = defineField('cupom', lazy)
+
+// O link de indicação já traz o cupom. Quem não tem deixa o campo vazio.
+const couponStatus = ref<'idle' | 'checking' | 'valid' | 'invalid'>('idle')
+let couponTimer: ReturnType<typeof setTimeout> | undefined
+async function checkCoupon(code: string) {
+  try {
+    const { valido } = await $fetch<{ valido: boolean }>('/api/auth/cadastro/cupom', {
+      query: { codigo: code },
+    })
+    if (code === (cupom.value ?? '').trim()) couponStatus.value = valido ? 'valid' : 'invalid'
+  } catch {
+    // Sem a conferência a pessoa segue: a API confere de novo ao cadastrar.
+    couponStatus.value = 'idle'
+  }
+}
+watch(cupom, (value) => {
+  clearTimeout(couponTimer)
+  const code = (value ?? '').trim()
+  // O cupom tem 8 letras e números: antes disso ainda está sendo digitado.
+  if (code.replace(/[^a-z0-9]/gi, '').length < 8) {
+    couponStatus.value = 'idle'
+    return
+  }
+  couponStatus.value = 'checking'
+  couponTimer = setTimeout(() => checkCoupon(code), 400)
+})
+onMounted(() => {
+  const fromLink = useRoute().query.cupom
+  if (typeof fromLink === 'string' && fromLink) cupom.value = fromLink.slice(0, 20)
+})
+onBeforeUnmount(() => clearTimeout(couponTimer))
 
 // O fuso acompanha o estado do endereço (Manaus, Acre...) até a pessoa escolher outro.
 const timezoneEdited = ref(false)
@@ -543,6 +575,35 @@ const errorClass = 'mt-1 block text-xs font-normal text-[var(--color-danger)]'
       </UiCard>
 
       <SuggestedSections v-if="sections" v-model="sections" />
+
+      <UiCard>
+        <label class="block text-sm font-semibold"
+          >Cupom de indicação <span class="font-normal text-[var(--color-muted)]">(opcional)</span
+          ><UiInput
+            v-model="cupom"
+            v-bind="cupomAttrs"
+            class="mt-1 uppercase"
+            placeholder="Ex.: ABCD2345"
+            autocapitalize="characters"
+            autocomplete="off"
+            spellcheck="false"
+            data-testid="cupom"
+          /><span v-if="errors.cupom" :class="errorClass">{{ errors.cupom }}</span></label
+        >
+        <p class="mt-1 text-xs" role="status" data-testid="cupom-status">
+          <span v-if="couponStatus === 'checking'" class="text-[var(--color-muted)]"
+            >Conferindo o cupom…</span
+          ><span
+            v-else-if="couponStatus === 'valid'"
+            class="font-semibold text-[var(--color-success)]"
+            >Cupom válido: o seu primeiro mês do plano pago é grátis.</span
+          ><span v-else-if="couponStatus === 'invalid'" class="text-[var(--color-danger)]"
+            >Cupom não encontrado. Confira o código ou deixe em branco.</span
+          ><span v-else class="text-[var(--color-muted)]"
+            >Outra loja indicou a Mesa? Com o cupom dela, o seu primeiro mês é grátis.</span
+          >
+        </p>
+      </UiCard>
 
       <UiCard class="space-y-4">
         <label class="flex items-start gap-3 text-sm" data-testid="termos-rotulo">

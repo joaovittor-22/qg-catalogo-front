@@ -56,9 +56,20 @@ const plan = computed(
     plans.value?.find((p) => p.id === planId) ??
     plans.value?.find((p) => p.nome === planName.value),
 )
-const price = computed(
+const fullPrice = computed(
   () => plan.value?.precos?.find((p) => p.periodo === period.value)?.valor ?? 0,
 )
+const offer = computed(() =>
+  period.value === 'mensal'
+    ? subscription.value?.mensalidades?.find((m) => m.planoId === plan.value?.id)
+    : undefined,
+)
+/** Com o pagamento gerado vale o valor dele: depois de pago, o preço da próxima já é outro. */
+const price = computed(() => charge.value?.valor ?? offer.value?.valor ?? fullPrice.value)
+const discountLabel = computed(() =>
+  offer.value?.beneficio === 'primeiro_mes' ? 'Promoção do primeiro mês' : 'Desconto por indicação',
+)
+const showDiscount = computed(() => !charge.value && Boolean(offer.value?.beneficio))
 const maxInstallments = computed(() => subscription.value?.maxParcelas ?? 12)
 const installable = computed(() => period.value === 'anual')
 
@@ -365,11 +376,26 @@ const brandOfCharge = computed(() => (charge.value?.cartaoBandeira ?? 'unknown')
           <div class="flex justify-between text-sm">
             <span>Assinatura</span><strong>{{ period === 'anual' ? 'Anual' : 'Mensal' }}</strong>
           </div>
+          <template v-if="showDiscount">
+            <div class="flex justify-between text-sm">
+              <span>Preço cheio</span><span>{{ formatCurrency(fullPrice) }}</span>
+            </div>
+            <div
+              class="flex justify-between gap-3 text-sm text-[var(--color-success)]"
+              data-testid="resumo-desconto"
+            >
+              <span>{{ discountLabel }}</span
+              ><strong class="whitespace-nowrap">− {{ formatCurrency(fullPrice - price) }}</strong>
+            </div>
+          </template>
           <div
             class="flex justify-between border-t border-[var(--color-border)] pt-3 text-lg font-bold"
           >
             <span>Total</span><span data-testid="resumo-total">{{ formatCurrency(price) }}</span>
           </div>
+          <p v-if="showDiscount" class="text-xs text-[var(--color-muted)]">
+            O desconto vale só para esta mensalidade.
+          </p>
           <p v-if="subscription?.vigenteAte" class="text-xs text-[var(--color-muted)]">
             Seu plano atual vale até {{ formatDate(subscription.vigenteAte) }}. Renovar o mesmo
             plano soma o período; trocar de plano começa hoje.

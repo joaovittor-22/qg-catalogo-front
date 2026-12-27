@@ -73,6 +73,20 @@ const priceOf = (plan: Plan, period: string) =>
           </div>
         </dl>
 
+        <p
+          v-if="plan.primeiroMesPercentual || plan.indicacaoDescontoPercentual"
+          class="text-sm text-[var(--color-muted)]"
+          data-testid="plano-beneficios"
+        >
+          <template v-if="plan.primeiroMesPercentual"
+            >Primeiro mês por {{ plan.primeiroMesPercentual }}% do valor.</template
+          >
+          <template v-if="plan.indicacaoDescontoPercentual">
+            Indicação: mês grátis para a loja nova e {{ plan.indicacaoDescontoPercentual }}% de
+            desconto para quem indicou.</template
+          >
+        </p>
+
         <PlanFeatures :plan="plan" />
 
         <div class="mt-auto flex items-center justify-between gap-3">

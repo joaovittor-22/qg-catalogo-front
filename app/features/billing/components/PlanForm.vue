@@ -27,6 +27,10 @@ const [mensal] = defineField('mensal')
 const [valorMensal] = defineField('valorMensal')
 const [anual] = defineField('anual')
 const [valorAnual] = defineField('valorAnual')
+const [promocao] = defineField('promocao')
+const [primeiroMes] = defineField('primeiroMesPercentual')
+const [indicacao] = defineField('indicacao')
+const [descontoIndicacao] = defineField('indicacaoDescontoPercentual')
 
 const gratuito = props.initial.gratuito
 /** O anual dividido por 12, para o super admin ver quanto fica por mês e quanto economiza. */
@@ -39,6 +43,15 @@ const annualHint = computed(() => {
   }
   return `Equivale a ${monthly}/mês.`
 })
+/** Em reais, o que o percentual quer dizer: é onde "paga 30%" e "30% de desconto" se confundem. */
+const inReais = (percent?: number | null) =>
+  values.valorMensal && percent && percent > 0 && percent < 100
+    ? formatCurrency((values.valorMensal * percent) / 100)
+    : ''
+const firstMonthHint = computed(() => inReais(values.primeiroMesPercentual))
+const referralHint = computed(() =>
+  inReais(values.indicacaoDescontoPercentual ? 100 - values.indicacaoDescontoPercentual : null),
+)
 const submit = handleSubmit((form) => emit('submit', form))
 </script>
 
@@ -183,6 +196,74 @@ const submit = handleSubmit((form) => emit('submit', form))
         >
         <p v-if="errors.mensal" class="text-sm text-[var(--color-danger)]">{{ errors.mensal }}</p>
       </template>
+    </UiCard>
+
+    <UiCard v-if="!gratuito && mensal" class="space-y-4">
+      <h2 class="font-[var(--font-display)] text-xl font-bold">Promoção e indicação</h2>
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-bold">Preço promocional no primeiro mês</p>
+          <p class="text-xs text-[var(--color-muted)]">
+            Para a loja que assina pela primeira vez sem cupom de indicação.
+          </p>
+        </div>
+        <UiSwitch
+          v-model="promocao"
+          aria-label="Preço promocional no primeiro mês"
+          data-testid="plano-promocao"
+        />
+      </div>
+      <label v-if="promocao" class="block text-sm font-bold"
+        >Quanto a loja paga, em % do valor mensal<UiInput
+          :model-value="primeiroMes ?? ''"
+          type="number"
+          class="mt-1"
+          placeholder="Ex.: 30"
+          data-testid="plano-primeiro-mes"
+          @update:model-value="primeiroMes = $event === '' ? null : Number($event)"
+        /><span
+          v-if="firstMonthHint"
+          class="text-xs font-normal text-[var(--color-muted)]"
+          data-testid="plano-primeiro-mes-valor"
+          >A loja paga {{ firstMonthHint }} no primeiro mês.</span
+        ><span
+          v-if="errors.primeiroMesPercentual"
+          class="block text-xs font-normal text-[var(--color-danger)]"
+          >{{ errors.primeiroMesPercentual }}</span
+        ></label
+      >
+      <div
+        class="flex items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4"
+      >
+        <div>
+          <p class="text-sm font-bold">Cupom de indicação</p>
+          <p class="text-xs text-[var(--color-muted)]">
+            A loja nova ganha o primeiro mês grátis e quem indicou ganha desconto em uma
+            mensalidade.
+          </p>
+        </div>
+        <UiSwitch
+          v-model="indicacao"
+          aria-label="Cupom de indicação"
+          data-testid="plano-indicacao"
+        />
+      </div>
+      <label v-if="indicacao" class="block text-sm font-bold"
+        >Desconto de quem indicou, em %<UiInput
+          :model-value="descontoIndicacao ?? ''"
+          type="number"
+          class="mt-1"
+          placeholder="Ex.: 50"
+          data-testid="plano-desconto-indicacao"
+          @update:model-value="descontoIndicacao = $event === '' ? null : Number($event)"
+        /><span v-if="referralHint" class="text-xs font-normal text-[var(--color-muted)]"
+          >Quem indicou paga {{ referralHint }} em uma mensalidade, por loja indicada.</span
+        ><span
+          v-if="errors.indicacaoDescontoPercentual"
+          class="block text-xs font-normal text-[var(--color-danger)]"
+          >{{ errors.indicacaoDescontoPercentual }}</span
+        ></label
+      >
     </UiCard>
 
     <UiCard class="flex items-center justify-between gap-3">

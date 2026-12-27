@@ -31,6 +31,7 @@ function valid(): SignupForm {
     confirmarSenha: 'Senha-12345',
     aceitaTermos: true,
     fuso: 'America/Sao_Paulo',
+    cupom: '',
   }
 }
 
@@ -155,6 +156,17 @@ describe('corpo enviado à API', () => {
     expect(body.razaoSocial).toBeUndefined()
     expect(body.complemento).toBeUndefined()
     expect(body).not.toHaveProperty('confirmarSenha')
+  })
+})
+
+describe('cupom de indicação no cadastro', () => {
+  const legal = { termosVersao: 3, privacidadeVersao: 2 }
+  it('é opcional e, vazio, não vai para a API', () => {
+    expect(problems(valid())).toEqual({})
+    expect(toSignupRequest({ ...valid(), cupom: '  ' }, legal).cupom).toBeUndefined()
+  })
+  it('vai sem os espaços das pontas', () => {
+    expect(toSignupRequest({ ...valid(), cupom: ' ABCD2345 ' }, legal).cupom).toBe('ABCD2345')
   })
 })
 
