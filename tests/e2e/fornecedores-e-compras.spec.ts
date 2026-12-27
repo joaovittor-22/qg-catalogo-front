@@ -88,6 +88,8 @@ test('do fornecedor ao lucro: vincula, pede, envia, anexa, recebe e vê no paine
   // Pedido: o fornecedor já vem escolhido e sugere o arroz com o preço; o café entra pela busca.
   await page.getByRole('link', { name: 'Novo pedido' }).click()
   await expect(page).toHaveURL(/\/admin\/compras\/novo/)
+  // O endereço muda antes de a tela do fornecedor sair.
+  await expect(page.getByRole('button', { name: 'Desvincular Arroz Tipo 1 5kg' })).toHaveCount(0)
   await page.getByRole('button', { name: /Arroz Tipo 1 5kg/ }).click()
   await page.getByLabel('Buscar produto para o pedido').fill('café')
   await page.getByRole('button', { name: /Café Torrado 500g/ }).click()
