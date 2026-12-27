@@ -47,3 +47,29 @@ export async function prepareImage(file: File, target: ImageTarget): Promise<Blo
   }
   throw new Error('imagem grande demais')
 }
+
+const PHOTO_SIDE = 2200
+
+/**
+ * Foto de documento: reduz as grandes sem cortar e regrava em JPEG, o que também tira a localização e
+ * os outros dados escondidos.
+ */
+export async function shrinkPhoto(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file)
+  const scale = Math.min(1, PHOTO_SIDE / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('canvas indisponível')
+  context.fillStyle = '#fff'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.imageSmoothingQuality = 'high'
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  bitmap.close()
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', 0.88),
+  )
+  if (!blob) throw new Error('não foi possível preparar a foto')
+  return blob
+}

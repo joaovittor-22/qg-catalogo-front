@@ -9,8 +9,10 @@ import {
   ImagesIcon,
   LayoutGridIcon,
   LayoutListIcon,
+  HandshakeIcon,
   LogOutIcon,
   PackageIcon,
+  ShoppingBasketIcon,
   StarIcon,
   TruckIcon,
   UsersIcon,
@@ -31,12 +33,28 @@ const allItems = [
   { label: 'Avaliações', icon: StarIcon, to: '/admin/avaliacoes', secondary: true, seller: true },
   { label: 'Entrega', icon: TruckIcon, to: '/admin/entrega', secondary: true },
   { label: 'Entregadores', icon: BikeIcon, to: '/admin/entregadores', secondary: true },
+  {
+    label: 'Fornecedores',
+    icon: HandshakeIcon,
+    to: '/admin/fornecedores',
+    secondary: true,
+    owner: true,
+    seller: true,
+  },
+  {
+    label: 'Compras',
+    icon: ShoppingBasketIcon,
+    to: '/admin/compras',
+    secondary: true,
+    owner: true,
+    seller: true,
+  },
   { label: 'Empresa', icon: Building2Icon, to: '/admin/empresa' },
   { label: 'Atendentes', icon: UsersIcon, to: '/admin/atendentes', secondary: true, owner: true },
   { label: 'Pagamentos', icon: CreditCardIcon, to: '/admin/pagamentos', owner: true },
 ]
-// O atendente vê o painel todo, menos o plano e o cadastro de atendentes. Loja pública não vende:
-// não tem cupom nem avaliação.
+// O atendente vê o painel todo, menos o plano, o cadastro de atendentes e o que é de compra. Loja
+// pública não vende: não tem cupom, avaliação nem fornecedor.
 const items = computed(() =>
   allItems.filter(
     (item) =>

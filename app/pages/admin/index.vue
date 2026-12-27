@@ -4,14 +4,17 @@ import {
   BadgePercentIcon,
   CalendarDaysIcon,
   ClipboardListIcon,
+  HandshakeIcon,
   ImagesIcon,
   LayoutListIcon,
   PackageIcon,
+  ShoppingBasketIcon,
   StarIcon,
   StoreIcon,
 } from '@lucide/vue'
 
 import { useAuth } from '~/features/auth/composables/useAuth'
+import SalesResult from '~/features/purchasing/components/SalesResult.vue'
 
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 useHead({ title: 'Painel da loja — Mesa' })
@@ -67,10 +70,28 @@ const allModules = [
     to: '/admin/avaliacoes',
     seller: true,
   },
+  {
+    title: 'Fornecedores',
+    copy: 'Cadastre de quem você compra e vincule os produtos.',
+    icon: HandshakeIcon,
+    to: '/admin/fornecedores',
+    seller: true,
+    owner: true,
+  },
+  {
+    title: 'Compras',
+    copy: 'Peça aos fornecedores e guarde notas e comprovantes.',
+    icon: ShoppingBasketIcon,
+    to: '/admin/compras',
+    seller: true,
+    owner: true,
+  },
 ]
-// Loja pública não vende: não tem cupom nem avaliação.
+// Loja pública não vende: não tem cupom, avaliação nem compra. Custo e lucro são só do admin.
+const sells = computed(() => user.value?.tipoLoja !== 'PUBLICA')
+const owner = computed(() => user.value?.papel !== 'ATENDENTE')
 const modules = computed(() =>
-  allModules.filter((item) => !item.seller || user.value?.tipoLoja !== 'PUBLICA'),
+  allModules.filter((item) => (!item.seller || sells.value) && (!item.owner || owner.value)),
 )
 </script>
 
@@ -85,6 +106,7 @@ const modules = computed(() =>
     <p class="mt-3 max-w-xl text-[var(--color-muted)]">
       Gerencie a operação com clareza, sem planilhas espalhadas e sem complicação.
     </p>
+    <SalesResult v-if="sells && owner" class="mt-8" />
     <div class="mt-8 grid gap-4 md:grid-cols-3">
       <div
         v-for="(item, index) in modules"

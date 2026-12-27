@@ -1,4 +1,4 @@
-/** Telas só do admin da loja (plano e atendentes): o atendente volta para os pedidos. */
+/** Telas só do admin da loja (plano, atendentes e compras): o atendente volta para os pedidos. */
 export default defineNuxtRouteMiddleware(async () => {
   const fetchDaRequisicao = useRequestFetch()
   try {
