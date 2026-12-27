@@ -23,11 +23,19 @@ const {
 } = await useFetch<Product>(
   `/api/storefront/${encodeURIComponent(slug)}/products/${encodeURIComponent(id)}`,
 )
+useErrorStatus(error)
 const { data: storeType } = await useFetch(`/api/storefront/${encodeURIComponent(slug)}/type`)
 // Sem elas o produto aparece do mesmo jeito: a falha não vira erro na tela.
 const { data: details } = await useFetch<Details>(
   `/api/storefront/${encodeURIComponent(slug)}/products/${encodeURIComponent(id)}/details`,
 )
+// Só para a aba e para o link compartilhado: produto não entra no buscador (server/utils/indexing).
+usePageSeo(() => ({
+  title: product.value ? `${product.value.nome} — Mesa` : 'Produto indisponível — Mesa',
+  description: 'Veja o produto e adicione à sua lista de compras.',
+  path: `/${slug}/produto/${id}`,
+  image: product.value?.fotoUrl,
+}))
 const added = ref<string>()
 onMounted(() => {
   cart.setTenant(slug)

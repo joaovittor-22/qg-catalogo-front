@@ -16,6 +16,9 @@ export default defineNuxtConfig({
     storefrontAlias: process.env.NUXT_STOREFRONT_ALIAS ?? '',
     storefrontTenant: process.env.NUXT_STOREFRONT_TENANT ?? '',
     public: {
+      // Endereço oficial do site (sem barra no fim), para os buscadores e os links compartilhados.
+      // Vazio, vale o endereço que a pessoa abriu.
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL ?? '',
       // Endereço público da API, onde ficam as fotos: liga as versões menores (/imagens/p e /imagens/m,
       // que o nginx do site entrega). Vazio, a página usa as originais.
       imagesOrigin: process.env.NUXT_PUBLIC_IMAGES_ORIGIN ?? '',
@@ -48,12 +51,9 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: 'pt-BR' },
       link: [
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Nunito+Sans:wght@400;500;600;700;800&display=swap',
-        },
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', href: '/icone.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/icone-180.png' },
       ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },

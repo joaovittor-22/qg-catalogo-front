@@ -1,0 +1,16 @@
+/* Servidas por nós (licença OFL, em assets/fonts): sem o Google no meio, a página pinta antes e
+   ninguém de fora sabe quem a abriu. Um arquivo por família cobre todos os pesos. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600 800;
+  font-display: swap;
+  src: url('../fonts/fraunces-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/nunito-sans-latin.woff2') format('woff2');
+}
