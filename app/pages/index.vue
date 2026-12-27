@@ -96,7 +96,7 @@ const perguntas = computed(() => [
     pergunta: 'Quanto custa?',
     resposta: `Toda loja começa no plano grátis${
       freeOrders.value ? `, com até ${freeOrders.value} pedidos por mês` : ''
-    }, sem cartão de crédito. Quando a loja crescer, dá para mudar de plano e pagar por Pix, boleto ou cartão. Nenhuma renovação é cobrada sozinha.`,
+    }, sem cartão de crédito. Quando a loja crescer, dá para mudar de plano e pagar por Pix, boleto ou cartão.`,
   },
   {
     pergunta: 'Para que tipo de loja serve?',
