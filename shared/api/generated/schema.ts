@@ -172,7 +172,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/entregadores/{id}": {
+    "/api/admin/fornecedores/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -181,6 +181,22 @@ export interface paths {
         };
         get?: never;
         put: operations["atualizar_1"];
+        post?: never;
+        delete: operations["remover"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/entregadores/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["atualizar_2"];
         post?: never;
         delete?: never;
         options?: never;
@@ -212,9 +228,41 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["atualizar_2"];
+        put: operations["atualizar_3"];
         post?: never;
-        delete: operations["remover"];
+        delete: operations["remover_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/compras/produtos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["produto"];
+        put: operations["salvarProduto"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/compras/pedidos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["buscar_3"];
+        put: operations["atualizar_4"];
+        post?: never;
+        delete: operations["remover_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -228,7 +276,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["atualizar_3"];
+        put: operations["atualizar_5"];
         post?: never;
         delete?: never;
         options?: never;
@@ -272,9 +320,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["atualizar_4"];
+        put: operations["atualizar_6"];
         post?: never;
-        delete: operations["remover_1"];
+        delete: operations["remover_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -312,7 +360,7 @@ export interface paths {
          * Edita o atendente
          * @description Trocar a senha ou desativar encerra as sessoes abertas dele.
          */
-        put: operations["atualizar_5"];
+        put: operations["atualizar_7"];
         post?: never;
         delete: operations["excluir"];
         options?: never;
@@ -1107,7 +1155,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["remover_2"];
+        post: operations["remover_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1270,7 +1318,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/entregadores": {
+    "/api/admin/fornecedores": {
         parameters: {
             query?: never;
             header?: never;
@@ -1280,6 +1328,22 @@ export interface paths {
         get: operations["listar_3"];
         put?: never;
         post: operations["criar_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/entregadores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listar_4"];
+        put?: never;
+        post: operations["criar_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1356,14 +1420,82 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_4"];
+        get: operations["listar_5"];
         put?: never;
         /**
          * Cria um cupom
          * @description Vale sozinho, sem codigo, quando os itens do pedido chegam em `minimo`. Com mais de
          *     um cupom ao alcance, entra o que mais desconta. Loja publica nao tem cupom (422).
          */
-        post: operations["criar_2"];
+        post: operations["criar_3"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/compras/pedidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listar_6"];
+        put?: never;
+        post: operations["criar_4"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/compras/pedidos/{id}/situacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mudar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/compras/pedidos/{id}/envio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enviar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/compras/pedidos/{id}/anexos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Anexa um arquivo ao pedido de compra
+         * @description PDF, XML, JPEG, PNG ou WebP, conferido pelo conteudo; ate 5 MB cada e 15 por pedido.
+         */
+        post: operations["anexar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1377,9 +1509,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_5"];
+        get: operations["listar_7"];
         put?: never;
-        post: operations["criar_3"];
+        post: operations["criar_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1395,7 +1527,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["remover_3"];
+        post: operations["remover_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1469,13 +1601,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_6"];
+        get: operations["listar_8"];
         put?: never;
         /**
          * Cria um banner, ainda sem imagem
          * @description So aparece no cardapio depois de receber a imagem em `POST /{id}/imagem`.
          */
-        post: operations["criar_4"];
+        post: operations["criar_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1512,9 +1644,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_7"];
+        get: operations["listar_9"];
         put?: never;
-        post: operations["criar_5"];
+        post: operations["criar_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1749,7 +1881,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["produto"];
+        get: operations["produto_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1972,7 +2104,7 @@ export interface paths {
          * Avaliacoes da loja, das mais novas para as mais antigas
          * @description Vinte por pagina, com a media e quantas ha em cada nota. Loja publica: **404**.
          */
-        get: operations["listar_8"];
+        get: operations["listar_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2012,7 +2144,7 @@ export interface paths {
          * Lista o rastro de operações, do mais recente para o mais antigo
          * @description Filtre por loja, por usuário e/ou por ação (`CADASTRO_LOJISTA`, `LOJA_CRIADA`, `ASSINATURA_CONTRATADA`...). Cada linha traz o IP, o aparelho e a rota de onde a operação saiu.
          */
-        get: operations["listar_9"];
+        get: operations["listar_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2130,7 +2262,7 @@ export interface paths {
          * Lojas públicas no ar
          * @description Só endereço e nome. Lojas privadas e desativadas não aparecem.
          */
-        get: operations["listar_10"];
+        get: operations["listar_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2331,7 +2463,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_11"];
+        get: operations["listar_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2347,7 +2479,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["buscar_3"];
+        get: operations["buscar_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2475,6 +2607,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/fornecedores/{id}/produtos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["produtos_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/entregadores/acesso-app": {
         parameters: {
             query?: never;
@@ -2486,6 +2634,60 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/compras/resultado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lucro bruto estimado e produtos que mais saem
+         * @description Conta os pedidos concluidos dos ultimos `dias` (1 a 366), sem o frete e ja com o cupom
+         *     descontado. O lucro so soma o que tem preco de compra; `receitaComCusto` diz quanto da
+         *     receita ele cobre. Vale o preco de compra do dia da venda.
+         */
+        get: operations["resultado"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/compras/produtos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["procurar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/compras/pedidos/{id}/anexos/{anexoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["baixar"];
+        put?: never;
+        post?: never;
+        delete: operations["removerAnexo"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2568,7 +2770,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_12"];
+        get: operations["listar_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2945,6 +3147,23 @@ export interface components {
             whatsappDisponivel?: boolean;
             simulado?: boolean;
         };
+        FornecedorRequest: {
+            nome: string;
+            /** Format: email */
+            email?: string;
+            telefone?: string;
+            endereco?: string;
+        };
+        FornecedorResponse: {
+            /** Format: int64 */
+            id?: number;
+            nome?: string;
+            email?: string;
+            telefone?: string;
+            endereco?: string;
+            /** Format: int64 */
+            produtos?: number;
+        };
         EntregadorRequest: {
             nome: string;
             username?: string;
@@ -3106,6 +3325,81 @@ export interface components {
             fim?: string;
             ativo?: boolean;
             noAr?: boolean;
+        };
+        ProdutoCompraRequest: {
+            /** Format: int64 */
+            fornecedorId?: number;
+            precoCompra?: number;
+        };
+        ProdutoCompraResponse: {
+            /** Format: int64 */
+            id?: number;
+            nome?: string;
+            /** @enum {string} */
+            unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
+            precoVenda?: number;
+            ativo?: boolean;
+            /** Format: int64 */
+            fornecedorId?: number;
+            fornecedorNome?: string;
+            precoCompra?: number;
+        };
+        ItemCompraRequest: {
+            /** Format: int64 */
+            produtoId: number;
+            qtd: number;
+            precoUnit?: number;
+        };
+        PedidoCompraRequest: {
+            /** Format: int64 */
+            fornecedorId: number;
+            observacao?: string;
+            itens: components["schemas"]["ItemCompraRequest"][];
+        };
+        AnexoResponse: {
+            /** Format: int64 */
+            id?: number;
+            nome?: string;
+            tipo?: string;
+            /** Format: int64 */
+            tamanho?: number;
+            /** Format: date-time */
+            enviadoEm?: string;
+        };
+        ItemCompraResponse: {
+            /** Format: int64 */
+            produtoId?: number;
+            nome?: string;
+            /** @enum {string} */
+            unidadeVenda?: "UNIDADE" | "KG" | "CEM_GRAMAS" | "LITRO" | "METRO";
+            qtd?: number;
+            precoUnit?: number;
+            total?: number;
+        };
+        PedidoCompraResponse: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            fornecedorId?: number;
+            fornecedorNome?: string;
+            fornecedorEmail?: string;
+            fornecedorTelefone?: string;
+            /** @enum {string} */
+            status?: "RASCUNHO" | "ENVIADO" | "RECEBIDO" | "CANCELADO";
+            observacao?: string;
+            /** @enum {string} */
+            canal?: "WHATSAPP" | "EMAIL" | "OUTRO";
+            /** Format: date-time */
+            criadoEm?: string;
+            /** Format: date-time */
+            enviadoEm?: string;
+            /** Format: date-time */
+            recebidoEm?: string;
+            total?: number;
+            itens?: components["schemas"]["ItemCompraResponse"][];
+            anexos?: components["schemas"]["AnexoResponse"][];
+            /** Format: int32 */
+            maximoAnexos?: number;
         };
         CategoriaCriarRequest: {
             nome: string;
@@ -3598,6 +3892,22 @@ export interface components {
             tempoMin?: number;
             /** Format: int32 */
             tempoMax?: number;
+        };
+        AcaoCompraRequest: {
+            /** @enum {string} */
+            acao: "RECEBER" | "CANCELAR" | "REABRIR";
+            atualizarPrecos?: boolean;
+        };
+        EnviarCompraRequest: {
+            /** @enum {string} */
+            canal: "WHATSAPP" | "EMAIL" | "OUTRO";
+            comPrecos?: boolean;
+        };
+        EnvioCompraResponse: {
+            pedido?: components["schemas"]["PedidoCompraResponse"];
+            texto?: string;
+            link?: string;
+            textoNoLink?: boolean;
         };
         CartaoRequest: {
             numero: string;
@@ -4127,6 +4437,54 @@ export interface components {
             codigoEmpresa?: string;
             slug?: string;
         };
+        DiaDeVendaResponse: {
+            dia?: string;
+            receita?: number;
+            lucro?: number;
+        };
+        MaisVendidoResponse: {
+            /** Format: int64 */
+            produtoId?: number;
+            nome?: string;
+            quantidade?: number;
+            medida?: string;
+            /** Format: int64 */
+            pedidos?: number;
+            receita?: number;
+            lucro?: number;
+        };
+        ResultadoResponse: {
+            /** Format: int32 */
+            dias?: number;
+            /** Format: int64 */
+            pedidos?: number;
+            receita?: number;
+            receitaComCusto?: number;
+            custo?: number;
+            lucro?: number;
+            /** Format: int32 */
+            produtosSemCusto?: number;
+            porDia?: components["schemas"]["DiaDeVendaResponse"][];
+            maisVendidos?: components["schemas"]["MaisVendidoResponse"][];
+        };
+        ResumoCompraResponse: {
+            /** Format: int64 */
+            id?: number;
+            fornecedorNome?: string;
+            /** @enum {string} */
+            status?: "RASCUNHO" | "ENVIADO" | "RECEBIDO" | "CANCELADO";
+            /** @enum {string} */
+            canal?: "WHATSAPP" | "EMAIL" | "OUTRO";
+            /** Format: date-time */
+            criadoEm?: string;
+            /** Format: date-time */
+            enviadoEm?: string;
+            /** Format: int64 */
+            itens?: number;
+            total?: number;
+            /** Format: int64 */
+            anexos?: number;
+        };
         AssinaturaResponse: {
             plano?: components["schemas"]["PlanoResponse"];
             periodo?: string;
@@ -4510,6 +4868,52 @@ export interface operations {
         };
         requestBody: {
             content: {
+                "application/json": components["schemas"]["FornecedorRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FornecedorResponse"];
+                };
+            };
+        };
+    };
+    remover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    atualizar_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
                 "application/json": components["schemas"]["EntregadorRequest"];
             };
         };
@@ -4569,7 +4973,7 @@ export interface operations {
             };
         };
     };
-    atualizar_2: {
+    atualizar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -4595,7 +4999,7 @@ export interface operations {
             };
         };
     };
-    remover: {
+    remover_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -4615,7 +5019,123 @@ export interface operations {
             };
         };
     };
-    atualizar_3: {
+    produto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProdutoCompraResponse"];
+                };
+            };
+        };
+    };
+    salvarProduto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProdutoCompraRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProdutoCompraResponse"];
+                };
+            };
+        };
+    };
+    buscar_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PedidoCompraResponse"];
+                };
+            };
+        };
+    };
+    atualizar_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoCompraRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PedidoCompraResponse"];
+                };
+            };
+        };
+    };
+    remover_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    atualizar_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -4685,7 +5205,7 @@ export interface operations {
             };
         };
     };
-    atualizar_4: {
+    atualizar_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -4711,7 +5231,7 @@ export interface operations {
             };
         };
     };
-    remover_1: {
+    remover_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -4753,7 +5273,7 @@ export interface operations {
             };
         };
     };
-    atualizar_5: {
+    atualizar_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -5858,7 +6378,7 @@ export interface operations {
             };
         };
     };
-    remover_2: {
+    remover_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -6186,12 +6706,56 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["EntregadorResponse"][];
+                    "*/*": components["schemas"]["FornecedorResponse"][];
                 };
             };
         };
     };
     criar_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FornecedorRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FornecedorResponse"];
+                };
+            };
+        };
+    };
+    listar_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EntregadorResponse"][];
+                };
+            };
+        };
+    };
+    criar_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -6326,7 +6890,7 @@ export interface operations {
             };
         };
     };
-    listar_4: {
+    listar_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -6346,7 +6910,7 @@ export interface operations {
             };
         };
     };
-    criar_2: {
+    criar_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -6370,7 +6934,135 @@ export interface operations {
             };
         };
     };
-    listar_5: {
+    listar_6: {
+        parameters: {
+            query?: {
+                fornecedorId?: number;
+                pagina?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResumoCompraResponse"][];
+                };
+            };
+        };
+    };
+    criar_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PedidoCompraRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PedidoCompraResponse"];
+                };
+            };
+        };
+    };
+    mudar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcaoCompraRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PedidoCompraResponse"];
+                };
+            };
+        };
+    };
+    enviar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnviarCompraRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EnvioCompraResponse"];
+                };
+            };
+        };
+    };
+    anexar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    arquivo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AnexoResponse"];
+                };
+            };
+        };
+    };
+    listar_7: {
         parameters: {
             query?: {
                 filtro?: string;
@@ -6392,7 +7084,7 @@ export interface operations {
             };
         };
     };
-    criar_3: {
+    criar_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -6416,7 +7108,7 @@ export interface operations {
             };
         };
     };
-    remover_3: {
+    remover_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -6510,7 +7202,7 @@ export interface operations {
             };
         };
     };
-    listar_6: {
+    listar_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -6530,7 +7222,7 @@ export interface operations {
             };
         };
     };
-    criar_4: {
+    criar_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -6583,7 +7275,7 @@ export interface operations {
             };
         };
     };
-    listar_7: {
+    listar_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -6603,7 +7295,7 @@ export interface operations {
             };
         };
     };
-    criar_5: {
+    criar_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -6883,7 +7575,7 @@ export interface operations {
             };
         };
     };
-    produto: {
+    produto_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -7143,7 +7835,7 @@ export interface operations {
             };
         };
     };
-    listar_8: {
+    listar_10: {
         parameters: {
             query?: {
                 pagina?: number;
@@ -7187,7 +7879,7 @@ export interface operations {
             };
         };
     };
-    listar_9: {
+    listar_11: {
         parameters: {
             query?: {
                 tenantId?: number;
@@ -7322,7 +8014,7 @@ export interface operations {
             };
         };
     };
-    listar_10: {
+    listar_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -7548,7 +8240,7 @@ export interface operations {
             };
         };
     };
-    listar_11: {
+    listar_13: {
         parameters: {
             query?: {
                 status?: string;
@@ -7570,7 +8262,7 @@ export interface operations {
             };
         };
     };
-    buscar_3: {
+    buscar_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -7746,6 +8438,28 @@ export interface operations {
             };
         };
     };
+    produtos_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProdutoCompraResponse"][];
+                };
+            };
+        };
+    };
     acessoApp: {
         parameters: {
             query?: never;
@@ -7763,6 +8477,94 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["AcessoAppResponse"];
                 };
+            };
+        };
+    };
+    resultado: {
+        parameters: {
+            query?: {
+                dias?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultadoResponse"];
+                };
+            };
+        };
+    };
+    procurar: {
+        parameters: {
+            query: {
+                filtro: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProdutoCompraResponse"][];
+                };
+            };
+        };
+    };
+    baixar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                anexoId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    removerAnexo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                anexoId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -7848,7 +8650,7 @@ export interface operations {
             };
         };
     };
-    listar_12: {
+    listar_14: {
         parameters: {
             query?: {
                 pagina?: number;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAuth } from '~/features/auth/composables/useAuth'
+import ProductPurchaseCard from '~/features/purchasing/components/ProductPurchaseCard.vue'
 import AdminProductForm from '~/features/products/components/AdminProductForm.vue'
 import { ArrowLeftIcon } from '@lucide/vue'
 import type { components } from '../../../../shared/api/generated/schema'
@@ -11,6 +12,9 @@ const route = useRoute()
 const id = String(route.params.id)
 const endpoint = `/api/admin/produtos/${id}`
 const { data: product, status, error, refresh } = await useFetch<Product>(endpoint)
+const canBuy = computed(
+  () => user.value?.tipoLoja !== 'PUBLICA' && user.value?.papel !== 'ATENDENTE',
+)
 const saving = ref(false)
 const message = ref('')
 async function save(value: ProductFormValue) {
@@ -18,6 +22,8 @@ async function save(value: ProductFormValue) {
   try {
     product.value = await $fetch<Product>(endpoint, { method: 'PUT', body: value })
     message.value = 'Produto atualizado.'
+    // O preço de venda e a unidade entram na conta da margem.
+    await refreshNuxtData(`compra-${Number(id)}`)
   } catch {
     message.value = 'Não foi possível salvar.'
   } finally {
@@ -51,7 +57,8 @@ async function save(value: ProductFormValue) {
         :product="product"
         :saving="saving"
         :public-store="user?.tipoLoja === 'PUBLICA'"
-        @save="save"
+        @save="save" />
+      <ProductPurchaseCard v-if="canBuy" class="mt-5" :product-id="Number(id)"
     /></template>
   </div>
 </template>
