@@ -2119,6 +2119,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lojas-publicas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lojas públicas no ar
+         * @description Só endereço e nome. Lojas privadas e desativadas não aparecem.
+         */
+        get: operations["listar_10"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/legal": {
         parameters: {
             query?: never;
@@ -2311,7 +2331,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_10"];
+        get: operations["listar_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2548,7 +2568,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["listar_11"];
+        get: operations["listar_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3993,6 +4013,10 @@ export interface components {
             dominioProprio?: boolean;
             personalizacaoCores?: boolean;
             precos?: components["schemas"]["PrecoResponse"][];
+        };
+        LojaPublicaResponse: {
+            slug?: string;
+            nome?: string;
         };
         HistoricoItem: {
             /** Format: int64 */
@@ -7298,6 +7322,26 @@ export interface operations {
             };
         };
     };
+    listar_10: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LojaPublicaResponse"][];
+                };
+            };
+        };
+    };
     atuais: {
         parameters: {
             query?: never;
@@ -7504,7 +7548,7 @@ export interface operations {
             };
         };
     };
-    listar_10: {
+    listar_11: {
         parameters: {
             query?: {
                 status?: string;
@@ -7804,7 +7848,7 @@ export interface operations {
             };
         };
     };
-    listar_11: {
+    listar_12: {
         parameters: {
             query?: {
                 pagina?: number;

@@ -18,9 +18,9 @@ export function contentSecurityPolicy(nonce: string, mapUrls: string[]): string 
     `script-src 'self' 'nonce-${nonce}'`,
     "script-src-attr 'none'",
     // Atributo style="" é usado pelo Vue (larguras, posições); folha de estilo só nossa.
-    `style-src-elem 'self' 'nonce-${nonce}' https://fonts.googleapis.com`,
+    `style-src-elem 'self' 'nonce-${nonce}'`,
     "style-src-attr 'unsafe-inline'",
-    "font-src 'self' https://fonts.gstatic.com",
+    "font-src 'self'",
     // As lojas podem usar imagens hospedadas em outros endereços.
     "img-src 'self' data: blob: https:",
     ["connect-src 'self'", ...map].join(' '),

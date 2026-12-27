@@ -12,6 +12,8 @@ const props = defineProps<{
   hideStatus?: boolean
   /** Média e total; ausente enquanto ninguém avaliou. */
   rating?: { media: number; total: number }
+  /** Na página inicial da loja, o nome dela é o título da página. */
+  mainTitle?: boolean
 }>()
 defineEmits<{ ratings: [] }>()
 const opensAt = computed(() => (props.nextOpening ? formatNextOpening(props.nextOpening) : ''))
@@ -34,11 +36,12 @@ const photo = usePhoto()
       </div>
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2">
-          <p
+          <component
+            :is="mainTitle ? 'h1' : 'p'"
             class="line-clamp-2 min-w-0 flex-1 break-words font-[var(--font-display)] text-[1.35rem] font-extrabold leading-tight tracking-[-.025em] sm:text-2xl"
           >
             {{ store.nomeFantasia }}
-          </p>
+          </component>
           <div v-if="$slots.menu" class="-my-2 -mr-2 flex-none"><slot name="menu" /></div>
         </div>
         <div v-if="!hideStatus" class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">

@@ -2,6 +2,7 @@
 import {
   BellIcon,
   BikeIcon,
+  ChevronDownIcon,
   ClipboardCheckIcon,
   MapPinnedIcon,
   MessageCircleIcon,
@@ -14,18 +15,15 @@ import PlanFeatures from '~/features/billing/components/PlanFeatures.vue'
 import { formatCurrency } from '~/utils/currency'
 
 type Plan = components['schemas']['PlanoPublicoResponse']
+type Store = components['schemas']['LojaPublicaResponse']
 
 definePageMeta({ layout: 'site' })
-const descricao =
-  'Cardápio online para mercadinhos, padarias e lojas do bairro: o cliente monta o pedido, envia pelo WhatsApp e acompanha a entrega no mapa.'
-useSeoMeta({
-  title: 'Mesa — Cardápio online com pedidos pelo WhatsApp',
-  description: descricao,
-  ogTitle: 'Mesa — Cardápio online com pedidos pelo WhatsApp',
-  ogDescription: descricao,
-})
-
 const { data: plans } = await useFetch<Plan[]>('/api/planos', { key: 'planos-publicos' })
+// Sem elas a página aparece igual, só sem o exemplo.
+const { data: publicStores } = await useFetch<Store[]>('/api/lojas-publicas', {
+  key: 'lojas-publicas',
+})
+const example = computed(() => publicStores.value?.find((store) => store.slug && store.nome))
 const periodo = ref<'mensal' | 'anual'>('mensal')
 const temAnual = computed(() =>
   plans.value?.some((p) => p.precos?.some((x) => x.periodo === 'anual')),
@@ -87,6 +85,81 @@ const recursos = [
     texto: 'Produtos com foto e preço sugerido para importar e ajustar.',
   },
 ]
+const freeOrders = computed(() => plans.value?.find((p) => p.gratuito)?.limitePedidosMes)
+const perguntas = computed(() => [
+  {
+    pergunta: 'O que é um cardápio digital?',
+    resposta:
+      'É a página da sua loja na internet, com os produtos, as fotos e os preços. O cliente abre o link no celular, monta o pedido e envia para você, sem baixar aplicativo.',
+  },
+  {
+    pergunta: 'Quanto custa?',
+    resposta: `Toda loja começa no plano grátis${
+      freeOrders.value ? `, com até ${freeOrders.value} pedidos por mês` : ''
+    }, sem cartão de crédito. Quando a loja crescer, dá para mudar de plano e pagar por Pix, boleto ou cartão. Nenhuma renovação é cobrada sozinha.`,
+  },
+  {
+    pergunta: 'Para que tipo de loja serve?',
+    resposta:
+      'Mercadinhos, padarias, hortifrútis, açougues, lojas de bebidas e outros comércios de bairro. Dá para vender por unidade ou por peso.',
+  },
+  {
+    pergunta: 'Como o pedido chega para mim?',
+    resposta:
+      'O pedido chega pronto na conversa do WhatsApp, com os itens e o endereço, e também aparece no painel da loja para você conferir e separar.',
+  },
+  {
+    pergunta: 'Preciso de CNPJ?',
+    resposta:
+      'Sim. O cadastro é feito com o CNPJ da loja e leva poucos minutos. Cada CNPJ pode ter uma loja.',
+  },
+  {
+    pergunta: 'Preciso cadastrar todos os produtos?',
+    resposta:
+      'Não. O catálogo da Mesa já tem produtos de mercado com foto e preço sugerido: é só importar, ajustar o preço e completar com os seus.',
+  },
+])
+
+const siteUrl = useSiteUrl()
+usePageSeo(() => {
+  const description =
+    'Crie o cardápio digital do seu mercadinho, padaria ou loja de bairro: o cliente monta o pedido, envia pelo WhatsApp e acompanha a entrega. Comece grátis.'
+  return {
+    title: 'Cardápio digital com pedidos pelo WhatsApp — Mesa',
+    description,
+    path: '/',
+    data: [
+      { '@type': 'Organization', name: 'Mesa', url: siteUrl, logo: `${siteUrl}/icone-512.png` },
+      { '@type': 'WebSite', name: 'Mesa', url: siteUrl, inLanguage: 'pt-BR' },
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Mesa',
+        url: siteUrl,
+        description,
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        offers: (plans.value ?? []).flatMap((plan) =>
+          plan.gratuito
+            ? [{ '@type': 'Offer', name: `${plan.nome}`, price: 0, priceCurrency: 'BRL' }]
+            : (plan.precos ?? []).map((price) => ({
+                '@type': 'Offer',
+                name: `${plan.nome} (${price.periodo})`,
+                price: price.valor,
+                priceCurrency: 'BRL',
+              })),
+        ),
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: perguntas.value.map((item) => ({
+          '@type': 'Question',
+          name: item.pergunta,
+          acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+        })),
+      },
+    ],
+  }
+})
 </script>
 
 <template>
@@ -102,7 +175,7 @@ const recursos = [
     </header>
 
     <section class="py-12 text-center sm:py-20">
-      <p class="eyebrow">Cardápio online para o comércio do bairro</p>
+      <p class="eyebrow">Cardápio digital para o comércio do bairro</p>
       <h1
         class="mx-auto mt-3 max-w-3xl font-[var(--font-display)] text-4xl font-extrabold leading-[var(--leading-tight)] tracking-[-.02em] sm:text-6xl"
       >
@@ -124,6 +197,14 @@ const recursos = [
       </div>
       <p class="mt-3 text-sm text-[var(--color-muted)]">
         Sem cartão de crédito. Comece no plano grátis.
+      </p>
+      <p v-if="example" class="mt-2 text-sm" data-testid="loja-exemplo">
+        Quer ver como fica?
+        <NuxtLink
+          :to="`/${example.slug}`"
+          class="inline-flex min-h-11 items-center font-semibold text-[var(--color-primary)] underline underline-offset-2"
+          >Abra o {{ example.nome }}</NuxtLink
+        >
       </p>
     </section>
 
@@ -224,6 +305,19 @@ const recursos = [
       </div>
     </section>
 
+    <section aria-labelledby="perguntas" class="py-10">
+      <h2 id="perguntas" class="section-title">Perguntas frequentes</h2>
+      <div class="mt-6 grid gap-3" data-testid="perguntas">
+        <details v-for="item in perguntas" :key="item.pergunta" class="question">
+          <summary>
+            <h3>{{ item.pergunta }}</h3>
+            <ChevronDownIcon :size="18" aria-hidden="true" />
+          </summary>
+          <p>{{ item.resposta }}</p>
+        </details>
+      </div>
+    </section>
+
     <section class="cta my-10 rounded-[var(--radius-xl)] p-8 text-center sm:p-12">
       <h2 class="font-[var(--font-display)] text-3xl font-extrabold">Seu cardápio no ar hoje</h2>
       <p class="mx-auto mt-3 max-w-lg text-white/80">
@@ -277,6 +371,39 @@ const recursos = [
   border-radius: 999px;
   background: var(--color-secondary);
   color: var(--color-primary);
+}
+.question {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.question summary {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  list-style: none;
+}
+.question summary::-webkit-details-marker {
+  display: none;
+}
+.question h3 {
+  font-weight: 700;
+}
+.question summary svg {
+  flex: none;
+  color: var(--color-primary);
+  transition: transform 0.2s;
+}
+.question[open] summary svg {
+  transform: rotate(180deg);
+}
+.question p {
+  max-width: 48rem;
+  padding: 0 var(--space-4) var(--space-4);
+  color: var(--color-muted);
 }
 .cta {
   color: white;

@@ -19,7 +19,12 @@ import { BRAZIL_TIMEZONES, timezoneForUf } from '~/features/company/timezones'
 import type { components } from '../../shared/api/generated/schema'
 
 definePageMeta({ layout: 'auth', middleware: 'guest', wide: true })
-useHead({ title: 'Criar minha loja — Mesa' })
+usePageSeo(() => ({
+  title: 'Criar cardápio digital grátis para a sua loja — Mesa',
+  description:
+    'Crie o cardápio online da sua loja com o CNPJ, importe produtos com foto e receba pedidos pelo WhatsApp. Comece no plano grátis, sem cartão de crédito.',
+  path: '/cadastro',
+}))
 
 const { signup, confirmSignup, resendCode, pending } = useAuth()
 

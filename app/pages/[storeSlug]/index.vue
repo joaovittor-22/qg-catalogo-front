@@ -20,6 +20,7 @@ import ListShortcut from '~/features/shopping-list/components/ListShortcut.vue'
 import PriceHintPopover from '~/features/storefront/components/PriceHintPopover.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import StoreHeader from '~/features/storefront/components/StoreHeader.vue'
+import { storeData, storeSeo } from '~/features/storefront/seo'
 import StoreMenu from '~/features/store-menu/components/StoreMenu.vue'
 import { reportUsage } from '~/features/usage/usage'
 import { formatNextOpening } from '~/utils/date'
@@ -97,6 +98,7 @@ const { data, status, error, refresh } = await useFetch<CatalogPayload>(
   () => `/api/storefront/${encodeURIComponent(slug.value)}/catalog`,
   { query },
 )
+useErrorStatus(error)
 // Loja pública não vende: os preços são só uma referência, e não há horário nem prazo de entrega.
 const publicStore = computed(() => data.value?.store.tipo === 'PUBLICA')
 // A plataforma desativou a loja: o cardápio está fora do ar (diferente de endereço errado).
@@ -186,7 +188,23 @@ const goal = computed(() => {
 })
 
 onMounted(() => cart.setTenant(slug.value))
-useHead(() => ({ title: `${data.value?.store.empresa.nomeFantasia ?? 'Cardápio'} — Mesa` }))
+// A tela que abre com a loja, sem categoria, seção nem busca.
+const startView = computed(
+  () => !debouncedSearch.value && !selectedCategoryId.value && !selectedSectionId.value,
+)
+const siteUrl = useSiteUrl()
+usePageSeo(() => {
+  const path = `/${slug.value}`
+  const store = data.value?.store
+  if (!store) return { title: 'Loja não encontrada — Mesa', description: '', path }
+  const seo = storeSeo(store.empresa, store.tipo, startView.value ? undefined : listTitle.value)
+  return {
+    ...seo,
+    path,
+    image: store.empresa.logoUrl,
+    data: [storeData(store.empresa, store.tipo, siteUrl + path, seo.description)],
+  }
+})
 
 function clearSearch() {
   search.value = ''
@@ -301,6 +319,7 @@ function addToCart(draft: CartDraft) {
       :next-opening="data.store.proximaAbertura"
       :hide-status="publicStore"
       :rating="data.store.avaliacoes"
+      :main-title="startView"
       @ratings="storeMenu?.openRatings()"
     >
       <template #menu>
@@ -372,11 +391,12 @@ function addToCart(draft: CartDraft) {
           <p v-else class="eyebrow">
             {{ listTitle }}
           </p>
-          <h1
+          <component
+            :is="startView ? 'h2' : 'h1'"
             class="mt-1 font-[var(--font-display)] text-[1.7rem] font-extrabold tracking-[-.025em]"
           >
             {{ heading }}
-          </h1>
+          </component>
           <p
             v-if="correctedSearch"
             class="mt-1 break-words text-sm text-[var(--color-muted)]"
