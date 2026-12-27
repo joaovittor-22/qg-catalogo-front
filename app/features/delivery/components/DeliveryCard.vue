@@ -87,6 +87,11 @@ function confirmRelease() {
 
     <template v-if="onRoute">
       <StoreTracking :order-id="orderId" />
+      <p v-if="delivery.codigoEntrega" class="text-sm" data-testid="entrega-codigo">
+        Código de confirmação do cliente:
+        <strong class="text-base tracking-[0.12em]">{{ delivery.codigoEntrega }}</strong
+        >. Repita para o cliente se ele não encontrar; não passe ao entregador.
+      </p>
       <div class="space-y-2 rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] p-3">
         <p class="text-sm">
           O app do entregador falhou? Resolva por aqui. Fica registrado quem fez.
@@ -135,6 +140,10 @@ function confirmRelease() {
         {{ delivery.encerradaPor ? 'Observação' : 'Observação do entregador' }}: {{ noteText }}
       </p>
     </div>
+
+    <p v-if="delivery.codigoConferido" class="text-sm" data-testid="entrega-codigo-conferido">
+      Recebimento confirmado com o código do cliente.
+    </p>
 
     <p v-if="error" role="alert" class="text-sm text-[var(--color-danger)]">{{ error }}</p>
 

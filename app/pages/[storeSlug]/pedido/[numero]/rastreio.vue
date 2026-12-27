@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CircleCheckBigIcon, ClockIcon, MapPinIcon, SignalLowIcon } from '@lucide/vue'
 import type { components } from '../../../../../shared/api/generated/schema'
+import DeliveryCode from '~/features/delivery/components/DeliveryCode.vue'
 import OrderHeader from '~/features/orders/components/OrderHeader.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import { normalizeStatus } from '~/features/orders/utils/status'
@@ -266,6 +267,7 @@ useIntervalFn(() => (now.value = Date.now()), 5000)
           Entrega em {{ order.enderecoResumo }}
         </p>
       </UiCard>
+      <DeliveryCode v-if="order.codigoEntrega" class="mt-4" :code="order.codigoEntrega" />
     </template>
   </div>
 </template>

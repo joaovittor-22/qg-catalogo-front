@@ -28,9 +28,9 @@ async function pedidoNaFila(
   api: APIRequestContext,
   loja: LojaPronta,
   produtoId: number,
-): Promise<{ id: number; numero: string }> {
+): Promise<{ id: number; numero: string; acompanhamentoToken: string }> {
   const sessao = await chamar<{ token: string }>(api, 'POST', `/api/public/${loja.slug}/sessao`)
-  const pedido = await chamar<{ id: number; numero: string }>(
+  const pedido = await chamar<{ id: number; numero: string; acompanhamentoToken: string }>(
     api,
     'POST',
     `/api/public/${loja.slug}/pedidos`,
@@ -221,4 +221,73 @@ test('devolução com motivo, conclusão pela atendente e liberação pelo admin
   )
   expect(filaDeNovo.pedidos.map((p) => p.pedidoId)).toContain(travado.id)
   await atendente.close()
+})
+
+test('código de entrega: a loja liga, o cliente vê, o entregador só conclui com ele', async ({
+  browser,
+  page,
+  request,
+}) => {
+  test.setTimeout(120_000)
+  const loja = await lojaPronta(request, 'codigo')
+  const produtoId = await produto(request, loja, 'Feijão 1kg', 9)
+  const caminho = '/api/admin/entregadores/codigo-entrega'
+
+  await entrar(page, loja.email)
+  await abrir(page, '/admin/entregadores')
+  const chave = page.getByTestId('codigo-entrega-ativo')
+  await expect(chave).toHaveAttribute('aria-checked', 'false')
+  await apertar(chave)
+  await expect(chave).toHaveAttribute('aria-checked', 'true')
+  await expect
+    .poll(
+      async () =>
+        (await chamar<{ ativo: boolean }>(request, 'GET', caminho, undefined, loja.token)).ativo,
+    )
+    .toBe(true)
+
+  const pedido = await pedidoNaFila(request, loja, produtoId)
+  const cliente = await (await browser.newContext()).newPage()
+  const link = `/${loja.slug}/pedido/${pedido.numero}?t=${pedido.acompanhamentoToken}`
+  // Antes de a loja confirmar, o cliente ainda não tem código.
+  await abrir(cliente, link)
+  await expect(cliente.getByText('Falta enviar a mensagem')).toBeVisible()
+  await expect(cliente.getByTestId('codigo-de-entrega')).toHaveCount(0)
+
+  await chamar(
+    request,
+    'POST',
+    '/api/admin/pedidos/confirmar',
+    { numero: pedido.numero },
+    loja.token,
+  )
+  await chamar(
+    request,
+    'PATCH',
+    `/api/admin/pedidos/${pedido.id}/status`,
+    { status: 'em_separacao' },
+    loja.token,
+  )
+  const moto = await entregador(request, loja, `caio${Date.now().toString(36)}`)
+  const corrida = await iniciarRota(request, moto, pedido.id)
+
+  await abrir(cliente, link)
+  const cartao = cliente.getByTestId('codigo-de-entrega')
+  await expect(cartao).toContainText('só quando receber o pedido')
+  const codigo = (await cartao.locator('strong > span').first().textContent())!.trim()
+  expect(codigo).toMatch(/^\d{4}$/)
+
+  await abrirPedido(page, pedido.id)
+  await expect(page.getByTestId('entrega-codigo')).toContainText(codigo)
+
+  const concluir = `/api/entregador/entregas/${corrida.id}/concluir`
+  const errado = codigo === '0000' ? '1111' : '0000'
+  await expect(chamar(request, 'POST', concluir, { codigo: errado }, moto)).rejects.toThrow()
+  await chamar(request, 'POST', concluir, { codigo }, moto)
+
+  await abrirPedido(page, pedido.id)
+  await expect(page.getByTestId('entrega-codigo-conferido')).toBeVisible()
+  await abrir(cliente, link)
+  await expect(cliente.getByText('Obrigado pela preferência!')).toBeVisible()
+  await expect(cliente.getByTestId('codigo-de-entrega')).toHaveCount(0)
 })

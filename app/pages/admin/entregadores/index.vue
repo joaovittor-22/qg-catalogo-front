@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { BikeIcon, KeyRoundIcon, PencilIcon, PlusIcon } from '@lucide/vue'
+import { BikeIcon, KeyRoundIcon, PencilIcon, PlusIcon, ShieldCheckIcon } from '@lucide/vue'
 import { FetchError } from 'ofetch'
 import type { components } from '../../../../shared/api/generated/schema'
+import { useAuth } from '~/features/auth/composables/useAuth'
 import { formatPhone } from '~/utils/phone'
 import { PASSWORD_MESSAGE, isStrongPassword } from '~/utils/password'
 
 type Courier = components['schemas']['EntregadorResponse']
 type AppAccess = components['schemas']['AcessoAppResponse']
+type DeliveryCodeConfig = components['schemas']['CodigoEntregaConfig']
 
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 
@@ -17,6 +19,30 @@ const {
   refresh,
 } = await useFetch<Courier[]>('/api/admin/entregadores')
 const { data: access } = await useFetch<AppAccess>('/api/admin/entregadores/acesso-app')
+const { user } = useAuth()
+/** A loja pública não vende nem entrega: o código não se aplica. */
+const publicStore = computed(() => user.value?.tipoLoja === 'PUBLICA')
+const { data: deliveryCode } = await useFetch<DeliveryCodeConfig>(
+  '/api/admin/entregadores/codigo-entrega',
+)
+const savingCode = ref(false)
+const codeError = ref('')
+
+async function setDeliveryCode(ativo: boolean) {
+  if (savingCode.value) return
+  savingCode.value = true
+  codeError.value = ''
+  try {
+    deliveryCode.value = await $fetch<DeliveryCodeConfig>(
+      '/api/admin/entregadores/codigo-entrega',
+      { method: 'PUT', body: { ativo } },
+    )
+  } catch {
+    codeError.value = 'Não foi possível salvar. Tente novamente.'
+  } finally {
+    savingCode.value = false
+  }
+}
 
 const editingId = ref<number>()
 const form = reactive({ nome: '', username: '', cpf: '', email: '', telefone: '', senha: '' })
@@ -154,6 +180,38 @@ async function setActive(courier: Courier, ativo: boolean, confirmar = false) {
         No app, o entregador informa este código, um identificador (ID, celular, CPF, e-mail ou
         usuário) e a senha.
       </p>
+    </UiCard>
+
+    <UiCard
+      v-if="deliveryCode && !publicStore"
+      class="mb-5 flex items-start gap-4"
+      data-testid="codigo-entrega"
+    >
+      <span
+        class="grid size-11 flex-none place-items-center rounded-full bg-[var(--color-secondary)] text-[var(--color-primary)]"
+        ><ShieldCheckIcon :size="20" aria-hidden="true"
+      /></span>
+      <div class="min-w-0 flex-1">
+        <p class="font-bold">Código de confirmação na entrega</p>
+        <p class="mt-1 text-sm text-[var(--color-muted)]">
+          O cliente recebe um código de 4 números na página do pedido e informa ao entregador quando
+          receber. O entregador só conclui a entrega digitando esse código no app.
+        </p>
+        <p class="mt-1 text-sm text-[var(--color-muted)]">
+          Antes de ligar, peça para os entregadores atualizarem o app. Se o cliente não achar o
+          código, ele também aparece no pedido, aqui no painel.
+        </p>
+        <p v-if="codeError" role="alert" class="mt-1 text-sm text-[var(--color-danger)]">
+          {{ codeError }}
+        </p>
+      </div>
+      <UiSwitch
+        :model-value="deliveryCode.ativo"
+        aria-label="Exigir código de confirmação na entrega"
+        :disabled="savingCode"
+        data-testid="codigo-entrega-ativo"
+        @update:model-value="setDeliveryCode"
+      />
     </UiCard>
 
     <div class="grid items-start gap-5 xl:grid-cols-[1fr_24rem]">
