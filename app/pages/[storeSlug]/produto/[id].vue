@@ -31,7 +31,7 @@ const { data: details } = await useFetch<Details>(
 )
 // Só para a aba e para o link compartilhado: produto não entra no buscador (server/utils/indexing).
 usePageSeo(() => ({
-  title: product.value ? `${product.value.nome} — Mesa` : 'Produto indisponível — Mesa',
+  title: product.value ? `${product.value.nome} — ${BRAND}` : `Produto indisponível — ${BRAND}`,
   description: 'Veja o produto e adicione à sua lista de compras.',
   path: `/${slug}/produto/${id}`,
   image: product.value?.fotoUrl,

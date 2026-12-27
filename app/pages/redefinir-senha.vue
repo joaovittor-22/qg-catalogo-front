@@ -4,7 +4,7 @@ import { errorMessage } from '~/features/billing/utils/errors'
 import { PASSWORD_MESSAGE, isStrongPassword } from '~/utils/password'
 
 definePageMeta({ layout: 'auth', middleware: 'guest' })
-useHead({ title: 'Criar senha nova — Mesa' })
+useHead({ title: `Criar senha nova — ${BRAND}` })
 
 const route = useRoute()
 const token = computed(() => (typeof route.query.token === 'string' ? route.query.token : ''))

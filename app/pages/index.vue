@@ -101,7 +101,7 @@ const paidAnswer = computed(() => {
     ? `, com o primeiro mês por ${formatCurrency(plan.valorPrimeiroMes)}`
     : ''
   const referral = plan.indicacaoDescontoPercentual
-    ? ' Com o cupom de uma loja que já usa a Mesa, o primeiro mês é grátis.'
+    ? ' Com o cupom de uma loja que já usa a plataforma, o primeiro mês é grátis.'
     : ''
   return `O plano ${plan.nome} custa ${formatCurrency(monthly)} por mês${first}.${referral}`
 })
@@ -140,7 +140,7 @@ const perguntas = computed(() => [
   {
     pergunta: 'Preciso cadastrar todos os produtos?',
     resposta:
-      'Não. O catálogo da Mesa já tem produtos de mercado com foto e preço sugerido: é só importar, ajustar o preço e completar com os seus.',
+      'Não. O nosso catálogo já tem produtos de mercado com foto e preço sugerido: é só importar, ajustar o preço e completar com os seus.',
   },
 ])
 
@@ -149,15 +149,15 @@ usePageSeo(() => {
   const description =
     'Crie o cardápio digital do seu mercadinho, padaria ou loja de bairro: o cliente monta o pedido, envia pelo WhatsApp e acompanha a entrega. Comece grátis.'
   return {
-    title: 'Cardápio digital com pedidos pelo WhatsApp — Mesa',
+    title: `Cardápio digital com pedidos pelo WhatsApp — ${BRAND}`,
     description,
     path: '/',
     data: [
-      { '@type': 'Organization', name: 'Mesa', url: siteUrl, logo: `${siteUrl}/icone-512.png` },
-      { '@type': 'WebSite', name: 'Mesa', url: siteUrl, inLanguage: 'pt-BR' },
+      { '@type': 'Organization', name: BRAND, url: siteUrl, logo: `${siteUrl}/icone-512.png` },
+      { '@type': 'WebSite', name: BRAND, url: siteUrl, inLanguage: 'pt-BR' },
       {
         '@type': 'SoftwareApplication',
-        name: 'Mesa',
+        name: BRAND,
         url: siteUrl,
         description,
         applicationCategory: 'BusinessApplication',

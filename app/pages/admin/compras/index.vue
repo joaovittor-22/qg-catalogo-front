@@ -6,7 +6,7 @@ import { formatCurrency } from '~/utils/currency'
 import { formatDate } from '~/utils/date'
 
 definePageMeta({ layout: 'admin', middleware: ['auth', 'owner'] })
-useHead({ title: 'Pedidos de compra — Mesa' })
+useHead({ title: `Pedidos de compra — ${BRAND}` })
 const PAGE = 30
 const { user } = useAuth()
 const publicStore = computed(() => user.value?.tipoLoja === 'PUBLICA')

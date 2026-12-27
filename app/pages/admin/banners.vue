@@ -7,7 +7,7 @@ import type { StoreSectionConfig } from '~/features/sections/sections'
 
 type Banner = components['schemas']['BannerResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
-useHead({ title: 'Banners — Mesa' })
+useHead({ title: `Banners — ${BRAND}` })
 
 const { data: banners, status, error, refresh } = await useFetch<Banner[]>('/api/admin/banners')
 const { data: sections } = await useFetch<StoreSectionConfig[]>('/api/admin/secoes')

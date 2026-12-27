@@ -24,7 +24,7 @@ type Subscription = components['schemas']['AssinaturaResponse']
 type Charge = components['schemas']['CobrancaResponse']
 
 definePageMeta({ layout: 'admin', middleware: ['auth', 'owner'] })
-useHead({ title: 'Contratar plano — Mesa' })
+useHead({ title: `Contratar plano — ${BRAND}` })
 
 const route = useRoute()
 const planId = Number(route.query.plano)

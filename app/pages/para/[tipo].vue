@@ -14,14 +14,14 @@ definePageMeta({
 const segment = findSegment(useRoute().params.tipo)!
 const siteUrl = useSiteUrl()
 usePageSeo(() => ({
-  title: `Cardápio digital para ${segment.name.toLowerCase()} — Mesa`,
+  title: `Cardápio digital para ${segment.name.toLowerCase()} — ${BRAND}`,
   description: segment.description,
   path: `/para/${segment.slug}`,
   data: [
     {
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Mesa', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 1, name: BRAND, item: `${siteUrl}/` },
         {
           '@type': 'ListItem',
           position: 2,
@@ -61,7 +61,7 @@ usePageSeo(() => ({
       </div>
       <PhonePrint
         :image="segmentCover(segment).replace(/^\/para\/|\.webp$/g, '')"
-        :alt="`Loja de demonstração: ${segment.name.toLowerCase()} na Mesa`"
+        :alt="`Loja de demonstração: ${segment.name.toLowerCase()} no catálogo virtual`"
         eager
       />
     </section>

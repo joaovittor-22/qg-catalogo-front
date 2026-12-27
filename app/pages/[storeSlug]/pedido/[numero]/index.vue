@@ -56,7 +56,7 @@ const {
   lazy: true,
 })
 
-useHead({ title: `Pedido #${orderNumber} — Mesa` })
+useHead({ title: `Pedido #${orderNumber} — ${BRAND}` })
 
 const status = computed(() => normalizeStatus(order.value?.status))
 const steps = computed(() => orderSteps(order.value?.tipo))

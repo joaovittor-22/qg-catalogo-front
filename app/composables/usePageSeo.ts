@@ -3,7 +3,7 @@ interface PageSeo {
   description: string
   /** Endereço oficial da página, sem filtro nem busca. */
   path: string
-  /** Imagem de quando o link é compartilhado; sem ela, a da Mesa. */
+  /** Imagem de quando o link é compartilhado; sem ela, a da plataforma. */
   image?: string
   /** Dados estruturados (schema.org). */
   data?: object[]
@@ -24,7 +24,7 @@ export function usePageSeo(page: () => PageSeo) {
     title: () => page().title,
     description: () => page().description,
     ogType: 'website',
-    ogSiteName: 'Mesa',
+    ogSiteName: BRAND,
     ogLocale: 'pt_BR',
     ogTitle: () => page().title,
     ogDescription: () => page().description,

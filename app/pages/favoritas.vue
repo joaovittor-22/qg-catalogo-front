@@ -3,7 +3,7 @@ import { HeartOffIcon, StoreIcon } from '@lucide/vue'
 import { useFavorites } from '~/features/favorites/composables/useFavorites'
 
 definePageMeta({ layout: 'storefront' })
-useHead({ title: 'Lojas favoritas — Mesa', meta: [{ name: 'robots', content: 'noindex' }] })
+useHead({ title: `Lojas favoritas — ${BRAND}`, meta: [{ name: 'robots', content: 'noindex' }] })
 const { stores, loaded, toggle } = useFavorites()
 const photo = usePhoto()
 </script>

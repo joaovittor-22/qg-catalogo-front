@@ -6,7 +6,7 @@ import type { SeasonPeriod } from '~/features/seasonal/seasonal'
 type Product = components['schemas']['ProdutoResponse']
 type Preview = components['schemas']['PreviaRemocaoResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
-useHead({ title: 'Produtos — Mesa' })
+useHead({ title: `Produtos — ${BRAND}` })
 const search = ref('')
 const query = ref('')
 const selected = ref<number[]>([])

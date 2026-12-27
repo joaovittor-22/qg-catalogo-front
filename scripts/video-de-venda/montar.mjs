@@ -104,7 +104,7 @@ execFileSync(
   ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', join(TRABALHO, 'q', '%05d.jpg'), ...entradas,
     '-filter_complex', mistura, '-map', '0:v', '-map', '[som]', '-t', total.toFixed(2),
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-vf', 'scale=out_range=tv', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '112k', '-ac', '1',
-    '-movflags', '+faststart', join(SAIDA, 'mesa.mp4')],
+    '-movflags', '+faststart', join(SAIDA, 'loja.mp4')],
   { stdio: 'inherit' },
 )
 execFileSync('ffmpeg', [
@@ -124,5 +124,5 @@ const relogio = (v) => new Date(v * 1000).toISOString().slice(11, 23)
 const blocos = falas.map(
   (fala, i) => `${relogio(vozes[i])} --> ${relogio(vozes[i] + duracoes[i] + 0.2)}\n${fala}`,
 )
-writeFileSync(join(SAIDA, 'mesa.vtt'), `WEBVTT\n\n${blocos.join('\n\n')}\n`)
+writeFileSync(join(SAIDA, 'loja.vtt'), `WEBVTT\n\n${blocos.join('\n\n')}\n`)
 console.log(`${total.toFixed(1)} s, ${quadros} quadros`)

@@ -10,7 +10,7 @@ type Analysis = components['schemas']['AnaliseResponse']
 type Totals = components['schemas']['TotaisResponse']
 
 definePageMeta({ layout: 'platform', middleware: 'platform' })
-useHead({ title: 'Análises — Mesa' })
+useHead({ title: `Análises — ${BRAND}` })
 
 const PERIODS = [
   { label: 'Últimos 7 dias', value: 7 },

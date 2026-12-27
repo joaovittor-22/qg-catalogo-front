@@ -9,7 +9,7 @@ import { formatDate } from '~/utils/date'
 
 type Rating = NonNullable<StoreRatings['itens']>[number]
 definePageMeta({ layout: 'admin', middleware: 'auth' })
-useHead({ title: 'Avaliações — Mesa' })
+useHead({ title: `Avaliações — ${BRAND}` })
 
 const { user } = useAuth()
 const publicStore = computed(() => user.value?.tipoLoja === 'PUBLICA')

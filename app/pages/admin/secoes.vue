@@ -11,7 +11,7 @@ import {
 } from '~/features/sections/sections'
 
 definePageMeta({ layout: 'admin', middleware: 'auth' })
-useHead({ title: 'Página inicial — Mesa' })
+useHead({ title: `Página inicial — ${BRAND}` })
 
 const { data, status, error, refresh } = await useFetch<StoreSectionConfig[]>('/api/admin/secoes')
 const sections = ref<EditableSection[]>(toEditable(data.value ?? []))

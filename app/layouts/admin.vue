@@ -102,7 +102,7 @@ const isActive = (to: string) => route.path === to || route.path.startsWith(`${t
         data-testid="aviso-loja-desativada"
       >
         <strong>Loja desativada pela plataforma.</strong> O cardápio está fora do ar para os
-        clientes; o painel continua funcionando. Fale com o suporte do Mesa para reativar.
+        clientes; o painel continua funcionando. Fale com o suporte para reativar.
       </p>
       <slot />
     </main>

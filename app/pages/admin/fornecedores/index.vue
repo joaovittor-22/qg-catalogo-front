@@ -6,7 +6,7 @@ import type { Supplier } from '~/features/purchasing/purchasing'
 import { formatPhone } from '~/utils/phone'
 
 definePageMeta({ layout: 'admin', middleware: ['auth', 'owner'] })
-useHead({ title: 'Fornecedores — Mesa' })
+useHead({ title: `Fornecedores — ${BRAND}` })
 
 const { user } = useAuth()
 const publicStore = computed(() => user.value?.tipoLoja === 'PUBLICA')

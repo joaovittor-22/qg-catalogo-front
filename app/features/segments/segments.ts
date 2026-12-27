@@ -247,9 +247,9 @@ export const SEGMENTS: Segment[] = [
       },
       {
         title: 'Produtos prontos para importar',
-        text: 'Procure no catálogo da Mesa, marque o que você vende e importe tudo de uma vez. Depois é só ajustar o preço.',
+        text: 'Procure no nosso catálogo, marque o que você vende e importe tudo de uma vez. Depois é só ajustar o preço.',
         image: 'papelaria-importar',
-        alt: 'Importação de cadernos do catálogo da Mesa para a loja',
+        alt: 'Importação de cadernos do nosso catálogo para a loja',
       },
     ],
   },

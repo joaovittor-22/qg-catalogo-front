@@ -3,7 +3,7 @@ import { KeyRoundIcon, MailCheckIcon } from '@lucide/vue'
 import { errorMessage } from '~/features/billing/utils/errors'
 
 definePageMeta({ layout: 'auth', middleware: 'guest' })
-useHead({ title: 'Esqueci minha senha — Mesa' })
+useHead({ title: `Esqueci minha senha — ${BRAND}` })
 
 const email = ref('')
 const enviando = ref(false)

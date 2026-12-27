@@ -24,7 +24,7 @@ const other = computed(() =>
       ? { to: '/termos', label: 'Termos de Uso' }
       : null,
 )
-useHead({ title: () => `${doc.value?.titulo ?? 'Documento'} — Mesa` })
+useHead({ title: () => `${doc.value?.titulo ?? 'Documento'} — ${BRAND}` })
 </script>
 
 <template>

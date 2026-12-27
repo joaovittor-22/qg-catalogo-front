@@ -8,7 +8,7 @@ import { describePeriod } from '~/utils/date'
 
 type Coupon = components['schemas']['CupomResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
-useHead({ title: 'Cupons — Mesa' })
+useHead({ title: `Cupons — ${BRAND}` })
 
 const { user } = useAuth()
 const { data: coupons, status, error, refresh } = await useFetch<Coupon[]>('/api/admin/cupons')

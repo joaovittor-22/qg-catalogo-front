@@ -86,7 +86,7 @@ onMounted(() => {
   window.addEventListener('popstate', handleHistoryStep)
 })
 onBeforeUnmount(() => window.removeEventListener('popstate', handleHistoryStep))
-useHead({ title: 'Finalizar pedido — Mesa' })
+useHead({ title: `Finalizar pedido — ${BRAND}` })
 
 const { errors, values, defineField, handleSubmit, setFieldValue, resetForm } =
   useForm<CheckoutValues>({

@@ -9,14 +9,14 @@
       poster="/video/capa.webp"
       width="1920"
       height="1080"
-      aria-label="Vídeo de 49 segundos: a loja funcionando, do pedido à entrega"
+      aria-label="Vídeo de 51 segundos: a loja funcionando, do pedido à entrega"
       data-testid="video-da-loja"
     >
-      <source src="/video/mesa.mp4" type="video/mp4" />
-      <track kind="captions" src="/video/mesa.vtt" srclang="pt-BR" label="Português" />
+      <source src="/video/loja.mp4" type="video/mp4" />
+      <track kind="captions" src="/video/loja.vtt" srclang="pt-BR" label="Português" />
     </video>
     <figcaption class="mt-3 text-center text-sm text-[var(--color-muted)]">
-      49 segundos, com lojas de demonstração. Produtos e preços são exemplos.
+      51 segundos, com lojas de demonstração. Produtos e preços são exemplos.
     </figcaption>
   </figure>
 </template>

@@ -29,7 +29,7 @@ onMounted(() => {
   cart.setTenant(slug)
   saved.setTenant(slug)
 })
-useHead({ title: 'Listas salvas — Mesa' })
+useHead({ title: `Listas salvas — ${BRAND}` })
 
 /** Preço e venda de hoje: o que está guardado no aparelho pode ser antigo. */
 async function load(list: SavedList): Promise<CurrentList | undefined> {

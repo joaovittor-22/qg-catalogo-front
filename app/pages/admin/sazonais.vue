@@ -10,7 +10,7 @@ import {
 } from '~/features/seasonal/seasonal'
 
 definePageMeta({ layout: 'admin', middleware: 'auth' })
-useHead({ title: 'Produtos sazonais — Mesa' })
+useHead({ title: `Produtos sazonais — ${BRAND}` })
 
 const { data, status, error, refresh } = await useFetch<SeasonPeriod[]>('/api/admin/sazonais')
 const periods = ref<EditablePeriod[]>(toEditable(data.value ?? []))

@@ -5,7 +5,7 @@ import { useAuth, type LoginStep } from '~/features/auth/composables/useAuth'
 import { errorMessage } from '~/features/billing/utils/errors'
 
 definePageMeta({ layout: 'auth', middleware: 'guest' })
-useHead({ title: 'Entrar — Mesa' })
+useHead({ title: `Entrar — ${BRAND}` })
 const route = useRoute()
 const { login, loginAtendente, confirmCode, setCodeEmail, resendCode, pending } = useAuth()
 // Atendente entra como o entregador: empresa + usuário + senha.

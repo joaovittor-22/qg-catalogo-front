@@ -17,7 +17,7 @@ import { useAuth } from '~/features/auth/composables/useAuth'
 import SalesResult from '~/features/purchasing/components/SalesResult.vue'
 
 definePageMeta({ layout: 'admin', middleware: 'auth' })
-useHead({ title: 'Painel da loja — Mesa' })
+useHead({ title: `Painel da loja — ${BRAND}` })
 const { user } = useAuth()
 const allModules = [
   {

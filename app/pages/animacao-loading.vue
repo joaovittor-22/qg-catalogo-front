@@ -3,7 +3,7 @@ import { RotateCcwIcon } from '@lucide/vue'
 import ShoppingBagLoader from '~/features/orders/components/ShoppingBagLoader.vue'
 
 definePageMeta({ layout: false })
-useHead({ title: 'Animação de carregamento — Mesa' })
+useHead({ title: `Animação de carregamento — ${BRAND}` })
 
 const animationKey = ref(0)
 function restart() {

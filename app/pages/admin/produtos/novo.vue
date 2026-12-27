@@ -6,7 +6,7 @@ import type { components } from '../../../../shared/api/generated/schema'
 import type { ProductFormValue } from '~/features/products/schemas/product'
 definePageMeta({ layout: 'admin', middleware: 'auth' })
 const { user } = useAuth()
-useHead({ title: 'Novo produto — Mesa' })
+useHead({ title: `Novo produto — ${BRAND}` })
 const saving = ref(false)
 const message = ref('')
 async function save(value: ProductFormValue) {

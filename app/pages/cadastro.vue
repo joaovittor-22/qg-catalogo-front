@@ -21,7 +21,7 @@ import type { components } from '../../shared/api/generated/schema'
 
 definePageMeta({ layout: 'auth', middleware: 'guest', wide: true })
 usePageSeo(() => ({
-  title: 'Criar cardápio digital grátis para a sua loja — Mesa',
+  title: `Criar cardápio digital grátis para a sua loja — ${BRAND}`,
   description:
     'Crie o cardápio online da sua loja com o CNPJ, importe produtos com foto e receba pedidos pelo WhatsApp. Comece no plano grátis, sem cartão de crédito.',
   path: '/cadastro',
@@ -603,7 +603,7 @@ const errorClass = 'mt-1 block text-xs font-normal text-[var(--color-danger)]'
           ><span v-else-if="couponStatus === 'invalid'" class="text-[var(--color-danger)]"
             >Cupom não encontrado. Confira o código ou deixe em branco.</span
           ><span v-else class="text-[var(--color-muted)]"
-            >Outra loja indicou a Mesa? Com o cupom dela, o seu primeiro mês é grátis.</span
+            >Outra loja indicou a gente? Com o cupom dela, o seu primeiro mês é grátis.</span
           >
         </p>
       </UiCard>

@@ -21,7 +21,7 @@ type Action = components['schemas']['AcaoCompraRequest']['acao']
 definePageMeta({ layout: 'admin', middleware: ['auth', 'owner'] })
 const id = String(useRoute().params.id)
 const endpoint = `/api/admin/compras/pedidos/${id}`
-useHead({ title: `Pedido de compra nº ${id} — Mesa` })
+useHead({ title: `Pedido de compra nº ${id} — ${BRAND}` })
 const { data: purchase, status, error, refresh } = await useFetch<Purchase>(endpoint)
 const { data: suppliers } = await useFetch<Supplier[]>('/api/admin/fornecedores')
 

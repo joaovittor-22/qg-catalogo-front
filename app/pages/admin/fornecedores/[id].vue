@@ -14,7 +14,7 @@ definePageMeta({ layout: 'admin', middleware: ['auth', 'owner'] })
 const id = Number(useRoute().params.id)
 const { data: suppliers } = await useFetch<Supplier[]>('/api/admin/fornecedores')
 const supplier = computed(() => suppliers.value?.find((item) => item.id === id))
-useHead({ title: () => `${supplier.value?.nome ?? 'Fornecedor'} — Mesa` })
+useHead({ title: () => `${supplier.value?.nome ?? 'Fornecedor'} — ${BRAND}` })
 const {
   data: products,
   status,

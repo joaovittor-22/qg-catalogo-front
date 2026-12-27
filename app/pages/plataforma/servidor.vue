@@ -8,7 +8,7 @@ import { formatDateTime, formatTime } from '~/utils/date'
 type Server = components['schemas']['ServidorResponse']
 
 definePageMeta({ layout: 'platform', middleware: 'platform' })
-useHead({ title: 'Servidor — Mesa' })
+useHead({ title: `Servidor — ${BRAND}` })
 const { data, status, error, refresh } = await useFetch<Server>('/api/platform/servidor')
 // O servidor é verificado a cada minuto.
 useIntervalFn(() => void refresh(), 60_000)

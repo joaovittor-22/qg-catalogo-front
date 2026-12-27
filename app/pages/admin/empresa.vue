@@ -20,7 +20,7 @@ type CompanyRequest = components['schemas']['EmpresaRequest']
 type EditableHour = { diaSemana: number; aberto: boolean; abreAs: string; fechaAs: string }
 type EditablePayment = { tipo: string; ativo: boolean; chavePix: string }
 definePageMeta({ layout: 'admin', middleware: 'auth' })
-useHead({ title: 'Dados da empresa — Mesa' })
+useHead({ title: `Dados da empresa — ${BRAND}` })
 
 const editing = ref(false)
 const saving = ref(false)

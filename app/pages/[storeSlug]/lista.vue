@@ -39,7 +39,7 @@ onMounted(() => {
 const siteUrl = useSiteUrl()
 usePageSeo(() => {
   const path = `/${slug}/lista`
-  const title = `Lista de compras inteligente — ${store.value?.name ?? 'Mesa'}`
+  const title = `Lista de compras inteligente — ${store.value?.name ?? BRAND}`
   const description =
     'Diga para quantas pessoas e por quanto tempo, e a lista de compras do mercado sai pronta, com quantidades e preços. Você ajusta e envia pelo WhatsApp. Grátis.'
   return {

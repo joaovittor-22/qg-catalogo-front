@@ -43,7 +43,7 @@ const {
   refresh,
 } = useFetch<OrderView>(endpoint, { query: tokenQuery, server: false, lazy: true })
 
-useHead({ title: `Rastreio do pedido #${orderNumber} — Mesa` })
+useHead({ title: `Rastreio do pedido #${orderNumber} — ${BRAND}` })
 
 const trail = ref<LngLat[]>([])
 const plannedRoute = ref<LngLat[]>()

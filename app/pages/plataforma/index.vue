@@ -13,7 +13,7 @@ import {
 import type { components } from '../../../shared/api/generated/schema'
 import { formatCurrency } from '~/utils/currency'
 definePageMeta({ layout: 'platform', middleware: 'platform' })
-useHead({ title: 'Administração da plataforma — Mesa' })
+useHead({ title: `Administração da plataforma — ${BRAND}` })
 // Repassa o cookie da sessão também na montagem no servidor (F5 ou link direto).
 const fetchDaRequisicao = useRequestFetch()
 const { data, status, error, refresh } = await useAsyncData('platform-overview', async () => {

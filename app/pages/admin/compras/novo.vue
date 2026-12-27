@@ -4,7 +4,7 @@ import PurchaseForm from '~/features/purchasing/components/PurchaseForm.vue'
 import type { Purchase, PurchaseRequest, Supplier } from '~/features/purchasing/purchasing'
 
 definePageMeta({ layout: 'admin', middleware: ['auth', 'owner'] })
-useHead({ title: 'Novo pedido de compra — Mesa' })
+useHead({ title: `Novo pedido de compra — ${BRAND}` })
 const {
   data: suppliers,
   status,

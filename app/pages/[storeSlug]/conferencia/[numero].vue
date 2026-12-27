@@ -30,7 +30,7 @@ const endpoint = `/api/storefront/${encodeURIComponent(slug)}/orders/${encodeURI
 const query = { c: typeof route.query.c === 'string' ? route.query.c : '' }
 
 useHead({
-  title: `Conferir pedido #${orderNumber} — Mesa`,
+  title: `Conferir pedido #${orderNumber} — ${BRAND}`,
   meta: [
     { name: 'robots', content: 'noindex' },
     // A chave está no endereço da página: não vai para nenhum outro site.

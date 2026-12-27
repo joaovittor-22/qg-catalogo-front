@@ -19,7 +19,7 @@ type Renewal = components['schemas']['RenewalResponse']
 type Referral = components['schemas']['IndicacaoResponse']
 
 definePageMeta({ layout: 'admin', middleware: ['auth', 'owner'] })
-useHead({ title: 'Pagamentos — Mesa' })
+useHead({ title: `Pagamentos — ${BRAND}` })
 
 const {
   data: subscription,

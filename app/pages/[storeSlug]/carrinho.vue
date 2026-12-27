@@ -62,7 +62,7 @@ onMounted(() => {
   cart.setTenant(slug)
   saved.setTenant(slug)
 })
-useHead({ title: 'Seu pedido — Mesa' })
+useHead({ title: `Seu pedido — ${BRAND}` })
 </script>
 
 <template>

@@ -196,7 +196,7 @@ const siteUrl = useSiteUrl()
 usePageSeo(() => {
   const path = `/${slug.value}`
   const store = data.value?.store
-  if (!store) return { title: 'Loja não encontrada — Mesa', description: '', path }
+  if (!store) return { title: `Loja não encontrada — ${BRAND}`, description: '', path }
   const seo = storeSeo(store.empresa, store.tipo, startView.value ? undefined : listTitle.value)
   return {
     ...seo,
