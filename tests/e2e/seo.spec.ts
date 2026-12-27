@@ -38,8 +38,13 @@ test('a loja e a página inicial se apresentam; o produto fica fora do buscador'
   expect(pagina?.headers()['x-robots-tag']).toBe('noindex')
   await expect(page).toHaveTitle('Arroz Tipo 1 5kg — Mesa')
 
+  const lista = await page.goto(`/${publica.slug}/lista`)
+  expect(lista?.headers()['x-robots-tag']).toBeUndefined()
+  await expect(page).toHaveTitle('Lista de compras inteligente — Loja busca')
+
   const mapa = await (await request.get(`${baseURL}/sitemap.xml`)).text()
   expect(mapa).toContain(`/${publica.slug}</loc>`)
+  expect(mapa).toContain(`/${publica.slug}/lista</loc>`)
   expect(mapa).not.toContain(privada.slug)
   expect(mapa).not.toContain('/produto/')
   expect(await (await request.get(`${baseURL}/robots.txt`)).text()).toContain('/sitemap.xml')
@@ -54,6 +59,11 @@ test('a loja e a página inicial se apresentam; o produto fica fora do buscador'
 
 test('loja e produto que não existem respondem 404', async ({ request, baseURL }) => {
   const loja = await lojaPronta(request, 'some')
-  for (const caminho of ['/loja-que-nao-existe', '/llms.txt', `/${loja.slug}/produto/999999999`])
+  for (const caminho of [
+    '/loja-que-nao-existe',
+    '/loja-que-nao-existe/lista',
+    '/llms.txt',
+    `/${loja.slug}/produto/999999999`,
+  ])
     expect((await request.get(`${baseURL}${caminho}`)).status(), caminho).toBe(404)
 })

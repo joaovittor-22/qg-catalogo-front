@@ -3,13 +3,14 @@ import { storeData, storeSeo } from '../../app/features/storefront/seo'
 import { isIndexable, robotsTxt, siteOrigin, sitemapXml } from '../../server/utils/indexing'
 
 describe('o que o buscador pode guardar', () => {
-  it('a página inicial, o cadastro e a página de cada loja', () => {
+  it('a página inicial, o cadastro, a página de cada loja e a lista inteligente dela', () => {
     for (const url of [
       '/',
       '/?utm_source=x',
       '/cadastro',
       '/mercado',
       '/mercado/',
+      '/mercado/lista',
       '/mercado?categoria=3',
     ])
       expect(isIndexable(url), url).toBe(true)
@@ -19,6 +20,8 @@ describe('o que o buscador pode guardar', () => {
       '/mercado/produto/901',
       '/mercado?busca=arroz',
       '/mercado/carrinho',
+      '/mercado/listas',
+      '/admin/lista',
       '/mercado/pedido/K7M2P9',
       '/p/K7M2P9',
       '/login',
@@ -40,7 +43,9 @@ describe('arquivos dos buscadores', () => {
       '<loc>https://mesa.test/',
       '<loc>https://mesa.test/cadastro',
       '<loc>https://mesa.test/mercado',
+      '<loc>https://mesa.test/mercado/lista',
       '<loc>https://mesa.test/padaria-do-ze',
+      '<loc>https://mesa.test/padaria-do-ze/lista',
     ])
   })
   it('só Google e Bing abrem a página de um produto, para ler o noindex', () => {

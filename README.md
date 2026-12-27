@@ -37,7 +37,7 @@ NUXT_STOREFRONT_TENANT=slug-real-da-loja
 `NUXT_API_BASE` é privada no runtime do Nuxt e não é enviada ao navegador. O browser acessa somente o BFF em `/api/*`.
 
 Em produção, defina `NUXT_PUBLIC_SITE_URL` (o endereço oficial do site): ele vai no mapa do site, no
-`robots.txt` e nos links compartilhados. Os buscadores só recebem a página inicial, o cadastro e as lojas;
+`robots.txt` e nos links compartilhados. Os buscadores só recebem a página inicial, o cadastro, as lojas e a lista inteligente;
 produto fica de fora de propósito (`server/utils/indexing.ts`), e tela nova também, até entrar lá.
 
 Em produção, `NUXT_PUBLIC_IMAGES_ORIGIN` (o endereço público da API) liga as fotos menores: os cards pedem

@@ -13,15 +13,15 @@ const PRIVATE_PAGES = new Set([
 ])
 
 /**
- * Se o buscador pode guardar a página: só a inicial, o cadastro e a página de cada loja. Produto,
- * busca, carrinho, pedido e painel ficam de fora — inclusive tela nova, até alguém pôr aqui.
+ * Se o buscador pode guardar a página: só a inicial, o cadastro, a página de cada loja e a lista
+ * inteligente dela, que não mostra produto. Produto, busca, carrinho, pedido e painel ficam de fora — inclusive tela nova, até alguém pôr aqui.
  */
 export function isIndexable(url: string): boolean {
   const { pathname, searchParams } = new URL(`http://site${url}`)
   if (pathname === '/') return true
   const [page = '', ...rest] = pathname.slice(1).replace(/\/$/, '').split('/')
   return (
-    !rest.length &&
+    (!rest.length || (rest.length === 1 && rest[0] === 'lista')) &&
     /^[\w-]{1,100}$/.test(page) &&
     !PRIVATE_PAGES.has(page) &&
     !searchParams.has('busca')
@@ -51,7 +51,14 @@ export function robotsTxt(origin: string): string {
 }
 
 export function sitemapXml(origin: string, storeSlugs: string[]): string {
-  const paths = ['/', '/cadastro', ...storeSlugs.map((slug) => `/${encodeURIComponent(slug)}`)]
+  const paths = [
+    '/',
+    '/cadastro',
+    ...storeSlugs.flatMap((slug) => {
+      const store = `/${encodeURIComponent(slug)}`
+      return [store, `${store}/lista`]
+    }),
+  ]
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
