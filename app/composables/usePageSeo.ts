@@ -15,6 +15,15 @@ export function useSiteUrl() {
   return (configured || useRequestURL().origin).replace(/\/+$/, '')
 }
 
+/**
+ * Link da loja para divulgar: o domínio público, mesmo de quem abriu por outro endereço. É aqui que
+ * entra o domínio próprio, quando o plano incluir e o lojista preferir.
+ */
+export function useStoreUrl(slug: () => string) {
+  const site = useSiteUrl()
+  return computed(() => `${site}/${slug()}`)
+}
+
 /** Título, descrição, endereço oficial e o cartão do link compartilhado. */
 export function usePageSeo(page: () => PageSeo) {
   const site = useSiteUrl()

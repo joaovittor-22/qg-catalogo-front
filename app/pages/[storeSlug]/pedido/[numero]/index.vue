@@ -66,9 +66,10 @@ const canEdit = computed(() => Boolean(order.value?.editavel) && ownedHere.value
 /** A loja pública não vende: a API não devolve os preços estimados. */
 const hasPrices = computed(() => typeof order.value?.totalAjustado === 'number')
 const tracking = computed(() => order.value?.rastreio)
+const storeUrl = useStoreUrl(() => slug)
 const trackingLink = computed(() =>
-  import.meta.client && order.value?.linkToken
-    ? `${window.location.origin}/${slug}/pedido/${orderNumber}?t=${order.value.linkToken}`
+  order.value?.linkToken
+    ? `${storeUrl.value}/pedido/${orderNumber}?t=${order.value.linkToken}`
     : '',
 )
 const trackingPath = computed(() => ({
