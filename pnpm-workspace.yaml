@@ -4,3 +4,10 @@ allowBuilds:
 
 overrides:
   vue: 3.5.43
+  # Falhas conhecidas em dependências indiretas que ainda pedem a versão antiga. Apague cada
+  # linha quando o pacote que a traz já pedir a corrigida (confira com `pnpm audit`).
+  '@mapbox/node-pre-gyp>tar': ^8.1.12
+  readdir-glob>minimatch: ^11.0.21
+  editorconfig>minimatch: ^11.0.21
+  js-beautify>glob: ^14.0.6
+  eslint-plugin-import-x>minimatch: ^11.0.21
