@@ -1,5 +1,5 @@
 <template>
-  <figure class="mx-auto max-w-4xl">
+  <div class="mx-auto max-w-4xl">
     <!-- Nada é baixado antes do toque, só a capa. -->
     <video
       class="demo"
@@ -15,10 +15,7 @@
       <source src="/video/loja.mp4" type="video/mp4" />
       <track kind="captions" src="/video/loja.vtt" srclang="pt-BR" label="Português" />
     </video>
-    <figcaption class="mt-3 text-center text-sm text-[var(--color-muted)]">
-      51 segundos, com lojas de demonstração. Produtos e preços são exemplos.
-    </figcaption>
-  </figure>
+  </div>
 </template>
 
 <style scoped>
