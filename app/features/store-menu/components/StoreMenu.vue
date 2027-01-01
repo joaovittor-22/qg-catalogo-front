@@ -91,8 +91,9 @@ function openRatings() {
   void show('avaliacoes')
 }
 
+const storeUrl = useStoreUrl(() => props.slug)
 async function share() {
-  const url = `${window.location.origin}/${props.slug}`
+  const url = storeUrl.value
   notice.value = ''
   if (typeof navigator.share === 'function') {
     try {

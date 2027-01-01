@@ -194,7 +194,7 @@ watch(slug, (value) => {
 })
 onBeforeUnmount(() => clearTimeout(slugTimer))
 
-const storeHost = computed(() => `${useRequestURL().host}/`)
+const storeHost = `${useSiteUrl().replace(/^https?:\/\//, '')}/`
 const slugError = computed(
   () => errors.value.slug || (slugState.value.status === 'taken' ? slugState.value.reason : ''),
 )
