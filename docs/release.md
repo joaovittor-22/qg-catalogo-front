@@ -30,7 +30,10 @@
 ## Deploy
 
 O app roda na VPS como serviço systemd (`cardapio-web`) na porta 3100, atrás
-do nginx com TLS em `cardapio-web.boranerd.com.br`.
+do nginx com TLS em `pediumercado.com.br` (principal) e `cardapio-web.boranerd.com.br`,
+que continua abrindo para não quebrar links já enviados. `www.pediumercado.com.br` leva ao
+endereço sem www. O endereço principal fica em `NUXT_PUBLIC_SITE_URL`
+(`/opt/cardapio-web/cardapio-web.env`): é o que vai no canonical, no sitemap e no robots.txt.
 
 Não é site estático: as rotas em `server/api/` (o BFF que guarda o token em
 cookie httpOnly) exigem o servidor Nitro.
@@ -48,7 +51,7 @@ Secrets necessários em Settings > Secrets and variables > Actions:
 | `VPS_HOST`    | endereço do servidor (não versionar)   |
 | `VPS_USER`    | `root`                                 |
 | `VPS_SSH_KEY` | chave privada de deploy, com BEGIN/END |
-| `WEB_DOMINIO` | `cardapio-web.boranerd.com.br`         |
+| `WEB_DOMINIO` | `pediumercado.com.br`                  |
 | `API_BASE`    | opcional; padrão é a API de produção   |
 
 ### Na mão

@@ -42,7 +42,7 @@ jobs:
             echo "  VPS_HOST     endereco da VPS (ex.: 203.0.113.10)"
             echo "  VPS_USER     usuario SSH (ex.: root)"
             echo "  VPS_SSH_KEY  chave privada de deploy, com BEGIN/END"
-            echo "  WEB_DOMINIO  dominio publico (ex.: cardapio-web.boranerd.com.br)"
+            echo "  WEB_DOMINIO  dominio publico (ex.: pediumercado.com.br)"
             exit 1
           fi
 
