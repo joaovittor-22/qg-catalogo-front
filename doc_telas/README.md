@@ -1,4 +1,4 @@
-# Telas do Mesa
+# Telas do Pediu Mercado
 
 Um print de cada tela e diálogo do front web e do app do entregador, tirados do sistema rodando com dados de demonstração (loja "Mercado Demonstração", provedor de pagamento simulado, e-mail e WhatsApp em modo de teste). Abra no preview do Markdown para ver as imagens.
 

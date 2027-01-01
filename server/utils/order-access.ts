@@ -1,4 +1,5 @@
 import { businessMessage } from '~~/server/utils/upstream'
+import { currentStoreSlug } from '~~/shared/moved-stores'
 import type { H3Event } from 'h3'
 
 /**
@@ -19,10 +20,15 @@ function readAccess(event: H3Event): AccessMap {
     const parsed: unknown = JSON.parse(getCookie(event, COOKIE) ?? '{}')
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
     return Object.fromEntries(
-      Object.entries(parsed).filter(
-        (entry): entry is [string, string] =>
-          typeof entry[1] === 'string' && TOKEN_PATTERN.test(entry[1]),
-      ),
+      Object.entries(parsed)
+        .filter(
+          (entry): entry is [string, string] =>
+            typeof entry[1] === 'string' && TOKEN_PATTERN.test(entry[1]),
+        )
+        .map(([key, token]) => {
+          const [slug = '', orderNumber = ''] = key.split(':')
+          return [accessKey(slug, orderNumber), token]
+        }),
     )
   } catch {
     return {}
@@ -30,7 +36,7 @@ function readAccess(event: H3Event): AccessMap {
 }
 
 function accessKey(slug: string, orderNumber: string): string {
-  return `${slug.toLowerCase()}:${orderNumber.toUpperCase()}`
+  return `${currentStoreSlug(slug).toLowerCase()}:${orderNumber.toUpperCase()}`
 }
 
 export function orderNumberParam(event: H3Event): string {

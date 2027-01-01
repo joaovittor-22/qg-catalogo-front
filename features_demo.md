@@ -1,4 +1,4 @@
-# Mesa — roteiro de testes pelas telas
+# Pediu Mercado — roteiro de testes pelas telas
 
 Como entrar com cada perfil e testar cada feature pela interface, usando a loja de demonstração. Os prints de cada passo estão em [`doc_telas/`](doc_telas/README.md).
 

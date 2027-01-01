@@ -6,7 +6,7 @@ describe('texto legal', () => {
     const blocks = parseLegalText(
       [
         '## 1. Quem somos',
-        'A Mesa trata',
+        'O Pediu Mercado trata',
         'dados pessoais.',
         '',
         '- primeiro',
@@ -19,7 +19,7 @@ describe('texto legal', () => {
     expect(blocks.map((b) => b.type)).toEqual(['h2', 'p', 'ul', 'ol'])
     const paragraph = blocks[1]
     expect(paragraph && 'inline' in paragraph && paragraph.inline[0]?.text).toBe(
-      'A Mesa trata dados pessoais.',
+      'O Pediu Mercado trata dados pessoais.',
     )
     const list = blocks[2]
     expect(list && 'items' in list && list.items).toHaveLength(2)

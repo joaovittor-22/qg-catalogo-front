@@ -2062,7 +2062,7 @@ export interface paths {
          *     Responde **404** quando a loja nao tem logo.
          *
          *     ```bash
-         *     curl "$API/api/public/mercado-boranerd/logo"   -H "Authorization: Bearer $TOKEN_SESSAO" -o logo.png
+         *     curl "$API/api/public/catalogo/logo"   -H "Authorization: Bearer $TOKEN_SESSAO" -o logo.png
          *     ```
          */
         get: operations["logo"];

@@ -44,31 +44,31 @@ describe('o que o buscador pode guardar', () => {
 
 describe('arquivos dos buscadores', () => {
   it('o mapa do site tem a inicial, os tipos de loja e as lojas, e nenhum produto', () => {
-    const xml = sitemapXml('https://mesa.test', ['mercado', 'padaria-do-ze'])
+    const xml = sitemapXml('https://site.test', ['mercado', 'padaria-do-ze'])
     expect(xml.match(/<loc>[^<]+/g)).toEqual([
-      '<loc>https://mesa.test/',
-      '<loc>https://mesa.test/cadastro',
-      ...SEGMENTS.map((segment) => `<loc>https://mesa.test/para/${segment.slug}`),
-      '<loc>https://mesa.test/mercado',
-      '<loc>https://mesa.test/mercado/lista',
-      '<loc>https://mesa.test/padaria-do-ze',
-      '<loc>https://mesa.test/padaria-do-ze/lista',
+      '<loc>https://site.test/',
+      '<loc>https://site.test/cadastro',
+      ...SEGMENTS.map((segment) => `<loc>https://site.test/para/${segment.slug}`),
+      '<loc>https://site.test/mercado',
+      '<loc>https://site.test/mercado/lista',
+      '<loc>https://site.test/padaria-do-ze',
+      '<loc>https://site.test/padaria-do-ze/lista',
     ])
   })
   it('só Google e Bing abrem a página de um produto, para ler o noindex', () => {
-    const [searchers = '', others = ''] = robotsTxt('https://mesa.test').split('User-agent: *')
+    const [searchers = '', others = ''] = robotsTxt('https://site.test').split('User-agent: *')
     expect(searchers).not.toContain('/produto/')
     expect(others).toContain('Disallow: /*/produto/')
-    expect(others).toContain('Sitemap: https://mesa.test/sitemap.xml')
+    expect(others).toContain('Sitemap: https://site.test/sitemap.xml')
   })
   it('usa o endereço configurado, e não o que veio no pedido', () => {
-    expect(siteOrigin('https://mesa.test/', 'https://outro.test')).toBe('https://mesa.test')
+    expect(siteOrigin('https://site.test/', 'https://outro.test')).toBe('https://site.test')
     expect(siteOrigin('', 'http://localhost:3000')).toBe('http://localhost:3000')
   })
 })
 
 describe('como a loja aparece no buscador', () => {
-  const url = 'https://mesa.test/loja'
+  const url = 'https://site.test/loja'
   it('a pública é lista de compras, e não um comércio', () => {
     const store = { nomeFantasia: 'Mercado Teste' }
     const seo = storeSeo(store, 'PUBLICA')

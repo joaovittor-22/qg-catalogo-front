@@ -35,6 +35,15 @@ export function forgetOrder(event: H3Event, slug: string, orderNumber: string): 
   deleteCookie(event, PREFIX + orderNumber, options(slug))
 }
 
+/** Loja que mudou de endereço: passa os pedidos do cookie do antigo para o do atual. */
+export function moveOrderHistory(event: H3Event, from: string, to: string): void {
+  for (const order of readOrderHistory(event)) {
+    const name = PREFIX + order.number
+    setCookie(event, name, encodeOrder(order), { ...options(to), maxAge: MAX_AGE_SECONDS })
+    forgetOrder(event, from, order.number)
+  }
+}
+
 /** Guarda o pedido (ou a edição dele) e tira os mais antigos que passam do limite. */
 export function rememberOrder(
   event: H3Event,

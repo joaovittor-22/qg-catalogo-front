@@ -1,2 +1,2 @@
-/** Nome da plataforma nas telas e nos títulos. Genérico até a marca definitiva existir: trocar aqui. */
-export const BRAND = 'Bora Nerd Catálogo Virtual'
+/** Nome da plataforma nas telas e nos títulos; o mesmo de `Marca.NOME` na API. */
+export const BRAND = 'Pediu Mercado'

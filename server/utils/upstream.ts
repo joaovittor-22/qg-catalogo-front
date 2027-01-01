@@ -1,6 +1,7 @@
 import type { H3Event } from 'h3'
 import { ofetch } from 'ofetch'
 import type { components } from '../../shared/api/generated/schema'
+import { currentStoreSlug } from '../../shared/moved-stores'
 
 type Session = components['schemas']['SessaoResponse']
 
@@ -16,7 +17,7 @@ export function resolveStoreSlug(event: H3Event, routeSlug: string): string {
   const config = useRuntimeConfig(event)
   return config.storefrontAlias === routeSlug && config.storefrontTenant
     ? config.storefrontTenant
-    : routeSlug
+    : currentStoreSlug(routeSlug)
 }
 
 export async function createPublicSession(event: H3Event, slug: string): Promise<string> {
