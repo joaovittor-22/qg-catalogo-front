@@ -47,12 +47,20 @@ export function statusHeadline(status?: string, type?: string): string {
   }
 }
 
+const PAYMENT_LABELS: Record<string, string> = {
+  pix: 'Pix',
+  credito: 'Cartão de crédito',
+  debito: 'Cartão de débito',
+  voucher: 'Voucher (Cartão alimentação)',
+  dinheiro: 'Dinheiro',
+}
+
+/** As formas que a API aceita, para o lojista escolher. */
+export const PAYMENT_OPTIONS = Object.entries(PAYMENT_LABELS).map(([value, label]) => ({
+  value,
+  label,
+}))
+
 export function paymentLabel(value?: string): string {
-  const labels: Record<string, string> = {
-    pix: 'Pix',
-    credito: 'Cartão de crédito',
-    debito: 'Cartão de débito',
-    dinheiro: 'Dinheiro',
-  }
-  return labels[normalizeStatus(value)] ?? value ?? ''
+  return PAYMENT_LABELS[normalizeStatus(value)] ?? value ?? ''
 }

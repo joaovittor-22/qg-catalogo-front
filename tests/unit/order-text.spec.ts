@@ -95,4 +95,13 @@ Observações: Sem sacola
     })
     expect(text).toContain('Pagamento: Dinheiro\nEndereço: Rua 1, 10, Centro, Goiânia/GO\n')
   })
+
+  it('escreve o voucher por extenso', () => {
+    const text = orderText({
+      values: { ...values, payment: 'voucher' },
+      lines: [line({})],
+      siteUrl,
+    })
+    expect(text).toContain('Pagamento: Voucher (Cartão alimentação)')
+  })
 })

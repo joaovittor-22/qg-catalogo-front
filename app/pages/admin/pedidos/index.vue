@@ -8,6 +8,7 @@ import { formatDateTime } from '~/utils/date'
 import { useAuth } from '~/features/auth/composables/useAuth'
 import { planLimitMessage } from '~/features/billing/utils/errors'
 import { orderNumberFromInput } from '~/features/orders/utils/order-number'
+import { paymentLabel } from '~/features/orders/utils/status'
 type Order = components['schemas']['PedidoResponse']
 type Counts = components['schemas']['ContagemStatusResponse']
 definePageMeta({ layout: 'admin', middleware: 'auth' })
@@ -219,7 +220,7 @@ async function confirmPending() {
             </p>
             <p class="mt-2 text-xs text-[var(--color-muted)]">
               {{ order.createdAt ? formatDateTime(order.createdAt) : '' }} ·
-              {{ order.formaPagamento }}
+              {{ paymentLabel(order.formaPagamento) }}
             </p>
           </div>
           <div class="text-right">

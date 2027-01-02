@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  CheckCircle2Icon,
-  PencilIcon,
-  PlusIcon,
-  SaveIcon,
-  StoreIcon,
-  Trash2Icon,
-  XIcon,
-} from '@lucide/vue'
+import { CheckCircle2Icon, PencilIcon, SaveIcon, StoreIcon, XIcon } from '@lucide/vue'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import type { components } from '../../../shared/api/generated/schema'
@@ -15,6 +7,7 @@ import { companySchema, type CompanyForm } from '~/features/company/schemas/comp
 import { DEFAULT_TIMEZONE, timezoneOptions } from '~/features/company/timezones'
 import SearchVisibility from '~/features/company/components/SearchVisibility.vue'
 import NotificationSettings from '~/features/notifications/components/NotificationSettings.vue'
+import { PAYMENT_OPTIONS, paymentLabel } from '~/features/orders/utils/status'
 
 type Company = components['schemas']['EmpresaResponse']
 type CompanyRequest = components['schemas']['EmpresaRequest']
@@ -119,12 +112,10 @@ function resetRelated(data?: Company) {
       fechaAs: formatTime(source?.fechaAs),
     }
   })
-  payments.value =
-    data?.formasPagamento?.map((item) => ({
-      tipo: item.tipo ?? '',
-      ativo: item.ativo ?? false,
-      chavePix: item.chavePix ?? '',
-    })) ?? []
+  payments.value = PAYMENT_OPTIONS.map(({ value }) => {
+    const source = data?.formasPagamento?.find((item) => item.tipo === value)
+    return { tipo: value, ativo: source?.ativo ?? false, chavePix: source?.chavePix ?? '' }
+  })
 }
 watch(
   company,
@@ -159,13 +150,11 @@ const save = handleSubmit(async (values) => {
         abreAs: parseTime(item.abreAs),
         fechaAs: parseTime(item.fechaAs),
       })),
-      formasPagamento: payments.value
-        .filter((item) => item.tipo.trim())
-        .map((item) => ({
-          tipo: item.tipo.trim(),
-          ativo: item.ativo,
-          chavePix: item.chavePix.trim() || undefined,
-        })),
+      formasPagamento: payments.value.map((item) => ({
+        tipo: item.tipo,
+        ativo: item.ativo,
+        chavePix: item.chavePix.trim() || undefined,
+      })),
     }
     company.value = await $fetch<Company>('/api/admin/empresa', { method: 'PUT', body })
     editing.value = false
@@ -392,52 +381,25 @@ function fieldMask(key: string) {
           </div>
         </UiCard>
         <UiCard class="space-y-4">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <h2 class="font-[var(--font-display)] text-xl font-bold">Formas de pagamento</h2>
-              <p class="text-sm text-[var(--color-muted)]">
-                Opções devolvidas pela loja no checkout.
-              </p>
-            </div>
-            <UiButton
-              v-if="editing"
-              size="sm"
-              variant="outline"
-              @click="payments.push({ tipo: '', ativo: true, chavePix: '' })"
-              ><PlusIcon :size="16" />Adicionar</UiButton
-            >
+          <div>
+            <h2 class="font-[var(--font-display)] text-xl font-bold">Formas de pagamento</h2>
+            <p class="text-sm text-[var(--color-muted)]">
+              Marque o que a loja aceita. O cliente escolhe ao finalizar o pedido.
+            </p>
           </div>
-          <p
-            v-if="!payments.length"
-            class="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] p-4 text-sm text-[var(--color-muted)]"
-          >
-            Nenhuma forma de pagamento cadastrada.
-          </p>
           <div
-            v-for="(item, index) in payments"
-            :key="index"
-            class="grid grid-cols-[1fr_auto] gap-3 rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] p-3"
+            v-for="item in payments"
+            :key="item.tipo"
+            class="rounded-[var(--radius-md)] bg-[var(--color-surface-muted)] px-3"
           >
-            <label class="text-sm font-bold"
-              >Tipo<UiInput v-model="item.tipo" class="mt-1" :disabled="!editing"
-            /></label>
-            <label class="flex items-center gap-2 text-sm font-bold"
-              ><input v-model="item.ativo" type="checkbox" :disabled="!editing" />Ativa</label
+            <label class="flex min-h-11 items-center gap-3 text-sm font-bold"
+              ><input v-model="item.ativo" type="checkbox" :disabled="!editing" />{{
+                paymentLabel(item.tipo)
+              }}</label
             >
-            <label class="text-sm font-bold"
-              >Chave Pix, quando aplicável<UiInput
-                v-model="item.chavePix"
-                class="mt-1"
-                :disabled="!editing"
+            <label v-if="item.tipo === 'pix'" class="block pb-3 text-sm font-bold"
+              >Chave Pix<UiInput v-model="item.chavePix" class="mt-1" :disabled="!editing"
             /></label>
-            <UiButton
-              v-if="editing"
-              size="icon"
-              variant="ghost"
-              aria-label="Remover forma de pagamento"
-              @click="payments.splice(index, 1)"
-              ><Trash2Icon :size="17"
-            /></UiButton>
           </div>
         </UiCard>
       </div>
