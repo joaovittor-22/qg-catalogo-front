@@ -27,7 +27,9 @@ import {
   saveAddress,
   type SavedAddress,
 } from '~/features/checkout/utils/saved-addresses'
+import { orderText } from '~/features/checkout/utils/order-text'
 import { usePendingOrder } from '~/features/orders/composables/usePendingOrder'
+import { paymentLabel } from '~/features/orders/utils/status'
 import type { CatalogPayload, Substitute } from '~/features/storefront/types'
 import { formatPhone, onlyDigits, phoneToE164Digits } from '~/utils/phone'
 import { mapPool } from '~/utils/pool'
@@ -35,6 +37,7 @@ import { isSafeWhatsAppUrl } from '~/utils/whatsapp'
 import CartSummary from '~/features/coupons/CartSummary.vue'
 import ReferenceStoreNotice from '~/features/storefront/components/ReferenceStoreNotice.vue'
 import CheckoutField from '~/features/checkout/components/CheckoutField.vue'
+import CopyOrder from '~/features/checkout/components/CopyOrder.vue'
 import { describePreference } from '~/features/cart/utils/preference'
 import MissingPreferenceCard from '~/features/checkout/components/MissingPreferenceCard.vue'
 import ShoppingBagLoader from '~/features/orders/components/ShoppingBagLoader.vue'
@@ -345,18 +348,17 @@ async function createOrder() {
   }
 }
 
-function paymentLabel(value?: string) {
-  return (
-    (
-      {
-        pix: 'Pix',
-        credito: 'Cartão de crédito',
-        debito: 'Cartão de débito',
-        dinheiro: 'Dinheiro',
-      } as Record<string, string>
-    )[value ?? ''] ?? value
-  )
-}
+/** Só na loja pública: o pedido como texto, sem criar nada na loja. */
+const siteUrl = useSiteUrl()
+const copyText = computed(() =>
+  publicStore.value && checkoutValues.value
+    ? orderText({
+        values: checkoutValues.value,
+        lines: cart.lines,
+        siteUrl,
+      })
+    : '',
+)
 
 async function handleBack() {
   if (submitting.value || loadingSubstitutes.value) return
@@ -743,6 +745,12 @@ async function handleBack() {
           editingNumber ? 'Salvar alterações e abrir WhatsApp' : 'Criar pedido e abrir WhatsApp'
         }}</UiButton
       >
+      <CopyOrder
+        v-if="copyText"
+        :text="copyText"
+        :disabled="submitting"
+        @taken="checkoutValues && saveAddress(slug, checkoutValues)"
+      />
     </section>
 
     <AppLoadingOverlay :show="submitting" label="Salvando seu pedido…" />

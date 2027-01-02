@@ -6,6 +6,7 @@ import {
   CreditCardIcon,
   EllipsisVerticalIcon,
   HeartIcon,
+  ListIcon,
   Share2Icon,
   StarIcon,
   StoreIcon,
@@ -169,6 +170,12 @@ defineExpose({ openRatings })
             </button>
           </li>
           <li class="row">
+            <NuxtLink :to="{ path: `/${slug}/listas`, state: { fromStore: true } }">
+              <ListIcon :size="20" aria-hidden="true" /><span>Listas salvas</span
+              ><ChevronRightIcon :size="18" aria-hidden="true" />
+            </NuxtLink>
+          </li>
+          <li class="row">
             <button type="button" @click="share">
               <Share2Icon :size="20" aria-hidden="true" /><span>Compartilhar</span>
             </button>
@@ -239,7 +246,8 @@ defineExpose({ openRatings })
 .row + .row {
   border-top: 1px solid var(--color-border);
 }
-.row button {
+.row button,
+.row a {
   display: flex;
   width: 100%;
   min-height: 3.25rem;
@@ -248,11 +256,13 @@ defineExpose({ openRatings })
   text-align: left;
   font-weight: 650;
 }
-.row button span {
+.row button span,
+.row a span {
   min-width: 0;
   flex: 1;
 }
-.row button:hover {
+.row button:hover,
+.row a:hover {
   color: var(--color-primary);
 }
 .row svg {

@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import {
   abrir,
   apertar,
+  buscar,
   chamar,
   janelasAbertas,
   lojaPronta,
@@ -75,7 +76,7 @@ test('quem recebeu a lista confere sem login, responde no WhatsApp e reaproveita
   // A busca não liga para acento.
   const busca = page.getByPlaceholder('O que você procura hoje?')
   const cartoes = page.getByRole('button', { name: /^Ver detalhes de/ })
-  await busca.fill('sabao liquido')
+  await buscar(page, 'sabao liquido')
   await expect(page.getByRole('heading', { name: 'Busca por “sabao liquido”' })).toBeVisible()
   await expect(cartoes).toHaveCount(1)
   await expect(page.getByText('Sabão Líquido 1L').first()).toBeVisible()

@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { test, type Page } from '@playwright/test'
 import {
   abrir,
+  buscar,
   chamar,
   PLATAFORMA_EMAIL,
   PLATAFORMA_SENHA,
@@ -42,7 +43,7 @@ test('mercadinho', async ({ page, request }) => {
   const loja = await criarLoja(request, 'mercadinho')
   await abrir(page, `/${loja.slug}`)
   await foto(page, 'mercadinho')
-  await page.getByPlaceholder('O que você procura hoje?').fill('macarao')
+  await buscar(page, 'macarao')
   await page.waitForTimeout(1200)
   await foto(page, 'mercadinho-busca')
   await abrir(page, `/${loja.slug}/lista`)

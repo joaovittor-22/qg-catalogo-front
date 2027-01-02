@@ -1,21 +1,41 @@
 <script setup lang="ts">
-import { SearchIcon, XIcon } from '@lucide/vue'
+import { LoaderCircleIcon, SearchIcon, XIcon } from '@lucide/vue'
 const model = defineModel<string>({ default: '' })
-withDefaults(defineProps<{ label?: string; placeholder?: string }>(), {
-  label: 'Buscar',
-  placeholder: 'Buscar produto ou categoria',
-})
+withDefaults(
+  defineProps<{
+    label?: string
+    placeholder?: string
+    /** Buscando: a lupa dá lugar ao aviso de espera. */
+    busy?: boolean
+    /** Atributos do campo; os do componente ficam em volta dele. */
+    inputAttrs?: Record<string, string>
+  }>(),
+  {
+    label: 'Buscar',
+    placeholder: 'Buscar produto ou categoria',
+    busy: false,
+    inputAttrs: () => ({}),
+  },
+)
 </script>
 
 <template>
   <label class="search-shell relative block">
     <span class="sr-only">{{ label }}</span>
-    <SearchIcon
+    <component
+      :is="busy ? LoaderCircleIcon : SearchIcon"
       :size="18"
+      :class="{ 'animate-spin motion-reduce:animate-none': busy }"
       class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)]"
       aria-hidden="true"
     />
-    <UiInput v-model="model" type="search" :placeholder="placeholder" class="pl-10 pr-12" />
+    <UiInput
+      v-bind="inputAttrs"
+      v-model="model"
+      type="search"
+      :placeholder="placeholder"
+      class="pl-10 pr-12"
+    />
     <button
       v-if="model"
       type="button"

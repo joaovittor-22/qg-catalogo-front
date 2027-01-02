@@ -34,9 +34,12 @@ const errors = ref<Record<string, string>>({})
 const busy = ref(false)
 const joining = ref<SavedList>()
 const asking = ref(false)
+/** Quem veio pelo menu da loja volta para ela; os outros, para o carrinho. */
+const fromStore = ref(false)
 onMounted(() => {
   cart.setTenant(slug)
   saved.setTenant(slug)
+  fromStore.value = Boolean(window.history.state?.fromStore)
 })
 useHead({ title: `Listas salvas — ${BRAND}` })
 
@@ -157,9 +160,9 @@ async function join(mode: JoinMode) {
   <div class="pb-10">
     <header class="page-heading mb-6 flex items-center gap-3">
       <NuxtLink
-        :to="`/${slug}/carrinho`"
+        :to="fromStore ? `/${slug}` : `/${slug}/carrinho`"
         class="grid size-11 flex-none place-items-center rounded-full bg-[var(--color-surface-muted)]"
-        aria-label="Voltar ao carrinho"
+        :aria-label="fromStore ? 'Voltar à loja' : 'Voltar ao carrinho'"
         ><ChevronLeftIcon :size="20"
       /></NuxtLink>
       <div>

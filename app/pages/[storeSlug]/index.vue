@@ -22,7 +22,9 @@ import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkele
 import StoreHeader from '~/features/storefront/components/StoreHeader.vue'
 import { isListed, storeData, storeSeo, whatAndWhere } from '~/features/storefront/seo'
 import StoreMenu from '~/features/store-menu/components/StoreMenu.vue'
+import StoreSearch from '~/features/storefront/components/StoreSearch.vue'
 import { reportUsage } from '~/features/usage/usage'
+import { useViewedProducts } from '~/features/viewed-products/composables/useViewedProducts'
 import { formatNextOpening } from '~/utils/date'
 
 definePageMeta({ layout: 'storefront' })
@@ -35,7 +37,8 @@ const linkedSearch = computed(() =>
   typeof route.query.busca === 'string' ? route.query.busca.trim().slice(0, 100) : '',
 )
 const search = ref(linkedSearch.value)
-const debouncedSearch = ref(linkedSearch.value)
+const submittedSearch = ref(linkedSearch.value)
+const viewed = useViewedProducts(slug.value)
 /** A categoria ou seção de onde a pessoa começou a buscar. */
 const searchedFrom = ref<{ query: LocationQuery; title?: string }>()
 // No endereço, para o "voltar" do navegador sair da categoria e não da loja.
@@ -57,18 +60,15 @@ const cartAnnouncement = ref('')
 const priceHint = useTemplateRef('priceHint')
 const storeMenu = useTemplateRef('storeMenu')
 
-watchDebounced(
-  search,
-  (value) => {
-    debouncedSearch.value = value.trim()
-  },
-  { debounce: 350, maxWait: 700 },
-)
+// A loja inteira só é procurada no Enter; apagar o texto termina a busca.
+watch(search, (value) => {
+  if (!value.trim()) submittedSearch.value = ''
+})
 watch(linkedSearch, (value) => {
   search.value = value
-  debouncedSearch.value = value
+  submittedSearch.value = value
 })
-watch(debouncedSearch, (value) => {
+watch(submittedSearch, (value) => {
   // A pessoa trocou a busca do banner: o endereço antigo não vale mais.
   if (linkedSearch.value && linkedSearch.value !== value)
     void navigateTo({ query: value ? { busca: value } : {} }, { replace: true })
@@ -89,10 +89,10 @@ watch([selectedCategoryId, selectedSectionId], ([category, section]) => {
 })
 
 const query = computed(() => ({
-  busca: debouncedSearch.value || undefined,
-  categoriaId: debouncedSearch.value ? undefined : selectedCategoryId.value,
-  secao: debouncedSearch.value ? undefined : selectedSectionId.value,
-  grupo: debouncedSearch.value ? undefined : selectedGroupId.value,
+  busca: submittedSearch.value || undefined,
+  categoriaId: submittedSearch.value ? undefined : selectedCategoryId.value,
+  secao: submittedSearch.value ? undefined : selectedSectionId.value,
+  grupo: submittedSearch.value ? undefined : selectedGroupId.value,
 }))
 const { data, status, error, refresh } = await useFetch<CatalogPayload>(
   () => `/api/storefront/${encodeURIComponent(slug.value)}/catalog`,
@@ -110,10 +110,10 @@ const unavailable = computed(
 
 // Só vale para a busca que está na tela: enquanto a próxima carrega, os dados são da anterior.
 const correctedSearch = computed(() =>
-  data.value?.search === debouncedSearch.value ? data.value?.correctedSearch : undefined,
+  data.value?.search === submittedSearch.value ? data.value?.correctedSearch : undefined,
 )
 
-// Só a busca em que a pessoa parou, e não cada pedaço enquanto digita.
+// Espera a pessoa parar: quem corrige a busca logo em seguida conta uma vez só.
 let reportedSearch: string | undefined
 watchDebounced(
   data,
@@ -133,13 +133,13 @@ const listOrigin = computed(() =>
   selectedSectionId.value ? data.value?.sectionTitle : activeCategory.value?.nome,
 )
 const listTitle = computed(() => {
-  if (debouncedSearch.value) return 'Resultados'
+  if (submittedSearch.value) return 'Resultados'
   if (selectedSectionId.value) return listOrigin.value
   return listOrigin.value ?? (data.value?.sections.length ? 'Início' : 'Todos os produtos')
 })
 
 const heading = computed(() => {
-  if (debouncedSearch.value) return `Busca por “${correctedSearch.value ?? debouncedSearch.value}”`
+  if (submittedSearch.value) return `Busca por “${correctedSearch.value ?? submittedSearch.value}”`
   if (selectedGroupId.value) return data.value?.groupTitle ?? 'Todos os produtos'
   return 'Escolha seus produtos'
 })
@@ -190,7 +190,7 @@ const goal = computed(() => {
 onMounted(() => cart.setTenant(slug.value))
 // A tela que abre com a loja, sem categoria, seção nem busca.
 const startView = computed(
-  () => !debouncedSearch.value && !selectedCategoryId.value && !selectedSectionId.value,
+  () => !submittedSearch.value && !selectedCategoryId.value && !selectedSectionId.value,
 )
 const siteUrl = useSiteUrl()
 usePageSeo(() => {
@@ -209,7 +209,7 @@ usePageSeo(() => {
 
 function clearSearch() {
   search.value = ''
-  debouncedSearch.value = ''
+  submittedSearch.value = ''
 }
 function selectCategory(id?: number) {
   const from = searchedFrom.value?.query
@@ -264,6 +264,7 @@ watch(view, async (opened) => {
 
 function openProduct(product: Product) {
   selectedProduct.value = product
+  viewed.remember(product)
   addedTogether.value = undefined
   sheetOpen.value = true
   if (product.id !== undefined)
@@ -278,12 +279,14 @@ async function switchProduct(product: Product) {
 /** Também da fileira: a pessoa ainda está escolhendo o produto aberto, e o painel continua. */
 async function addTogether(product: Product) {
   cart.addItem(draftOf(product))
+  viewed.remember(product)
   addedTogether.value = undefined
   await nextTick()
   addedTogether.value = product.nome
 }
 function quickAdd(product: Product) {
   if (product.id === undefined) return
+  viewed.remember(product)
   addToCart(draftOf(product))
 }
 function addToCart(draft: CartDraft) {
@@ -354,7 +357,15 @@ function addToCart(draft: CartDraft) {
     <div
       class="catalog-toolbar sticky top-0 z-[var(--z-sticky)] -mx-[var(--gutter-mobile)] px-[var(--gutter-mobile)] pb-1 pt-3 backdrop-blur-xl sm:-mx-[var(--gutter-desktop)] sm:px-[var(--gutter-desktop)]"
     >
-      <SearchInput v-model="search" placeholder="O que você procura hoje?" />
+      <StoreSearch
+        v-model="search"
+        :viewed="viewed.products.value"
+        :submitted="submittedSearch"
+        :busy="status === 'pending' && !!submittedSearch"
+        @search="submittedSearch = $event"
+        @select="openProduct"
+        @focus="viewed.load"
+      />
       <CategoryRail
         v-if="!icons.length"
         :categories="data.categories"
@@ -370,11 +381,15 @@ function addToCart(draft: CartDraft) {
       :slug="slug"
       priority
     />
-    <section class="pt-6">
+    <section
+      class="pt-6 transition-opacity motion-reduce:transition-none"
+      :class="{ 'opacity-60': status === 'pending' && submittedSearch }"
+      :aria-busy="status === 'pending'"
+    >
       <div class="mb-5 flex items-end justify-between gap-3">
         <div>
           <NuxtLink
-            v-if="selectedGroupId && !debouncedSearch"
+            v-if="selectedGroupId && !submittedSearch"
             :to="groupLink()"
             class="group-back eyebrow"
             :aria-label="`Voltar para ${listTitle}`"
@@ -382,7 +397,7 @@ function addToCart(draft: CartDraft) {
             <ChevronLeftIcon :size="16" aria-hidden="true" />{{ listTitle }}
           </NuxtLink>
           <button
-            v-else-if="searchedFrom && debouncedSearch"
+            v-else-if="searchedFrom && submittedSearch"
             type="button"
             class="group-back eyebrow"
             @click="clearSearch"
@@ -405,7 +420,7 @@ function addToCart(draft: CartDraft) {
             role="status"
             data-testid="busca-corrigida"
           >
-            Não achamos “{{ debouncedSearch }}”. Mostrando o mais parecido.
+            Não achamos “{{ submittedSearch }}”. Mostrando o mais parecido.
           </p>
         </div>
       </div>

@@ -111,12 +111,35 @@ test('loja pública: sem pagamentos, avaliações nem horários', async ({ page,
   await page.getByTestId('menu-da-loja').click()
   await expect(menu(page).getByRole('listitem')).toHaveText([
     'Perfil da loja',
+    'Listas salvas',
     'Compartilhar',
     'Salvar nos favoritos',
   ])
   await menu(page).getByRole('button', { name: 'Perfil da loja' }).click()
   await expect(menu(page).getByTestId('aviso-loja-referencia')).toBeVisible()
   await expect(menu(page).getByText('Retirada no local')).toHaveCount(0)
+})
+
+test('o menu leva às listas salvas, e a seta volta para de onde a pessoa veio', async ({
+  page,
+  request,
+}) => {
+  const loja = await lojaPronta(request, 'menu-listas')
+  await produto(request, loja, 'Café 500g', 15)
+  await abrir(page, `/${loja.slug}`)
+  await page.getByTestId('menu-da-loja').click()
+  await menu(page).getByRole('link', { name: 'Listas salvas' }).click()
+  await expect(page).toHaveURL(new RegExp(`/${loja.slug}/listas$`))
+  await expect(page.getByRole('heading', { name: 'Listas salvas' })).toBeVisible()
+  await expect(menu(page)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Importar CSV' })).toBeVisible()
+  await page.getByRole('link', { name: 'Voltar à loja' }).click()
+  await expect(page).toHaveURL(new RegExp(`/${loja.slug}$`))
+
+  await abrir(page, `/${loja.slug}/carrinho`)
+  await page.getByRole('link', { name: 'Listas salvas' }).click()
+  await page.getByRole('link', { name: 'Voltar ao carrinho' }).click()
+  await expect(page).toHaveURL(new RegExp(`/${loja.slug}/carrinho$`))
 })
 
 test('só o pedido confirmado e concluído recebe o link, e a nota aparece na loja', async ({

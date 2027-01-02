@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { abrir, chamar, lojaPronta, produto } from './support'
+import { abrir, buscar, chamar, lojaPronta, produto } from './support'
 
 test('a busca do cardápio acha por tipo, marca e categoria, não só pelo título', async ({
   page,
@@ -20,7 +20,6 @@ test('a busca do cardápio acha por tipo, marca e categoria, não só pelo títu
   await produto(request, { ...loja, categoriaId: limpeza.id }, 'Rodo 40cm', 15)
 
   await abrir(page, `/${loja.slug}`)
-  const busca = page.getByPlaceholder('O que você procura hoje?')
   const resultados = page.getByRole('button', { name: /^Ver detalhes de / })
   const casos: Array<[string, string[]]> = [
     ['refrigerantes', ['Coca-Cola 2L']],
@@ -29,7 +28,7 @@ test('a busca do cardápio acha por tipo, marca e categoria, não só pelo títu
     ['vassoura limpeza', ['Vassoura Noviça']],
   ]
   for (const [texto, nomes] of casos) {
-    await busca.fill(texto)
+    await buscar(page, texto)
     await expect(page.getByRole('heading', { name: `Busca por “${texto}”` })).toBeVisible()
     for (const nome of nomes) {
       await expect(page.getByRole('button', { name: `Ver detalhes de ${nome}` })).toBeVisible()
@@ -40,7 +39,7 @@ test('a busca do cardápio acha por tipo, marca e categoria, não só pelo títu
   // Relevância: o produto antes de quem só tem a palavra no nome.
   await produto(request, loja, 'Biscoito de Leite 200g', 5)
   await produto(request, loja, 'Leite Integral 1L', 6)
-  await busca.fill('leite')
+  await buscar(page, 'leite')
   await expect(resultados).toHaveCount(2)
   await expect(resultados.first()).toHaveAccessibleName('Ver detalhes de Leite Integral 1L')
   await expect(page.getByTestId('busca-corrigida')).toHaveCount(0)
@@ -51,13 +50,13 @@ test('a busca do cardápio acha por tipo, marca e categoria, não só pelo títu
     ['cocacola', 'coca cola', 'Coca-Cola 2L'],
     ['refrigerente', 'refrigerante', 'Coca-Cola 2L'],
   ]) {
-    await busca.fill(errado!)
+    await buscar(page, errado!)
     await expect(page.getByRole('heading', { name: `Busca por “${certo}”` })).toBeVisible()
     await expect(page.getByTestId('busca-corrigida')).toContainText(`Não achamos “${errado}”`)
     await expect(resultados).toHaveCount(1)
     await expect(page.getByRole('button', { name: `Ver detalhes de ${nome}` })).toBeVisible()
   }
 
-  await busca.fill('produto que não existe')
+  await buscar(page, 'produto que não existe')
   await expect(page.getByText('Nada por aqui')).toBeVisible()
 })

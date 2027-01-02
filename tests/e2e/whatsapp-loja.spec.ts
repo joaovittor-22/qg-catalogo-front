@@ -87,6 +87,9 @@ test('loja pública: o cliente confirma ou troca o WhatsApp da loja e a lista va
   expect(mensagem).not.toMatch(/painel|\/p\//)
   expect(mensagem).toContain(`/${loja.slug}/conferencia/${numero}`)
   expect(mensagem).toContain('Se faltar: retirar da lista')
+  // Quem recebe é outra loja: o nome desta não vai. E o convite é só do pedido copiado.
+  expect(mensagem).not.toContain('Loja:')
+  expect(mensagem).not.toContain('Conheça o')
 
   // O acompanhamento reabre a mensagem para o mesmo número.
   await expect(page.getByRole('link', { name: 'Enviar pelo WhatsApp' })).toHaveAttribute(
@@ -99,6 +102,77 @@ test('loja pública: o cliente confirma ou troca o WhatsApp da loja e a lista va
   await expect(page.getByTestId('pedido-sem-precos')).toBeVisible()
   await expect(page.getByText('25,00')).toHaveCount(0)
   await expect(page.getByText('Total', { exact: true })).toHaveCount(0)
+})
+
+/** Troca a área de transferência: guarda o que foi copiado, ou recusa como alguns navegadores. */
+async function observarCopia(page: Page, { recusar = false } = {}) {
+  await page.addInitScript((recusar) => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (texto: string) => {
+          if (recusar) throw new DOMException('Bloqueado', 'NotAllowedError')
+          Object.assign(window, { __copiado: texto })
+        },
+      },
+      configurable: true,
+    })
+  }, recusar)
+}
+const copiado = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __copiado?: string }).__copiado ?? '')
+
+test('loja pública: copiar leva os dados e os produtos, sem criar pedido nem pedir o número da loja', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(90_000)
+  const loja = await lojaPronta(request, 'copia')
+  await tornarPublica(request, loja)
+  await produto(request, loja, 'Arroz Tipo 1 5kg', 25)
+  await apagarWhatsapp(request, loja)
+  await semAbrirJanelas(page)
+  await observarCopia(page)
+  const criados: string[] = []
+  page.on('request', (pedido) => {
+    if (pedido.method() !== 'GET' && /\/orders?(\/|$|\?)/.test(pedido.url()))
+      criados.push(pedido.url())
+  })
+  await ateARevisao(page, loja.slug)
+
+  // O WhatsApp da loja fica em branco: para copiar, ele não faz falta.
+  await expect(page.getByLabel('WhatsApp da loja')).toHaveValue('')
+  await apertar(page.getByRole('button', { name: 'Copiar pedido' }))
+  const aviso = page.getByText('Pedido copiado para área de transferência')
+  await expect(aviso).toBeVisible()
+  const texto = await copiado(page)
+  expect(texto).toContain('Cliente: Bia Cliente\nTelefone: +55 (62) 98111-7777\nTipo: Retirada')
+  expect(texto).toContain('• 1× Arroz Tipo 1 5kg\n   Se faltar: retirar da lista')
+  expect(texto).toContain('Pagamento: Dinheiro')
+  expect(texto).toMatch(/\n\n> Conheça o Pediu Mercado e simplifique seus pedidos: https?:\/\/\S+$/)
+  expect(texto).not.toMatch(/Loja:|R\$|[Nn]úmero|conferencia|\/pedido\//)
+
+  await expect(aviso).toBeHidden()
+
+  // Nada foi salvo nem enviado, e a sacola continua para quem quiser mandar pelo WhatsApp.
+  expect(criados).toHaveLength(0)
+  expect(await janelasAbertas(page)).toHaveLength(0)
+  await expect(page).toHaveURL(new RegExp(`/${loja.slug}/checkout`))
+  await expect(criarPedido(page)).toBeEnabled()
+})
+
+test('loja pública: com a cópia bloqueada pelo navegador, o texto aparece para copiar à mão', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(90_000)
+  const loja = await lojaPronta(request, 'copiamao')
+  await tornarPublica(request, loja)
+  await produto(request, loja, 'Arroz Tipo 1 5kg', 25)
+  await observarCopia(page, { recusar: true })
+  await ateARevisao(page, loja.slug)
+  await apertar(page.getByRole('button', { name: 'Copiar pedido' }))
+  await expect(page.getByText('O navegador não deixou copiar.')).toBeVisible()
+  await expect(page.getByLabel('Texto do pedido')).toHaveValue(/Arroz Tipo 1 5kg/)
 })
 
 /** A loja apaga o WhatsApp do cadastro. */
@@ -157,9 +231,12 @@ test('loja privada não pede número: a lista vai para o WhatsApp cadastrado, co
 
   await expect(page.getByTestId('checkout-loja-recebe')).toContainText('Loja vende')
   await expect(page.getByLabel('WhatsApp da loja')).toHaveCount(0)
+  await expect(page.getByTestId('copiar-pedido')).toHaveCount(0)
   await apertar(criarPedido(page))
   await expect(page).toHaveURL(new RegExp(`/${loja.slug}/pedido/[A-Z0-9]{6}`))
-  expect((await janelasAbertas(page))[0]).toContain('https://wa.me/5562999990000?text=')
+  const [aberta = ''] = await janelasAbertas(page)
+  expect(aberta).toContain('https://wa.me/5562999990000?text=')
+  expect(new URL(aberta).searchParams.get('text')).toContain('\nLoja: Loja vende\n')
   await expect(page.getByText('25,00').first()).toBeVisible()
   await expect(page.getByTestId('pedido-sem-precos')).toHaveCount(0)
 })

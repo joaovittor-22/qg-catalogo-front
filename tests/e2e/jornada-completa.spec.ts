@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
-import { concluirCodigo, salvarConferencia } from './support'
+import { buscar, concluirCodigo, salvarConferencia } from './support'
 
 /**
  * Jornada completa pelas telas, contra o back de verdade:
@@ -190,7 +190,7 @@ test('jornada completa: super admin, lojista, atendente, cliente e entregador', 
 
   await test.step('cliente faz o pedido pelo cardápio', async () => {
     await abrir(loja, `/${slug}`)
-    await loja.getByPlaceholder('O que você procura hoje?').fill('Pão de Queijo')
+    await buscar(loja, 'Pão de Queijo')
     await loja
       .locator(`button[aria-label^="Adicionar ${PRODUTO}"] >> visible=true`)
       .first()

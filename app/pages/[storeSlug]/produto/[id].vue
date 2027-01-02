@@ -9,12 +9,14 @@ import ProductDetails from '~/features/products/components/ProductDetails.vue'
 import ReferenceStoreNotice from '~/features/storefront/components/ReferenceStoreNotice.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import { reportUsage } from '~/features/usage/usage'
+import { useViewedProducts } from '~/features/viewed-products/composables/useViewedProducts'
 
 definePageMeta({ layout: 'storefront' })
 const route = useRoute()
 const slug = String(route.params.storeSlug)
 const id = String(route.params.id)
 const cart = useCartStore()
+const viewed = useViewedProducts(slug)
 const {
   data: product,
   error,
@@ -39,8 +41,9 @@ usePageSeo(() => ({
 const added = ref<string>()
 onMounted(() => {
   cart.setTenant(slug)
-  if (product.value?.id !== undefined)
-    reportUsage(slug, { evento: 'PRODUTO', produtoIds: [product.value.id] })
+  if (product.value?.id === undefined) return
+  viewed.remember(product.value)
+  reportUsage(slug, { evento: 'PRODUTO', produtoIds: [product.value.id] })
 })
 
 function add(draft: CartDraft) {
@@ -49,6 +52,7 @@ function add(draft: CartDraft) {
 }
 async function addTogether(other: Product) {
   cart.addItem(draftOf(other))
+  viewed.remember(other)
   added.value = undefined
   await nextTick()
   added.value = other.nome

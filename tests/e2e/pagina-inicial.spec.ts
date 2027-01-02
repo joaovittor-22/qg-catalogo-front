@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { abrir, chamar, lojaPronta, produto, semBack } from './support'
+import { abrir, buscar, chamar, lojaPronta, produto, semBack } from './support'
 
 test.skip(semBack, 'Precisa do back: use scripts/e2e.sh')
 
@@ -92,13 +92,14 @@ test('a página inicial tem seções e as listas carregam por partes', async ({ 
   await expect(secao('Feira')).toBeVisible()
 
   // A busca também vem por partes e vale na loja inteira.
-  await page.getByPlaceholder('O que você procura hoje?').fill('suco')
+  await buscar(page, 'suco')
   await expect(produtos).toHaveCount(24)
 })
 
 test('a categoria abre separada por tipo; a lista inteira só no "Ver todos" ou na busca', async ({
   page,
   request,
+  isMobile,
 }) => {
   test.setTimeout(120_000)
   const loja = await lojaPronta(request, 'tipos')
@@ -168,13 +169,14 @@ test('a categoria abre separada por tipo; a lista inteira só no "Ver todos" ou 
     page.getByRole('navigation', { name: 'Categorias' }).getByRole('button', { name: nome })
   await expect(chip('Bebidas')).toHaveAttribute('aria-pressed', 'true')
   const busca = page.getByPlaceholder('O que você procura hoje?')
-  await busca.fill('refrigerante')
+  await buscar(page, 'refrigerante')
   await expect(produtos).toHaveCount(12)
   await expect(tipo('Cervejas')).toHaveCount(0)
   await expect(chip('Bebidas')).toHaveAttribute('aria-pressed', 'false')
   await expect(chip('Todos')).toHaveAttribute('aria-pressed', 'true')
   await expect(page).not.toHaveURL(/categoria=/)
-  await expect(busca).toBeFocused()
+  // No celular, o campo perde o foco para o teclado sair da frente dos resultados.
+  if (!isMobile) await expect(busca).toBeFocused()
 
   // Escolher uma categoria sai da busca.
   await chip('Bebidas').click()
@@ -188,7 +190,7 @@ test('a categoria abre separada por tipo; a lista inteira só no "Ver todos" ou 
     () => page.getByRole('button', { name: 'Voltar para Bebidas' }).click(),
   ]
   for (const acao of terminar) {
-    await busca.fill('refrigerante')
+    await buscar(page, 'refrigerante')
     await expect(chip('Todos')).toHaveAttribute('aria-pressed', 'true')
     await expect(produtos).toHaveCount(12)
     await acao()
@@ -198,7 +200,7 @@ test('a categoria abre separada por tipo; a lista inteira só no "Ver todos" ou 
   }
 
   // Outra categoria escolhida durante a busca vale no lugar dela.
-  await busca.fill('refrigerante')
+  await buscar(page, 'refrigerante')
   await expect(chip('Todos')).toHaveAttribute('aria-pressed', 'true')
   await chip('Mercearia').click()
   await expect(chip('Mercearia')).toHaveAttribute('aria-pressed', 'true')
@@ -209,7 +211,7 @@ test('a categoria abre separada por tipo; a lista inteira só no "Ver todos" ou 
   // Dentro de um tipo, volta para o mesmo tipo.
   await page.getByRole('link', { name: 'Ver todos: Cervejas' }).click()
   await expect(page).toHaveURL(/grupo=cervejas/)
-  await busca.fill('refrigerante')
+  await buscar(page, 'refrigerante')
   await expect(page).not.toHaveURL(/categoria=/)
   await busca.fill('')
   await expect(page.getByRole('heading', { level: 1, name: 'Cervejas' })).toBeVisible()

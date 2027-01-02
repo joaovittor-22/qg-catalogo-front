@@ -100,6 +100,7 @@ test('cenas do vídeo', async ({ page, request, browser }, info) => {
     const busca = page.getByPlaceholder('O que você procura hoje?')
     await tocar(page, busca)
     await busca.pressSequentially('bolo', { delay: 110 })
+    await busca.press('Enter')
     await page.waitForTimeout(900)
     await tocar(page, page.getByRole('button', { name: 'Ver detalhes de Bolo Caseiro de Cenoura' }))
     await page.waitForTimeout(700)

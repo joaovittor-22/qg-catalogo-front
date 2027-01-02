@@ -149,6 +149,13 @@ export async function produto(
   return criado.id
 }
 
+/** A busca da loja só procura na loja inteira depois do Enter. */
+export async function buscar(page: Page, texto: string) {
+  const campo = page.getByPlaceholder('O que você procura hoje?')
+  await campo.fill(texto)
+  await campo.press('Enter')
+}
+
 export async function abrir(page: Page, caminho: string) {
   await page.goto(caminho, { waitUntil: 'domcontentloaded' })
   await page.waitForLoadState('networkidle')

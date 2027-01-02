@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import {
   abrir,
   apertar,
+  buscar,
   entrar,
   lojaPronta,
   PLATAFORMA_EMAIL,
@@ -33,9 +34,7 @@ test('o super admin vê o que as pessoas fizeram na loja, e a situação do serv
   await abrir(loja1, `/${loja.slug}`)
   await apertar(loja1.getByRole('button', { name: 'Ver detalhes de Arroz Agulhinha 5kg' }))
   await apertar(loja1.getByRole('dialog').getByRole('button', { name: /^Adicionar/ }))
-  await loja1.getByPlaceholder('O que você procura hoje?').pressSequentially('xilofone', {
-    delay: 60,
-  })
+  await buscar(loja1, 'xilofone')
   await expect.poll(() => avisos.length, { timeout: 10_000 }).toBe(4)
   expect(avisos.every((aviso) => aviso.startsWith('204'))).toBe(true)
   await visitante.close()
