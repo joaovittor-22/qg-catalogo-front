@@ -176,6 +176,8 @@ test('se os termos mudam enquanto a pessoa preenche, ela precisa ler e aceitar d
   await page.getByTestId('cnpj').fill(cnpj)
   await page.getByTestId('nome-loja').fill(`Legal ${projeto} ${id}`)
   await page.getByTestId('slug').fill(slug)
+  await page.getByTestId('ramo').selectOption('OUTRO')
+  await page.getByTestId('na-busca-nao').check()
   await page.getByTestId('telefone-loja').fill('1133334444')
   await page.getByTestId('cep').fill('01310100')
   await page.waitForLoadState('networkidle')

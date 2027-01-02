@@ -2,7 +2,7 @@
 import {
   BookmarkIcon,
   ChevronLeftIcon,
-  DownloadIcon,
+  ListIcon,
   PlusIcon,
   ShoppingBagIcon,
   Trash2Icon,
@@ -14,7 +14,7 @@ import CartSummary from '~/features/coupons/CartSummary.vue'
 import { bestDiscount, cartGoal, describeGoal } from '~/features/coupons/coupons'
 import ReferenceStoreNotice from '~/features/storefront/components/ReferenceStoreNotice.vue'
 import SaveListDialog from '~/features/saved-lists/components/SaveListDialog.vue'
-import { MAX_SAVED_LISTS } from '~/features/saved-lists/saved-lists'
+import { saveProblem } from '~/features/saved-lists/saved-lists'
 import { useSavedListsStore } from '~/features/saved-lists/stores/saved-lists'
 import ListNotice from '~/features/shopping-list/components/ListNotice.vue'
 import type { ListSummary } from '~/features/shopping-list/shopping-list'
@@ -48,15 +48,10 @@ function openSave() {
   saving.value = true
 }
 function saveList(name: string) {
-  const result = saved.save(name, cart.lines)
-  if (result === 'saved') {
-    savedName.value = name.trim()
-    saving.value = false
-  } else
-    saveError.value =
-      result === 'full'
-        ? `Você já tem ${MAX_SAVED_LISTS} listas. Apague uma ou use o nome de outra para trocá-la.`
-        : 'Não há espaço neste aparelho para salvar a lista.'
+  saveError.value = saveProblem(saved.save(name, cart.lines))
+  if (saveError.value) return
+  savedName.value = name.trim()
+  saving.value = false
 }
 onMounted(() => {
   cart.setTenant(slug)
@@ -86,9 +81,9 @@ useHead({ title: `Seu pedido — ${BRAND}` })
       ><div class="flex flex-wrap justify-center gap-2">
         <NuxtLink :to="`/${slug}`"
           ><UiButton><ShoppingBagIcon :size="18" />Ver cardápio</UiButton></NuxtLink
-        ><NuxtLink v-if="saved.lists.length" :to="`/${slug}/listas`"
+        ><NuxtLink :to="`/${slug}/listas`"
           ><UiButton variant="outline"
-            ><DownloadIcon :size="18" />Importar lista</UiButton
+            ><ListIcon :size="18" aria-hidden="true" />Listas salvas</UiButton
           ></NuxtLink
         >
       </div></EmptyState
@@ -117,7 +112,7 @@ useHead({ title: `Seu pedido — ${BRAND}` })
         ><PlusIcon :size="18" aria-hidden="true" />Adicionar produtos</NuxtLink
       >
       <NuxtLink :to="`/${slug}/listas`" class="cart-action"
-        ><DownloadIcon :size="18" aria-hidden="true" />Importar lista</NuxtLink
+        ><ListIcon :size="18" aria-hidden="true" />Listas salvas</NuxtLink
       >
       <button type="button" class="cart-action" @click="openSave">
         <BookmarkIcon :size="18" aria-hidden="true" />Salvar lista

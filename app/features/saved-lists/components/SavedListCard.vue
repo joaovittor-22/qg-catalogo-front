@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { ChevronDownIcon, ReceiptTextIcon, BookmarkIcon, Trash2Icon } from '@lucide/vue'
+import {
+  ChevronDownIcon,
+  FileDownIcon,
+  ReceiptTextIcon,
+  BookmarkIcon,
+  Trash2Icon,
+} from '@lucide/vue'
 import { lineTotal, productQuantity } from '../../cart/utils/cart'
 import { describeItem } from '../../products/utils/measure'
 import type { CurrentList, SavedList } from '../saved-lists'
@@ -9,9 +15,13 @@ const props = defineProps<{
   list: SavedList
   current?: CurrentList
   busy: boolean
+  /** Com uma lista só, não há o que escolher para exportar. */
+  selectable: boolean
   error?: string
 }>()
-const emit = defineEmits<{ open: []; use: []; remove: [] }>()
+const emit = defineEmits<{ open: []; use: []; remove: []; export: [] }>()
+/** Marcada para exportar junto com outras. */
+const selected = defineModel<boolean>('selected', { default: false })
 const expanded = ref(false)
 const count = computed(() => props.list.lines.length)
 const date = computed(() => new Date(props.list.savedAt).toLocaleDateString('pt-BR'))
@@ -42,6 +52,12 @@ function toggle() {
           {{ count }} {{ count === 1 ? 'produto' : 'produtos' }} · {{ date }}
         </p>
       </div>
+      <UiCheckbox
+        v-if="selectable"
+        v-model="selected"
+        class="flex-none"
+        :aria-label="`Selecionar ${list.name} para exportar`"
+      />
       <ConfirmDialog
         :title="list.source === 'pedido' ? 'Apagar do histórico?' : 'Apagar esta lista?'"
         :description="
@@ -98,6 +114,9 @@ function toggle() {
         <p class="flex justify-between border-t border-[var(--color-border)] py-2 font-bold">
           <span>Total estimado hoje</span><MoneyDisplay :value="current.total" />
         </p>
+        <UiButton size="sm" variant="outline" class="mt-1" @click="$emit('export')"
+          ><FileDownIcon :size="18" aria-hidden="true" />Exportar CSV</UiButton
+        >
       </template>
     </div>
     <p v-if="error" class="mt-2 text-sm text-[var(--color-danger)]" role="alert">{{ error }}</p>
@@ -117,7 +136,7 @@ function toggle() {
           :class="{ 'rotate-180': expanded }"
         />{{ expanded ? 'Esconder' : 'Ver produtos' }}
       </button>
-      <UiButton size="sm" :disabled="busy" @click="$emit('use')">Importar para o carrinho</UiButton>
+      <UiButton size="sm" :disabled="busy" @click="$emit('use')">Mandar para o carrinho</UiButton>
     </div>
   </article>
 </template>

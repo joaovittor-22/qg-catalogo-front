@@ -104,6 +104,10 @@ const variedade = [
   'Refrigerante Guaraná 2L',
   'Sabonete em Barra 90g',
   'Creme Dental 90g',
+  'Farinha de Trigo 1kg',
+  'Biscoito Cream Cracker 350g',
+  'Detergente Neutro 500ml',
+  'Papel Higiênico 12 Rolos',
 ]
 
 test('o botão no alto da loja abre a lista, e o i ao lado explica o que ela faz', async ({

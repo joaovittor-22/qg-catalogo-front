@@ -45,6 +45,9 @@ const RULES: Record<Exclude<SaleUnit, 'UNIDADE'>, UnitRule> = {
 }
 const LARGER = { g: [1000, 'kg'], ml: [1000, 'L'], cm: [100, 'm'] } as const
 
+/** Até aqui, um número sem unidade é lido em quilos, litros ou metros. */
+const MAX_GUESSED_LARGER = 20
+
 export const MAX_STEP = 50_000
 export const SALE_UNIT_OPTIONS: Array<{ label: string; value: SaleUnit }> = [
   { label: 'Unidade', value: 'UNIDADE' },
@@ -93,6 +96,45 @@ export function formatAmount(quantity: number, measure?: Measure): string {
   return amount < size
     ? `${amount} ${sold.base}`
     : `${(amount / size).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} ${name}`
+}
+
+export type AmountUnit = 'kg' | 'g' | 'L' | 'ml' | 'm' | 'cm'
+
+/** A quantidade como numa planilha: 3 toques de 500 g são 1,5 kg; sem medida, 3. */
+export function amountIn(
+  quantity: number,
+  measure?: Measure,
+): { amount: number; unit?: AmountUnit } {
+  const sold = rule(measure)
+  if (!sold) return { amount: quantity }
+  const [size, unit] = LARGER[sold.base]
+  return { amount: (quantity * (measure?.step ?? 0)) / size, unit }
+}
+
+/**
+ * O contrário de `amountIn`: quantos toques dão a quantidade escrita. `exact` é falso quando foi
+ * preciso arredondar ou supor a unidade.
+ */
+export function fromAmount(
+  amount: number,
+  unit: AmountUnit | undefined,
+  measure: Measure,
+): { quantity: number; exact: boolean } {
+  const sold = rule(measure)
+  const step = measure.step ?? 0
+  // "2 kg" de um pacote de 5 kg não diz quantos pacotes são.
+  if (!sold)
+    return {
+      quantity: unit ? 1 : Math.max(1, Math.ceil(amount)),
+      exact: !unit && Number.isInteger(amount),
+    }
+  const [size, larger] = LARGER[sold.base]
+  const known = unit === larger || unit === sold.base
+  // Sem unidade, "2" de banana são 2 kg, e "300" de presunto, 300 g.
+  const inLarger = known ? unit === larger : amount <= MAX_GUESSED_LARGER
+  const taps = (amount * (inLarger ? size : 1)) / step
+  const quantity = Math.max(1, Math.round(taps))
+  return { quantity, exact: known && Math.abs(taps - quantity) < 0.001 }
 }
 
 /** "2× Arroz 5kg" ou "1,5 kg de Banana Prata". */

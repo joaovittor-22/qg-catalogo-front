@@ -47,6 +47,8 @@ usePageSeo(() => {
     description,
     path,
     image: store.value?.logoUrl,
+    // Na loja que vende, quem busca o nome dela deve cair no cardápio, e não aqui.
+    hidden: store.value?.tipo !== 'PUBLICA',
     data: [
       {
         '@type': 'WebApplication',

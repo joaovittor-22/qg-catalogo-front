@@ -16,6 +16,7 @@ import SuggestedSections from '~/features/sections/components/SuggestedSections.
 import { sectionsProblem, toRequest } from '~/features/sections/sections'
 import { RESERVED_SLUGS, SLUG_PATTERN, slugify } from '~/features/signup/utils'
 import { savedOrigin, useOriginVisit } from '~/features/origin/origin'
+import { BUSINESS_TYPES } from '~/features/company/business-type'
 import { BRAZIL_TIMEZONES, timezoneForUf } from '~/features/company/timezones'
 import type { components } from '../../shared/api/generated/schema'
 
@@ -81,6 +82,8 @@ const [razaoSocial, razaoSocialAttrs] = defineField('razaoSocial', lazy)
 const [nomeLoja, nomeLojaAttrs] = defineField('nomeLoja', lazy)
 const [slug, slugAttrs] = defineField('slug', lazy)
 const [telefoneLoja, telefoneLojaAttrs] = defineField('telefoneLoja', lazy)
+const [ramo, ramoAttrs] = defineField('ramo', lazy)
+const [naBusca] = defineField('naBusca')
 const [cep, cepAttrs] = defineField('cep', lazy)
 const [rua, ruaAttrs] = defineField('rua', lazy)
 const [numero, numeroAttrs] = defineField('numero', lazy)
@@ -328,6 +331,20 @@ const errorClass = 'mt-1 block text-xs font-normal text-[var(--color-danger)]'
           /><span v-if="errors.nomeLoja" :class="errorClass">{{ errors.nomeLoja }}</span></label
         >
         <label class="block text-sm font-semibold"
+          >Tipo de comércio
+          <select
+            v-model="ramo"
+            v-bind="ramoAttrs"
+            class="mt-1 block min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 font-normal"
+            data-testid="ramo"
+          >
+            <option value="" disabled>Escolha</option>
+            <option v-for="type in BUSINESS_TYPES" :key="type.value" :value="type.value">
+              {{ type.label }}
+            </option></select
+          ><span v-if="errors.ramo" :class="errorClass">{{ errors.ramo }}</span></label
+        >
+        <label class="block text-sm font-semibold"
           >Razão social <span class="font-normal text-[var(--color-muted)]">(opcional)</span
           ><UiInput
             v-model="razaoSocial"
@@ -493,6 +510,39 @@ const errorClass = 'mt-1 block text-xs font-normal text-[var(--color-danger)]'
             >Vale para o horário de funcionamento. Dá para trocar depois em Empresa.</span
           ><span v-if="errors.fuso" :class="errorClass">{{ errors.fuso }}</span></label
         >
+      </UiCard>
+
+      <UiCard>
+        <fieldset :aria-describedby="errors.naBusca ? 'na-busca-erro' : undefined">
+          <legend class="font-[var(--font-display)] text-xl font-bold">
+            Mostrar a sua loja no Google?
+          </legend>
+          <p class="mt-1 text-sm text-[var(--color-muted)]">
+            Ajuda quem busca o nome da loja a encontrar a sua página. Vão para o Google o nome, o
+            tipo de comércio, a descrição, o endereço, o telefone, os horários, o Instagram e a
+            logo, conforme você preencher. A loja também entra na lista da página inicial do
+            {{ BRAND }}. Dá para mudar depois em Empresa.
+          </p>
+          <div class="mt-3 grid gap-2 sm:grid-cols-2">
+            <label
+              v-for="option in [
+                { value: 'sim', label: 'Sim, pode mostrar' },
+                { value: 'nao', label: 'Não, só para quem tem o link' },
+              ]"
+              :key="option.value"
+              class="flex min-h-11 items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 text-sm font-semibold has-checked:border-[var(--color-primary)] has-checked:bg-[var(--color-secondary)]"
+              ><input
+                v-model="naBusca"
+                type="radio"
+                name="na-busca"
+                :value="option.value"
+                class="size-5 flex-none accent-[var(--color-primary)]"
+                :data-testid="`na-busca-${option.value}`"
+              />{{ option.label }}</label
+            >
+          </div>
+          <p v-if="errors.naBusca" id="na-busca-erro" :class="errorClass">{{ errors.naBusca }}</p>
+        </fieldset>
       </UiCard>
 
       <UiCard class="space-y-4">

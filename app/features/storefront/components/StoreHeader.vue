@@ -12,6 +12,8 @@ const props = defineProps<{
   hideStatus?: boolean
   /** Média e total; ausente enquanto ninguém avaliou. */
   rating?: { media: number; total: number }
+  /** O que a loja é e onde fica: "Açougue em Goiânia/GO (Vila Nova)". */
+  about?: string
   /** Na página inicial da loja, o nome dela é o título da página. */
   mainTitle?: boolean
 }>()
@@ -44,6 +46,13 @@ const photo = usePhoto()
           </component>
           <div v-if="$slots.menu" class="-my-2 -mr-2 flex-none"><slot name="menu" /></div>
         </div>
+        <p
+          v-if="about"
+          class="mt-0.5 break-words text-sm text-[var(--color-muted)]"
+          data-testid="tipo-e-cidade"
+        >
+          {{ about }}
+        </p>
         <div v-if="!hideStatus" class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span class="status-chip" :data-open="open || undefined">
             <span class="status-dot" aria-hidden="true" />{{

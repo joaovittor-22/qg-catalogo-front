@@ -1,4 +1,5 @@
 import type { components } from '../../../shared/api/generated/schema'
+import type { BusinessType } from '../company/business-type'
 
 export type Product = components['schemas']['ProdutoResponse']
 /** Abaixo do produto aberto: o texto da loja e o que costuma ir junto. */
@@ -60,6 +61,10 @@ export interface CatalogPayload {
   store: {
     empresa: StoreProfile
     tipo?: StoreType
+    /** O tipo de comércio; ausente enquanto o lojista não escolheu. */
+    ramo?: BusinessType
+    /** O lojista autorizou a página da loja a aparecer no Google. */
+    naBusca?: boolean
     abertaAgora: boolean
     proximaAbertura?: string
     cupons?: StoreCoupon[]

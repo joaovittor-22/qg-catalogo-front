@@ -212,9 +212,9 @@ export const SEGMENTS: Segment[] = [
       },
       {
         title: 'A mesma compra, todo mês',
-        text: 'O cliente salva a lista e importa de novo quando a ração acabar, com os preços de hoje.',
+        text: 'O cliente salva a lista e manda de novo para o carrinho quando a ração acabar, com os preços de hoje.',
         image: 'petshop-lista',
-        alt: 'Lista salva com ração e petisco, pronta para importar',
+        alt: 'Lista salva com ração e petisco, pronta para mandar ao carrinho',
       },
       {
         title: 'Quem comprou é quem avalia',
@@ -241,7 +241,7 @@ export const SEGMENTS: Segment[] = [
       },
       {
         title: 'A lista da escola, guardada',
-        text: 'Cadernos, lápis e canetas ficam numa lista com nome. Faltou algo no meio do ano? É só importar de novo.',
+        text: 'Cadernos, lápis e canetas ficam numa lista com nome. Faltou algo no meio do ano? É só mandar para o carrinho de novo.',
         image: 'papelaria-lista',
         alt: 'Lista “Material do 3º ano” com cadernos, lápis e canetas',
       },

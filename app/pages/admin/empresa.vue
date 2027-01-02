@@ -13,6 +13,7 @@ import { useForm } from 'vee-validate'
 import type { components } from '../../../shared/api/generated/schema'
 import { companySchema, type CompanyForm } from '~/features/company/schemas/company'
 import { DEFAULT_TIMEZONE, timezoneOptions } from '~/features/company/timezones'
+import SearchVisibility from '~/features/company/components/SearchVisibility.vue'
 import NotificationSettings from '~/features/notifications/components/NotificationSettings.vue'
 
 type Company = components['schemas']['EmpresaResponse']
@@ -441,6 +442,7 @@ function fieldMask(key: string) {
         </UiCard>
       </div>
     </form>
+    <SearchVisibility class="mt-4" />
     <NotificationSettings class="mt-4" />
   </div>
 </template>

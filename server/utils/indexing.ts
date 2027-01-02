@@ -57,14 +57,21 @@ export function robotsTxt(origin: string): string {
   ].join('\n')
 }
 
-export function sitemapXml(origin: string, storeSlugs: string[]): string {
+/** Loja no mapa do site. A lista inteligente só entra na pública: a que vende concentra a busca no cardápio. */
+export interface SitemapStore {
+  slug?: string
+  tipo?: 'PUBLICA' | 'PRIVADA'
+}
+
+export function sitemapXml(origin: string, stores: SitemapStore[]): string {
   const paths = [
     '/',
     '/cadastro',
     ...SEGMENT_PATHS,
-    ...storeSlugs.flatMap((slug) => {
+    ...stores.flatMap(({ slug, tipo }) => {
+      if (!slug) return []
       const store = `/${encodeURIComponent(slug)}`
-      return [store, `${store}/lista`]
+      return tipo === 'PRIVADA' ? [store] : [store, `${store}/lista`]
     }),
   ]
   return [

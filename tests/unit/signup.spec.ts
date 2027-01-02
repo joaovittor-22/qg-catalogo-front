@@ -16,6 +16,8 @@ function valid(): SignupForm {
     nomeLoja: 'Padaria São João',
     slug: 'padaria-sao-joao',
     telefoneLoja: '+55 (11) 3333-4444',
+    ramo: 'PADARIA',
+    naBusca: 'sim',
     cep: '01310-100',
     rua: 'Avenida Paulista',
     numero: '1000',
@@ -167,6 +169,21 @@ describe('cupom de indicação no cadastro', () => {
   })
   it('vai sem os espaços das pontas', () => {
     expect(toSignupRequest({ ...valid(), cupom: ' ABCD2345 ' }, legal).cupom).toBe('ABCD2345')
+  })
+})
+
+describe('tipo de comércio e autorização do Google no cadastro', () => {
+  const legal = { termosVersao: 3, privacidadeVersao: 2 }
+  it('as duas respostas são obrigatórias e nenhuma vem marcada', () => {
+    expect(emptySignupForm()).toMatchObject({ ramo: '', naBusca: '' })
+    expect(problems({ ...valid(), ramo: '', naBusca: '' })).toEqual({
+      ramo: 'Escolha o tipo de comércio.',
+      naBusca: 'Escolha sim ou não.',
+    })
+  })
+  it('vão para a API como ela espera', () => {
+    expect(toSignupRequest(valid(), legal)).toMatchObject({ ramo: 'PADARIA', naBusca: true })
+    expect(toSignupRequest({ ...valid(), naBusca: 'nao' }, legal).naBusca).toBe(false)
   })
 })
 

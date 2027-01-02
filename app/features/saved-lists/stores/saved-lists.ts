@@ -6,8 +6,11 @@ import {
   orderAsList,
   parseSavedLists,
   savedListsKey,
+  withLists,
   withSavedList,
+  type SavedLine,
   type SavedList,
+  type SaveResult,
 } from '../saved-lists'
 
 /**
@@ -48,10 +51,15 @@ export const useSavedListsStore = defineStore('saved-lists', () => {
     return true
   }
 
-  function save(name: string, lines: CartLine[]): 'saved' | 'full' | 'failed' {
-    const next = withSavedList(named.value, name, lines, new Date())
+  function keep(next: SavedList[] | undefined): SaveResult {
     if (!next) return 'full'
     return store(next) ? 'saved' : 'failed'
+  }
+  function save(name: string, lines: CartLine[]): SaveResult {
+    return keep(withSavedList(named.value, name, lines, new Date()))
+  }
+  function saveAll(lists: Array<{ name: string; lines: SavedLine[] }>): SaveResult {
+    return keep(withLists(named.value, lists, new Date()))
   }
 
   /** `slug` como está no endereço: o caminho do cookie diferencia maiúsculas. */
@@ -67,7 +75,7 @@ export const useSavedListsStore = defineStore('saved-lists', () => {
     orders.value = orders.value.filter((item) => item.id !== list.id)
   }
 
-  return { named, lists, hydrated, known, setTenant, save, remove }
+  return { named, lists, hydrated, known, setTenant, save, saveAll, remove }
 })
 
 function ordersUrl(slug: string): string {

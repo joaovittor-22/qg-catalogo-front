@@ -34,6 +34,30 @@ export const MAX_LIST_NAME = 40
 export const MAX_LIST_LINES = 200
 const MAX_KNOWN_PRODUCTS = 300
 
+export type SaveResult = 'saved' | 'full' | 'failed'
+
+/** Várias listas de uma vez, todas ou nenhuma. As primeiras ficam em cima. */
+export function withLists(
+  lists: SavedList[],
+  added: Array<{ name: string; lines: SavedLine[] }>,
+  now: Date,
+): SavedList[] | undefined {
+  return added.reduceRight<SavedList[] | undefined>(
+    (all, { name, lines }, index) =>
+      // Um instante para cada: o código da lista nasce dele.
+      all && withLines(all, name, lines, new Date(now.getTime() + index)),
+    lists,
+  )
+}
+
+/** O que dizer quando a lista não foi salva. */
+export function saveProblem(result: SaveResult): string | undefined {
+  if (result === 'saved') return undefined
+  return result === 'full'
+    ? `Cabem até ${MAX_SAVED_LISTS} listas neste aparelho. Apague uma ou use o nome de outra para trocá-la.`
+    : 'Não há espaço neste aparelho para salvar a lista.'
+}
+
 export function savedListsKey(storeSlug: string): string {
   return `listas:${storeSlug.trim().toLowerCase()}`
 }
@@ -88,6 +112,16 @@ export function withSavedList(
   lines: CartLine[],
   now: Date,
 ): SavedList[] | undefined {
+  return withLines(lists, name, lines.map(toLine), now)
+}
+
+/** O mesmo, com os produtos que vieram de uma planilha. */
+export function withLines(
+  lists: SavedList[],
+  name: string,
+  lines: SavedLine[],
+  now: Date,
+): SavedList[] | undefined {
   const same = findByName(lists, name)
   const others = lists.filter((list) => list !== same)
   if (others.length >= MAX_SAVED_LISTS) return undefined
@@ -97,7 +131,7 @@ export function withSavedList(
       name: name.trim().slice(0, MAX_LIST_NAME),
       savedAt: now.toISOString(),
       source: 'manual',
-      lines: lines.slice(0, MAX_LIST_LINES).map(toLine),
+      lines: lines.slice(0, MAX_LIST_LINES),
     },
     ...others,
   ]

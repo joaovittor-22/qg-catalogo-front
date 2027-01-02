@@ -5,6 +5,8 @@ interface PageSeo {
   path: string
   /** Imagem de quando o link é compartilhado; sem ela, a da plataforma. */
   image?: string
+  /** Fora dos buscadores: o dono da página não autorizou. */
+  hidden?: boolean
   /** Dados estruturados (schema.org). */
   data?: object[]
 }
@@ -32,13 +34,14 @@ export function usePageSeo(page: () => PageSeo) {
   useSeoMeta({
     title: () => page().title,
     description: () => page().description,
+    robots: () => (page().hidden ? 'noindex' : undefined),
     ogType: 'website',
     ogSiteName: BRAND,
     ogLocale: 'pt_BR',
     ogTitle: () => page().title,
     ogDescription: () => page().description,
     ogUrl: url,
-    ogImage: () => ownImage() ?? `${site}/compartilhar.jpg`,
+    ogImage: () => ownImage() ?? `${site}/compartilhar.jpg?v=2`,
     twitterCard: () => (ownImage() ? 'summary' : 'summary_large_image'),
   })
   useHead({

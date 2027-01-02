@@ -52,6 +52,8 @@ async function enviar(page: Page) {
 async function preencher(page: Page, d: Record<string, string>) {
   await page.getByTestId('cnpj').fill(d.cnpj)
   await page.getByTestId('nome-nome-loja'.replace('nome-nome-', 'nome-')).fill(d.nomeLoja)
+  await page.getByTestId('ramo').selectOption('PADARIA')
+  await page.getByTestId('na-busca-sim').check()
   await page.getByTestId('telefone-loja').fill('1133334444')
   // O CEP busca o endereco sozinho; espera terminar para o que foi digitado valer.
   await page.getByTestId('cep').fill('01310100')
@@ -95,6 +97,8 @@ test('o login leva ao cadastro e o formulário vazio aponta o que falta, sem cha
   for (const texto of [
     'CNPJ inválido',
     'Informe o nome da loja.',
+    'Escolha o tipo de comércio.',
+    'Escolha sim ou não.',
     'Informe um telefone com DDD.',
     'Informe o CEP com 8 dígitos.',
     'Informe nome e sobrenome.'.replace('nome e sobrenome', 'o nome completo'),
@@ -184,6 +188,10 @@ test('cadastra a loja, abre o painel e deixa o rastro com IP e aparelho', async 
   const sessaoLoja = await tokenDe(request, email)
   const empresa = await api<{ fuso: string }>(request, '/api/admin/empresa', sessaoLoja)
   expect(empresa.fuso).toBe('America/Rio_Branco')
+  expect(await api(request, '/api/admin/empresa/busca', sessaoLoja)).toMatchObject({
+    ramo: 'PADARIA',
+    naBusca: true,
+  })
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
 
   // O rastro: quem, de onde e com que aparelho.

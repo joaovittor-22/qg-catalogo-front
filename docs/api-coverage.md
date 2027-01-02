@@ -18,34 +18,35 @@ Auditoria do OpenAPI realizada em 07/10/2026. As 51 operações publicadas possu
 
 ## Administração da loja (31/31)
 
-| Operações                                                         | Interface                      |
-| ----------------------------------------------------------------- | ------------------------------ |
-| `GET, POST /api/admin/produtos`                                   | lista e cadastro de produtos   |
-| `GET, PUT /api/admin/produtos/{id}`                               | detalhe e edição de produto    |
-| `PATCH /api/admin/produtos/ativacao`                              | ações em lote de produtos      |
-| `POST /api/admin/produtos/previa-remocao`                         | confirmação de remoção         |
-| `POST /api/admin/produtos/remocao`                                | remoção de produtos            |
-| `GET, POST /api/admin/categorias`                                 | lista e cadastro de categorias |
-| `PUT /api/admin/categorias/{id}`                                  | edição de categoria            |
-| `PATCH /api/admin/categorias/ativacao`                            | ações em lote de categorias    |
-| `POST /api/admin/categorias/previa-remocao`                       | confirmação de remoção         |
-| `POST /api/admin/categorias/remocao`                              | remoção de categorias          |
-| `GET /api/admin/importar/produtos`                                | seleção de produtos globais    |
-| `POST /api/admin/importar/produtos`                               | importação de produtos         |
-| `GET /api/admin/importar/categorias`                              | seleção de categorias globais  |
-| `POST /api/admin/importar/categorias`                             | importação de categorias       |
-| `GET /api/admin/pedidos`                                          | quadro de pedidos              |
-| `GET /api/admin/pedidos/contagem`                                 | contadores do quadro           |
-| `GET /api/admin/pedidos/{id}`                                     | detalhe do pedido              |
-| `PATCH /api/admin/pedidos/{id}/status`                            | mudança de etapa               |
-| `POST /api/admin/pedidos/{id}/cancelamento`                       | cancelamento                   |
-| `GET /api/admin/pedidos/{id}/conferencia`                         | conferência do pedido          |
-| `POST /api/admin/pedidos/{id}/conferencia`                        | confirmação de itens           |
-| `POST /api/admin/pedidos/{id}/itens/{itemId}/substituto-em-falta` | substituição em falta          |
-| `GET, PUT /api/admin/empresa`                                     | dados da empresa               |
-| `PATCH /api/admin/empresa/status`                                 | abrir/pausar loja              |
-| `GET, POST /api/admin/empresa/faixas-entrega`                     | lista e criação de faixas      |
-| `DELETE /api/admin/empresa/faixas-entrega/{id}`                   | remoção de faixa               |
+| Operações                                                         | Interface                         |
+| ----------------------------------------------------------------- | --------------------------------- |
+| `GET, POST /api/admin/produtos`                                   | lista e cadastro de produtos      |
+| `GET, PUT /api/admin/produtos/{id}`                               | detalhe e edição de produto       |
+| `PATCH /api/admin/produtos/ativacao`                              | ações em lote de produtos         |
+| `POST /api/admin/produtos/previa-remocao`                         | confirmação de remoção            |
+| `POST /api/admin/produtos/remocao`                                | remoção de produtos               |
+| `GET, POST /api/admin/categorias`                                 | lista e cadastro de categorias    |
+| `PUT /api/admin/categorias/{id}`                                  | edição de categoria               |
+| `PATCH /api/admin/categorias/ativacao`                            | ações em lote de categorias       |
+| `POST /api/admin/categorias/previa-remocao`                       | confirmação de remoção            |
+| `POST /api/admin/categorias/remocao`                              | remoção de categorias             |
+| `GET /api/admin/importar/produtos`                                | seleção de produtos globais       |
+| `POST /api/admin/importar/produtos`                               | importação de produtos            |
+| `GET /api/admin/importar/categorias`                              | seleção de categorias globais     |
+| `POST /api/admin/importar/categorias`                             | importação de categorias          |
+| `GET /api/admin/pedidos`                                          | quadro de pedidos                 |
+| `GET /api/admin/pedidos/contagem`                                 | contadores do quadro              |
+| `GET /api/admin/pedidos/{id}`                                     | detalhe do pedido                 |
+| `PATCH /api/admin/pedidos/{id}/status`                            | mudança de etapa                  |
+| `POST /api/admin/pedidos/{id}/cancelamento`                       | cancelamento                      |
+| `GET /api/admin/pedidos/{id}/conferencia`                         | conferência do pedido             |
+| `POST /api/admin/pedidos/{id}/conferencia`                        | confirmação de itens              |
+| `POST /api/admin/pedidos/{id}/itens/{itemId}/substituto-em-falta` | substituição em falta             |
+| `GET, PUT /api/admin/empresa`                                     | dados da empresa                  |
+| `PATCH /api/admin/empresa/status`                                 | abrir/pausar loja                 |
+| `GET, PUT /api/admin/empresa/busca`                               | tipo de comércio e loja no Google |
+| `GET, POST /api/admin/empresa/faixas-entrega`                     | lista e criação de faixas         |
+| `DELETE /api/admin/empresa/faixas-entrega/{id}`                   | remoção de faixa                  |
 
 ## Loja pública e autenticação (11/11)
 
@@ -83,4 +84,5 @@ Operações acrescentadas depois da auditoria acima. As rotas de `/api/entregado
 | `PUT /api/public/{slug}/pedidos/{numero}`                | checkout, ao editar um pedido pendente       |
 | `GET /api/public/{slug}/pedidos/{numero}/acompanhamento` | `/{loja}/pedido/{numero}`                    |
 | `GET /api/public/{slug}/pedidos/{numero}/rastreio`       | `/{loja}/pedido/{numero}/rastreio`           |
+| `POST /api/public/{slug}/produtos/achar`                 | importar planilha em `/{loja}/listas`        |
 | `POST /api/admin/pedidos/{id}/liberar-entrega`           | sem tela ainda                               |

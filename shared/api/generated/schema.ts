@@ -236,6 +236,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/empresa/busca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tipo de comércio e presença no Google */
+        get: operations["buscar_3"];
+        /**
+         * Muda o tipo de comércio e a presença no Google
+         * @description Só o admin da loja muda. Com `naBusca` verdadeiro, a página da loja entra no
+         *     mapa do site e conta ao Google o nome, o tipo de comércio, o endereço, o
+         *     telefone e os horários. Falso, ela pede para ficar fora do Google.
+         */
+        put: operations["salvar_4"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/cupons/{id}": {
         parameters: {
             query?: never;
@@ -275,7 +298,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["buscar_3"];
+        get: operations["buscar_4"];
         put: operations["atualizar_4"];
         post?: never;
         delete: operations["remover_2"];
@@ -456,6 +479,28 @@ export interface paths {
          *     ```
          */
         post: operations["sessao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/{slug}/produtos/achar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acha na loja os produtos de uma planilha
+         * @description Recebe ate 200 linhas com `codigo`, `nome` ou os dois, e devolve um resultado para cada, na
+         *     mesma ordem. Nada e gravado. O codigo so vale se o nome for o mesmo, porque a planilha
+         *     pode ser de outra loja. Com `certo` falso, `produto` e so o mais parecido pelo nome.
+         */
+        post: operations["acharProdutos"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2319,7 +2364,7 @@ export interface paths {
         };
         /**
          * Lojas públicas no ar
-         * @description Só endereço e nome. Lojas privadas e desativadas não aparecem.
+         * @description Endereço, nome e tipo. A loja que vende só aparece se autorizou; a desativada, nunca.
          */
         get: operations["listar_12"];
         put?: never;
@@ -2558,7 +2603,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["buscar_4"];
+        get: operations["buscar_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3425,6 +3470,18 @@ export interface components {
              */
             fechaAs?: string;
         };
+        BuscaDaLojaRequest: {
+            /** @enum {string} */
+            ramo?: "MERCADINHO" | "PADARIA" | "ACOUGUE" | "HORTIFRUTI" | "BEBIDAS" | "ATACADO" | "PET_SHOP" | "PAPELARIA" | "OUTRO";
+            naBusca: boolean;
+        };
+        BuscaDaLojaResponse: {
+            /** @enum {string} */
+            ramo?: "MERCADINHO" | "PADARIA" | "ACOUGUE" | "HORTIFRUTI" | "BEBIDAS" | "ATACADO" | "PET_SHOP" | "PAPELARIA" | "OUTRO";
+            naBusca?: boolean;
+            /** @enum {string} */
+            tipo?: "PUBLICA" | "PRIVADA";
+        };
         CupomRequest: {
             /** @enum {string} */
             tipo: "VALOR" | "PERCENTUAL";
@@ -3673,6 +3730,18 @@ export interface components {
             /** Format: int64 */
             expiraEmMs?: number;
             sessaoId?: string;
+        };
+        AcharProdutosRequest: {
+            itens: components["schemas"]["ItemDaPlanilha"][];
+        };
+        ItemDaPlanilha: {
+            /** Format: int64 */
+            codigo?: number;
+            nome?: string;
+        };
+        ProdutoAchadoResponse: {
+            produto?: components["schemas"]["ProdutoResponse"];
+            certo?: boolean;
         };
         ConcluirConferenciaRequest: {
             itens: components["schemas"]["ItemConferidoRequest"][];
@@ -3941,6 +4010,9 @@ export interface components {
             secoes?: components["schemas"]["SecaoRequest"][];
             cupom?: string;
             origem?: components["schemas"]["OrigemRequest"];
+            /** @enum {string} */
+            ramo?: "MERCADINHO" | "PADARIA" | "ACOUGUE" | "HORTIFRUTI" | "BEBIDAS" | "ATACADO" | "PET_SHOP" | "PAPELARIA" | "OUTRO";
+            naBusca?: boolean;
         };
         LoginAtendenteRequest: {
             empresa: string;
@@ -4485,6 +4557,10 @@ export interface components {
         LojaPublicaResponse: {
             slug?: string;
             nome?: string;
+            /** @enum {string} */
+            tipo?: "PUBLICA" | "PRIVADA";
+            /** @enum {string} */
+            ramo?: "MERCADINHO" | "PADARIA" | "ACOUGUE" | "HORTIFRUTI" | "BEBIDAS" | "ATACADO" | "PET_SHOP" | "PAPELARIA" | "OUTRO";
         };
         HistoricoItem: {
             /** Format: int64 */
@@ -5205,6 +5281,50 @@ export interface operations {
             };
         };
     };
+    buscar_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BuscaDaLojaResponse"];
+                };
+            };
+        };
+    };
+    salvar_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuscaDaLojaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BuscaDaLojaResponse"];
+                };
+            };
+        };
+    };
     atualizar_3: {
         parameters: {
             query?: never;
@@ -5299,7 +5419,7 @@ export interface operations {
             };
         };
     };
-    buscar_3: {
+    buscar_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -5615,6 +5735,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SessaoResponse"];
+                };
+            };
+        };
+    };
+    acharProdutos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcharProdutosRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProdutoAchadoResponse"][];
                 };
             };
         };
@@ -8138,7 +8284,7 @@ export interface operations {
             query?: {
                 tenantId?: number;
                 usuarioId?: number;
-                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "SEGUNDO_FATOR_CONFIRMADO" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO" | "LOJA_DESATIVADA" | "LOJA_ATIVADA" | "LOJA_TIPO_ALTERADO" | "RENOVACAO_CONFIGURADA" | "RENOVACAO_GERADA" | "INDICACAO_APLICADA";
+                acao?: "CADASTRO_LOJISTA" | "LOJA_CRIADA" | "LOGIN_SUCESSO" | "LOGIN_FALHA" | "SEGUNDO_FATOR_CONFIRMADO" | "ASSINATURA_CONTRATADA" | "CONTRATACAO_CANCELADA" | "ASSINATURA_ATIVADA" | "PLANO_CRIADO" | "PLANO_ALTERADO" | "DOCUMENTO_LEGAL_PUBLICADO" | "CONTA_ENTREGADOR_EXCLUIDA" | "TERMOS_ENTREGADOR_ACEITOS" | "SENHA_REDEFINICAO_SOLICITADA" | "SENHA_REDEFINIDA" | "ATENDENTE_CRIADO" | "ATENDENTE_ALTERADO" | "ATENDENTE_EXCLUIDO" | "LOJA_DESATIVADA" | "LOJA_ATIVADA" | "LOJA_TIPO_ALTERADO" | "LOJA_BUSCA_ALTERADA" | "RENOVACAO_CONFIGURADA" | "RENOVACAO_GERADA" | "INDICACAO_APLICADA";
                 pagina?: number;
                 tamanho?: number;
             };
@@ -8561,7 +8707,7 @@ export interface operations {
             };
         };
     };
-    buscar_4: {
+    buscar_5: {
         parameters: {
             query?: never;
             header?: never;

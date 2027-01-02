@@ -20,7 +20,7 @@ import ListShortcut from '~/features/shopping-list/components/ListShortcut.vue'
 import PriceHintPopover from '~/features/storefront/components/PriceHintPopover.vue'
 import StorefrontSkeleton from '~/features/storefront/components/StorefrontSkeleton.vue'
 import StoreHeader from '~/features/storefront/components/StoreHeader.vue'
-import { storeData, storeSeo } from '~/features/storefront/seo'
+import { isListed, storeData, storeSeo, whatAndWhere } from '~/features/storefront/seo'
 import StoreMenu from '~/features/store-menu/components/StoreMenu.vue'
 import { reportUsage } from '~/features/usage/usage'
 import { formatNextOpening } from '~/utils/date'
@@ -197,12 +197,13 @@ usePageSeo(() => {
   const path = `/${slug.value}`
   const store = data.value?.store
   if (!store) return { title: `Loja não encontrada — ${BRAND}`, description: '', path }
-  const seo = storeSeo(store.empresa, store.tipo, startView.value ? undefined : listTitle.value)
+  const seo = storeSeo(store, startView.value ? undefined : listTitle.value)
   return {
     ...seo,
     path,
     image: store.empresa.logoUrl,
-    data: [storeData(store.empresa, store.tipo, siteUrl + path, seo.description)],
+    hidden: !isListed(store),
+    data: [storeData(store, siteUrl + path, seo.description)],
   }
 })
 
@@ -320,6 +321,7 @@ function addToCart(draft: CartDraft) {
       :hide-status="publicStore"
       :rating="data.store.avaliacoes"
       :main-title="startView"
+      :about="whatAndWhere(data.store)"
       @ratings="storeMenu?.openRatings()"
     >
       <template #menu>

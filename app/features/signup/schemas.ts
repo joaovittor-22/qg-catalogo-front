@@ -2,6 +2,7 @@ import { z } from '~/utils/zod'
 import type { components } from '../../../shared/api/generated/schema'
 import { PASSWORD_MESSAGE, isStrongPassword } from '~/utils/password'
 import { onlyDigits } from '~/utils/phone'
+import { isBusinessType } from '../company/business-type'
 import { DEFAULT_TIMEZONE } from '../company/timezones'
 import { isValidCnpj, isValidCpf } from '../billing/utils/documents'
 import {
@@ -33,6 +34,9 @@ export const signupSchema = z
       )
       .refine((v) => !RESERVED_SLUGS.includes(v), 'Este endereço é reservado. Escolha outro.'),
     telefoneLoja: z.string().refine(isValidBrPhone, 'Informe um telefone com DDD.'),
+    ramo: z.string().refine((v): boolean => isBusinessType(v), 'Escolha o tipo de comércio.'),
+    // Escolha explícita, sem resposta marcada de antemão: o endereço da loja vai para o Google.
+    naBusca: z.string().refine((v): boolean => v === 'sim' || v === 'nao', 'Escolha sim ou não.'),
     // O endereço da loja
     cep: z.string().refine(isValidCep, 'Informe o CEP com 8 dígitos.'),
     rua: required('Informe a rua.', 200),
@@ -76,6 +80,8 @@ export function emptySignupForm(): SignupForm {
     nomeLoja: '',
     slug: '',
     telefoneLoja: '',
+    ramo: '',
+    naBusca: '',
     cep: '',
     rua: '',
     numero: '',
@@ -108,6 +114,8 @@ export function toSignupRequest(
     cnpj: onlyDigits(form.cnpj),
     slug: form.slug.trim(),
     telefoneLoja: nationalPhone(form.telefoneLoja),
+    ramo: isBusinessType(form.ramo) ? form.ramo : undefined,
+    naBusca: form.naBusca === 'sim',
     cep: onlyDigits(form.cep),
     rua: form.rua.trim(),
     numero: form.numero.trim(),

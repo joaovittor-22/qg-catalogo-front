@@ -118,6 +118,8 @@ test('cupom: a loja nova ganha um mês grátis e quem indicou guarda o desconto'
   await p.getByTestId('cnpj').fill(cnpjValido(Date.now() + projeto.length))
   await p.getByTestId('nome-loja').fill('Mercadinho Indicado')
   await p.getByTestId('slug').fill(nova)
+  await p.getByTestId('ramo').selectOption('MERCADINHO')
+  await p.getByTestId('na-busca-nao').check()
   await p.getByTestId('telefone-loja').fill('1133334444')
   await p.getByTestId('cep').fill('01310100')
   await p.waitForLoadState('networkidle')

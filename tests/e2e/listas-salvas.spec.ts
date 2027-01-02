@@ -23,7 +23,7 @@ test('salva, importa somando ou substituindo, e o pedido sem login entra no hist
   const listas = page.getByTestId('lista-salva')
   const importar = async (nome: string) =>
     apertar(
-      listas.filter({ hasText: nome }).getByRole('button', { name: 'Importar para o carrinho' }),
+      listas.filter({ hasText: nome }).getByRole('button', { name: 'Mandar para o carrinho' }),
     )
 
   // Salvar o carrinho com nome.

@@ -14,6 +14,7 @@ import type { components } from '../../shared/api/generated/schema'
 import PlanFeatures from '~/features/billing/components/PlanFeatures.vue'
 import DemoVideo from '~/features/segments/components/DemoVideo.vue'
 import OwnBrand from '~/features/segments/components/OwnBrand.vue'
+import ListedStores from '~/features/segments/components/ListedStores.vue'
 import SegmentCards from '~/features/segments/components/SegmentCards.vue'
 import { formatCurrency } from '~/utils/currency'
 
@@ -26,7 +27,13 @@ const { data: plans } = await useFetch<Plan[]>('/api/planos', { key: 'planos-pub
 const { data: publicStores } = await useFetch<Store[]>('/api/lojas-publicas', {
   key: 'lojas-publicas',
 })
-const example = computed(() => publicStores.value?.find((store) => store.slug && store.nome))
+const example = computed(() => publicStores.value?.find((store) => store.tipo === 'PUBLICA'))
+const MAX_LISTED_STORES = 24
+const listedStores = computed(
+  () =>
+    publicStores.value?.filter((store) => store.tipo === 'PRIVADA').slice(0, MAX_LISTED_STORES) ??
+    [],
+)
 const periodo = ref<'mensal' | 'anual'>('mensal')
 const temAnual = computed(() =>
   plans.value?.some((p) => p.precos?.some((x) => x.periodo === 'anual')),
@@ -237,6 +244,16 @@ usePageSeo(() => {
         Toque no seu para ver os casos de uso, com as telas do app.
       </p>
       <SegmentCards class="mt-6" />
+    </section>
+
+    <section
+      v-if="listedStores.length"
+      aria-labelledby="lojas-titulo"
+      class="py-10"
+      data-testid="lojas-que-vendem"
+    >
+      <h2 id="lojas-titulo" class="section-title">Lojas que já vendem por aqui</h2>
+      <ListedStores :stores="listedStores" class="mt-6" />
     </section>
 
     <section aria-labelledby="como-funciona" class="py-6">
