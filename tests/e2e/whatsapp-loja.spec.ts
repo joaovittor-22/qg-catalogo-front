@@ -14,8 +14,8 @@ import {
 
 /**
  * Quem recebe o pedido. Loja privada vende: a tela não pede número e a lista vai para o WhatsApp
- * cadastrado; sem ele, o pedido não sai. Loja pública só ajuda no pedido: o cliente confirma ou
- * digita o número, que vale também no link do acompanhamento, e os preços estimados não vão no
+ * cadastrado; sem ele, o pedido não sai. Loja pública só ajuda no pedido: o campo começa em branco e
+ * o cliente digita o número, que vale também no link do acompanhamento, e os preços estimados não vão no
  * pedido. O WhatsApp não abre de verdade: o teste só captura o link.
  */
 test.skip(semBack, 'precisa do back local (E2E_API_URL)')
@@ -42,7 +42,7 @@ async function ateARevisao(page: Page, slug: string) {
   await expect(page.getByRole('heading', { name: 'Revise seu pedido' })).toBeVisible()
 }
 
-test('loja pública: o cliente confirma ou troca o WhatsApp da loja e a lista vai para o número digitado', async ({
+test('loja pública: o WhatsApp começa em branco e a lista vai para o número digitado', async ({
   page,
   request,
 }) => {
@@ -53,12 +53,12 @@ test('loja pública: o cliente confirma ou troca o WhatsApp da loja e a lista va
   await semAbrirJanelas(page)
   await ateARevisao(page, loja.slug)
 
-  // Já vem com o WhatsApp cadastrado pela loja.
+  // Mesmo com um WhatsApp no cadastro, a tela não sugere número.
   const campo = page.getByLabel('WhatsApp da loja')
-  await expect(campo).toHaveValue('+55 (62) 99999-0000')
+  await expect(campo).toHaveValue('')
+  await expect(page.getByText('Digite o WhatsApp da loja, com DDD')).toBeVisible()
 
   // Sem número, nada é enviado e o campo avisa.
-  await campo.fill('')
   await apertar(criarPedido(page))
   await expect(page.getByText('Informe o WhatsApp da loja para enviar o pedido.')).toBeVisible()
   await expect(campo).toBeFocused()

@@ -119,7 +119,7 @@ const [city] = defineField('city')
 const [state] = defineField('state')
 const [reference] = defineField('reference')
 const [orderNote] = defineField('orderNote')
-/** Só na loja pública: WhatsApp de quem recebe a lista, conferido na revisão (passo 3). */
+/** Só na loja pública: WhatsApp de quem recebe a lista. Começa em branco e é conferido na revisão (passo 3). */
 const [storeWhatsapp] = defineField('storeWhatsapp')
 const storeWhatsappMessage = ref('')
 
@@ -226,9 +226,6 @@ function goToReview() {
     return
   }
   orderError.value = ''
-  // Na loja pública já vem com o número cadastrado, se houver; o cliente confere ou troca.
-  if (publicStore.value && !storeWhatsapp.value && store.value?.whatsapp)
-    storeWhatsapp.value = formatPhone(store.value.whatsapp)
   storeWhatsappMessage.value = ''
   step.value = 3
   window.history.pushState({ ...window.history.state, checkoutStep: 3 }, '')
@@ -693,11 +690,7 @@ async function handleBack() {
           id="store-whatsapp"
           label="WhatsApp da loja"
           :error="storeWhatsappMessage || undefined"
-          :hint="
-            store?.whatsapp
-              ? 'Já preenchido com o número da loja. Confira ou digite outro, se a loja pediu.'
-              : 'Digite o WhatsApp da loja, com DDD, para enviar a lista do pedido.'
-          "
+          hint="Digite o WhatsApp da loja, com DDD, para enviar a lista do pedido."
           ><UiInput
             id="store-whatsapp"
             v-model="storeWhatsapp"
